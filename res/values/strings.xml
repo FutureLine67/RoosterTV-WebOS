@@ -561,6 +561,8 @@
     <string name="contributors_profile_unavailable">GitHub profile link unavailable.</string>
     <string name="playback_section_general">General</string>
     <string name="playback_section_general_desc">Core playback behavior.</string>
+    <string name="playback_section_interface">Player Interface</string>
+    <string name="playback_section_interface_desc">Overlays, clock and details shown during playback.</string>
     <string name="playback_loading_overlay">Loading Overlay</string>
     <string name="playback_loading_overlay_sub">Show loading screen until first video frame appears.</string>
     <string name="playback_minimal_buffering_ui">Minimal Buffering UI</string>
@@ -1518,6 +1520,8 @@
     <string name="subtitle_delay_reset">Reset</string>
     <string name="player_error_title">Playback Error</string>
     <string name="player_error_details">Playback error details</string>
+    <string name="player_play_without_audio">Play anyway without audio</string>
+    <string name="player_audio_unavailable_hint">The audio track cannot be decrypted because its DRM key is missing. You can watch the video without audio.</string>
     <string name="player_go_back">Go Back</string>
     <string name="player_speed_title">Playback Speed</string>
     <string name="player_more_actions_title">More Actions</string>

@@ -7,13 +7,13 @@ import { WebOsLunaService } from "../../platform/webos/webosLunaService.js";
 // null, which keeps the "use the installer" prompt.
 
 const HOMEBREW_SERVICE = "luna://org.webosbrew.hbchannel.service";
-const APP_ID = "space.nuvio.webos";
+const APP_ID = "cc.nolanslab.roostertv.webos";
 const DETECT_TIMEOUT_MS = 3000;
 const INSTALL_IDLE_TIMEOUT_MS = 180000;
 
 function getAppId() {
   const identifier = globalThis.webOSSystem?.identifier || globalThis.PalmSystem?.identifier || "";
-  // Some firmwares append the process id ("space.nuvio.webos 1042").
+  // Some firmwares append the process id ("cc.nolanslab.roostertv.webos 1042").
   return String(identifier).trim().split(/\s+/)[0];
 }
 

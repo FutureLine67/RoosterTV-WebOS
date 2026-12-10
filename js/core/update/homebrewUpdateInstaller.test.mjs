@@ -6,7 +6,7 @@ import { resolveHomebrewInstaller } from "./homebrewUpdateInstaller.js";
 const HASH = "ab".repeat(32);
 const update = { webosPackage: { url: "https://github.com/NuvioMedia/x.ipk", sha256: HASH } };
 const webos = { isWebOS: () => true };
-const appId = "space.nuvio.webos";
+const appId = "cc.nolanslab.roostertv.webos";
 const lunaWith = (request, subscribe) => ({ isAvailable: () => true, request, subscribe });
 const rooted = async () => ({ root: true });
 

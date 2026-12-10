@@ -1,6 +1,6 @@
 import { runAresCli } from "./aresCli.mjs";
 
-const defaultAppId = "space.nuvio.webos";
+const defaultAppId = "cc.nolanslab.roostertv.webos";
 
 function hasAppOrServiceArg(args) {
   return args.some((arg, index) => {

@@ -131,7 +131,7 @@ export function showAppUpdatePrompt(
       console.warn("Homebrew Channel update failed", failure);
       error.textContent = t(
         "update_homebrew_failed",
-        "The update could not be installed. Try again, or use Nuvio TV Installer."
+        "The update could not be installed. Try again, or use Rooster TV Installer."
       );
       content.appendChild(error);
       setLabel(t("action_retry", "Retry"));
@@ -144,7 +144,7 @@ export function showAppUpdatePrompt(
     title: t("update_title", "App Update"),
     subtitle: t(
       "update_installer_required",
-      "Use Nuvio TV Installer to update the app on your TV."
+      "Use Rooster TV Installer to update the app on your TV."
     ),
     widthVw: 52.1,
     panelClassName: "app-update-dialog",

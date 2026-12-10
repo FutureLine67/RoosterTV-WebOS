@@ -13,6 +13,7 @@ const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 
 const cacheDir = path.join(rootDir, ".cache");
+const appId = "cc.nolanslab.roostertv.webos";
 const stagingDir = path.join(cacheDir, "webos-package");
 const appStageDir = path.join(stagingDir, "app");
 const serviceStageDir = path.join(stagingDir, "cc.nolanslab.roostertv.webos.service");
@@ -190,7 +191,11 @@ async function stageApp(resolution) {
 
   const appInfoPath = path.join(appStageDir, "appinfo.json");
   const appInfo = JSON.parse(await readFile(appInfoPath, "utf8"));
+  appInfo.id = appId;
+  appInfo.vendor = "Nolan's Lab";
   appInfo.title = appName;
+  appInfo.appDescription = "Live channels, VOD and your sources in one TV library.";
+  appInfo.iconColor = "#0B0D10";
   appInfo.version = version;
   appInfo.resolution = resolution;
   appInfo.icon = "icon.png";

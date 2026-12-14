@@ -21,7 +21,8 @@ function buildHarness({ stiffness = 180, dampingRatio = 0.95, isTvRuntime = true
     internals: {
       MODERN_HOME_CONSTANTS: {
         springScrollStiffness: stiffness,
-        springScrollDampingRatio: dampingRatio
+        springScrollDampingRatio: dampingRatio,
+        constrainedVerticalScrollDurationMs: 90
       },
       findHomeFocusIdentityMatch: () => null,
       MODERN_CAMERA_PAN_EASING: (t) => t
@@ -622,4 +623,37 @@ test("createHomeRowWindow keeps IntersectionObserver mutations deferred across 3
 
   rowWindow.destroy();
   assert.equal(docListeners.has("keydown"), false, "destroy removes keydown listener");
+});
+
+test("constrained TV animates a bounded vertical move but keeps horizontal snaps", () => {
+  const { screen, stepFrame } = buildHarness({ isTvRuntime: true });
+  screen.shouldUseImmediateFocusScroll = () => true;
+
+  const { container, yWrites } = createTrackedContainer();
+  screen.animateSpringScroll(container, "y", 200);
+  stepFrame(16);
+  stepFrame(16);
+  assert.ok(yWrites.length > 1, "vertical move should tween instead of jumping in one write");
+  for (let frame = 0; frame < 8; frame += 1) {
+    stepFrame(16);
+  }
+  assert.equal(container.scrollTop, 200, "vertical move still lands on the target");
+  assert.ok(yWrites.length <= 10, "constrained tween stays inside its short frame budget");
+
+  const { container: classic, yWrites: classicWrites } = createTrackedContainer();
+  screen.animateScroll(classic, "y", 200, 0);
+  stepFrame(16);
+  stepFrame(16);
+  assert.ok(
+    classicWrites.length > 1,
+    "classic/grid vertical scroll also tweens when the caller passes a zero duration"
+  );
+  for (let frame = 0; frame < 8; frame += 1) {
+    stepFrame(16);
+  }
+  assert.equal(classic.scrollTop, 200);
+
+  const { container: track, xWrites } = createTrackedContainer();
+  screen.animateSpringScroll(track, "x", 200);
+  assert.deepEqual(xWrites, [200], "horizontal scroll keeps the immediate policy");
 });

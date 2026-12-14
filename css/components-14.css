@@ -399,8 +399,7 @@
 
 .home-screen-shell .home-continue-card-blur-next-up .home-continue-bg {
   filter: blur(12px);
-  transform: translateZ(0) scale(1.08);
-  backface-visibility: hidden;
+  transform: scale(1.08);
 }
 
 .home-screen-shell .home-continue-card.focused,
@@ -509,6 +508,18 @@ body:not(.performance-constrained)
   color: rgba(255, 255, 255, 0.94);
   font-size: 11px;
   font-weight: 500;
+}
+
+.home-screen-shell .home-continue-badge.is-premiere {
+  background: #7c3aed;
+}
+
+.home-screen-shell .home-continue-badge.is-new-season {
+  background: #b45309;
+}
+
+.home-screen-shell .home-continue-badge.is-new-episode {
+  background: #1d4ed8;
 }
 
 .home-screen-shell .home-continue-copy {

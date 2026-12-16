@@ -27,6 +27,7 @@ export function createPlayerScreenMethods35() {
     flattenStreamGroups,
     mergeStreamItems,
     PlayerSettingsStore,
+    PlayerController,
     addonRepository
   } = internals;
 
@@ -105,10 +106,14 @@ export function createPlayerScreenMethods35() {
         };
         const canUseEngineFs = WebOsEngineFsResolver.canResolveStream(streamCandidate);
         const canUseTizenP2p = TizenStreamingServerResolver.canResolveStream(streamCandidate);
-        const canResolveP2p = canUseEngineFs || canUseTizenP2p;
         const tizenP2pUnsupported = TizenStreamingServerResolver.isUnsupportedOnCurrentTizen(streamCandidate);
         const p2pEnabled = Boolean(TorrentSettingsStore.get().p2pEnabled);
-        const canUseP2p = p2pEnabled && canResolveP2p;
+        // canResolveStream already requires P2P to be enabled; keep the
+        // enabled-state check separate so a disabled torrent reports why.
+        const canResolveP2p =
+          (WebOsEngineFsResolver.supportsP2p() && DirectDebridResolver.isTorrentStream(streamCandidate)) ||
+          (TizenStreamingServerResolver.supportsP2p() && TizenStreamingServerResolver.isTorrentStream(streamCandidate));
+        const canUseP2p = p2pEnabled && (canUseEngineFs || canUseTizenP2p);
         let fallbackError = "";
         let resolveFailureStatus = "";
         let resolveFailureDetail = "";
@@ -634,6 +639,14 @@ export function createPlayerScreenMethods35() {
         return `${t("player_error_decoder", {}, "Decoder error")}\n\n${unsupported}`;
       }
       if (code === 4) {
+        // webOS 6 refused the file for its audio, and no track could be converted (#2085).
+        if (PlayerController.webOsUnsupportedAudioUrl && PlayerController.webOsUnsupportedAudioUrl === this.activePlaybackUrl) {
+          return t(
+            "player_error_unsupported_format",
+            ["audio"],
+            "This stream uses a format your device may not support. Try a different source. [%1$s]"
+          );
+        }
         if (this.isDebridPlaybackCandidate(streamCandidate)) {
           return t("player_error_stream_load_failed", {}, "Playback failed to load");
         }

@@ -12,10 +12,108 @@ export function createStreamScreenMethods10() {
     clamp,
     getDpadDirection,
     isBackEvent,
-    normalizeType
+    normalizeType,
+    DirectDebridResolver,
+    WebOsEngineFsResolver,
+    TizenStreamingServerResolver,
+    TorrentSettingsStore,
+    NuvioDialog,
+    t
   } = internals;
 
   return {
+    shouldAskP2pConsent(stream = {}) {
+      if (!DirectDebridResolver.isTorrentStream(stream)) {
+        return false;
+      }
+      if (TorrentSettingsStore.get().p2pEnabled) {
+        return false;
+      }
+      const resolveContext = {
+        season: this.params?.season == null ? null : Number(this.params.season),
+        episode: this.params?.episode == null ? null : Number(this.params.episode)
+      };
+      if (DirectDebridResolver.canResolveStream(stream, resolveContext)) {
+        return false;
+      }
+      return Boolean(WebOsEngineFsResolver.supportsP2p() || TizenStreamingServerResolver.supportsP2p());
+    },
+    openP2pConsentDialog(streamId, options = {}) {
+      if (this.p2pConsentDialog) {
+        return;
+      }
+      this.pendingP2pPlay = { streamId, options: { ...options } };
+      let bodyEl = null;
+      const dialog = new NuvioDialog({
+        title: t("p2p_consent_title", {}, "P2P Streaming"),
+        widthVw: 54.2,
+        panelClassName: "stream-p2p-consent-panel",
+        actionsClassName: "stream-p2p-consent-actions",
+        suppressEnterUntilKeyUp: true,
+        content: () => {
+          bodyEl = document.createElement("div");
+          bodyEl.className = "stream-p2p-consent-body";
+          bodyEl.textContent = t("p2p_consent_body");
+          return bodyEl;
+        },
+        onKey: (key) => {
+          if (!bodyEl || (!key.isUp && !key.isDown)) {
+            return false;
+          }
+          const maxScroll = Math.max(0, bodyEl.scrollHeight - bodyEl.clientHeight);
+          if (!maxScroll) {
+            return false;
+          }
+          const nextScroll = Math.max(0, Math.min(maxScroll, bodyEl.scrollTop + (key.isDown ? 100 : -100)));
+          if (nextScroll === bodyEl.scrollTop) {
+            return false;
+          }
+          bodyEl.scrollTop = nextScroll;
+          return true;
+        },
+        buttons: [
+          {
+            key: "cancel",
+            label: t("p2p_consent_cancel", {}, "Cancel"),
+            onAction: () => this.finishP2pConsent(false)
+          },
+          {
+            key: "enable",
+            label: t("p2p_consent_enable", {}, "Enable P2P"),
+            onAction: () => this.finishP2pConsent(true)
+          }
+        ],
+        onDismiss: () => {
+          this.p2pConsentDialog = null;
+          this.pendingP2pPlay = null;
+          if (this.autoResumeUiActive) {
+            this.autoResumeUiActive = false;
+            this.requestRender({ delayMs: 0 });
+          }
+        }
+      });
+      this.p2pConsentDialog = dialog;
+      dialog.mount(document.body);
+    },
+    finishP2pConsent(enable) {
+      const pending = this.pendingP2pPlay;
+      if (!pending) {
+        return;
+      }
+      this.pendingP2pPlay = null;
+      const dialog = this.p2pConsentDialog;
+      this.p2pConsentDialog = null;
+      dialog?.destroy();
+      if (enable) {
+        TorrentSettingsStore.setP2pEnabled(true);
+        void this.playStream(pending.streamId, pending.options);
+        return;
+      }
+      if (this.autoResumeUiActive) {
+        this.autoResumeUiActive = false;
+        this.requestRender({ delayMs: 0 });
+      }
+    },
     async playStream(streamId, { cachedLink = null, autoSelected = false } = {}) {
       const loadToken = this.loadToken;
       const profileId = activeStreamLinkProfile();
@@ -24,6 +122,10 @@ export function createStreamScreenMethods10() {
       const filtered = this.getFilteredStreams();
       const selected = filtered.find((stream) => stream.id === streamId) || filtered[0];
       if (!selected) {
+        return;
+      }
+      if (this.shouldAskP2pConsent(selected)) {
+        this.openP2pConsentDialog(streamId, { cachedLink, autoSelected });
         return;
       }
       streamRepository.setLocalPluginSearchPaused(true);
@@ -60,61 +162,69 @@ export function createStreamScreenMethods10() {
       }
 
       if (loadToken !== this.loadToken || Router.getCurrent() !== "stream" || profileId !== activeStreamLinkProfile()) return;
-      Router.navigate("player", {
-        streamUrl: selected.url || selected.externalUrl || null,
-        itemId: this.params?.itemId || null,
-        itemType: itemType || "movie",
-        imdbId: this.params?.imdbId || null,
-        tmdbId: this.params?.tmdbId || this.params?.tmdb_id || null,
-        traktId: this.params?.traktId || this.params?.trakt_id || null,
-        contentLanguage:
-          cachedLink?.contentLanguage ||
-          this.params?.contentLanguage ||
-          this.params?.originalLanguage ||
-          this.params?.original_language ||
-          null,
-        videoId: this.params?.videoId || null,
-        resumePositionMs,
-        resumeProgressPercent,
-        resumeDurationMs,
-        startFromBeginning,
-        episodeLabel: this.params?.season && this.params?.episode ? `S${this.params.season}E${this.params.episode}` : null,
-        playerTitle: this.params?.itemTitle || this.params?.playerTitle || "Untitled",
-        playerSubtitle: this.params?.episodeTitle || this.params?.playerSubtitle || "",
-        playerEpisodeTitle: this.params?.episodeTitle || "",
-        playerReleaseYear: cachedLink?.year || this.params?.year || "",
-        playerBackdropUrl: this.getBackdropUrl() || null,
-        playerLogoUrl: this.params?.logo || null,
-        parentalWarnings: this.params?.parentalWarnings || null,
-        parentalGuide: this.params?.parentalGuide || null,
-        season: this.params?.season == null ? null : Number(this.params.season),
-        episode: this.params?.episode == null ? null : Number(this.params.episode),
-        episodes: playerEpisodes,
-        streamCandidates: playerStreamCandidates,
-        preferredStreamId: selected.id,
-        playbackSourceContext: selected.streamOrigin || {
-          addonId: selected.addonId || "",
-          addonBaseUrl: selected.addonBaseUrl || "",
-          addonName: selected.addonName || "",
-          addonOrderIndex: Number.isFinite(Number(selected.addonOrderIndex)) ? Number(selected.addonOrderIndex) : null,
-          sourceProviderId: selected.sourceProviderId || "",
-          sourceIds: Array.isArray(selected.sources) ? selected.sources : [],
-          selectedStreamId: selected.id || ""
+      // Android auto-play navigates with popUpTo(Stream, inclusive = true): the
+      // source list leaves the back stack, so Back from the player reaches the
+      // screen playback started from rather than the source screen.
+      const playerNavigationOptions = autoSelected ? { dropCurrentRoute: true, replaceHistory: true } : undefined;
+      Router.navigate(
+        "player",
+        {
+          streamUrl: selected.url || selected.externalUrl || null,
+          itemId: this.params?.itemId || null,
+          itemType: itemType || "movie",
+          imdbId: this.params?.imdbId || null,
+          tmdbId: this.params?.tmdbId || this.params?.tmdb_id || null,
+          traktId: this.params?.traktId || this.params?.trakt_id || null,
+          contentLanguage:
+            cachedLink?.contentLanguage ||
+            this.params?.contentLanguage ||
+            this.params?.originalLanguage ||
+            this.params?.original_language ||
+            null,
+          videoId: this.params?.videoId || null,
+          resumePositionMs,
+          resumeProgressPercent,
+          resumeDurationMs,
+          startFromBeginning,
+          episodeLabel: this.params?.season && this.params?.episode ? `S${this.params.season}E${this.params.episode}` : null,
+          playerTitle: this.params?.itemTitle || this.params?.playerTitle || "Untitled",
+          playerSubtitle: this.params?.episodeTitle || this.params?.playerSubtitle || "",
+          playerEpisodeTitle: this.params?.episodeTitle || "",
+          playerReleaseYear: cachedLink?.year || this.params?.year || this.params?.playerReleaseYear || "",
+          playerBackdropUrl: this.getBackdropUrl() || null,
+          playerLogoUrl: this.params?.logo || null,
+          parentalWarnings: this.params?.parentalWarnings || null,
+          parentalGuide: this.params?.parentalGuide || null,
+          season: this.params?.season == null ? null : Number(this.params.season),
+          episode: this.params?.episode == null ? null : Number(this.params.episode),
+          episodes: playerEpisodes,
+          streamCandidates: playerStreamCandidates,
+          preferredStreamId: selected.id,
+          playbackSourceContext: selected.streamOrigin || {
+            addonId: selected.addonId || "",
+            addonBaseUrl: selected.addonBaseUrl || "",
+            addonName: selected.addonName || "",
+            addonOrderIndex: Number.isFinite(Number(selected.addonOrderIndex)) ? Number(selected.addonOrderIndex) : null,
+            sourceProviderId: selected.sourceProviderId || "",
+            sourceIds: Array.isArray(selected.sources) ? selected.sources : [],
+            selectedStreamId: selected.id || ""
+          },
+          returnToStreamOnBack: !autoSelected,
+          fromLinkCache: Boolean(cachedLink),
+          // Android autoPlayNav: picked by auto source selection, so it may fall back.
+          autoPlayNav: Boolean(autoSelected),
+          streamRouteParams: this.params ? { ...this.params } : null,
+          fromDetailRoute: Boolean(this.params?.fromDetailRoute),
+          nextEpisodeVideoId: this.params?.nextEpisodeVideoId || null,
+          nextEpisodeLabel: this.params?.nextEpisodeLabel || null,
+          nextEpisodeSeason: this.params?.nextEpisodeSeason ?? null,
+          nextEpisodeEpisode: this.params?.nextEpisodeEpisode ?? null,
+          nextEpisodeTitle: this.params?.nextEpisodeTitle || "",
+          nextEpisodeReleased: this.params?.nextEpisodeReleased || "",
+          nextEpisodeMetadataResolved: this.params?.nextEpisodeMetadataResolved ?? null
         },
-        returnToStreamOnBack: true,
-        fromLinkCache: Boolean(cachedLink),
-        // Android autoPlayNav: picked by auto source selection, so it may fall back.
-        autoPlayNav: Boolean(autoSelected),
-        streamRouteParams: this.params ? { ...this.params } : null,
-        fromDetailRoute: Boolean(this.params?.fromDetailRoute),
-        nextEpisodeVideoId: this.params?.nextEpisodeVideoId || null,
-        nextEpisodeLabel: this.params?.nextEpisodeLabel || null,
-        nextEpisodeSeason: this.params?.nextEpisodeSeason ?? null,
-        nextEpisodeEpisode: this.params?.nextEpisodeEpisode ?? null,
-        nextEpisodeTitle: this.params?.nextEpisodeTitle || "",
-        nextEpisodeReleased: this.params?.nextEpisodeReleased || "",
-        nextEpisodeMetadataResolved: this.params?.nextEpisodeMetadataResolved ?? null
-      });
+        playerNavigationOptions
+      );
     },
     refreshStreams() {
       this.cancelAutoPlayCountdown();

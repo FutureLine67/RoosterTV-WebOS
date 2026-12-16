@@ -77,6 +77,7 @@ export function createPlayerScreenMethods32() {
         this.lastSlowUiTickAt = tickNow;
         this.lastSlowUiTickStateKey = slowTickStateKey;
       }
+      const playerSettings = runSlowTick ? PlayerSettingsStore.getSnapshot() : null;
       if (this.playerRouteActive) MediaServerScrobbleService.update(this.buildScrobbleContext());
       if (this.isExternalFrameMode()) {
         return;
@@ -86,7 +87,7 @@ export function createPlayerScreenMethods32() {
       this.syncStartupGateAndParentalGuide?.();
       if (
         runSlowTick &&
-        (PlayerSettingsStore.get().skipIntroEnabled || PlayerSettingsStore.get().chaptersEnabled === true) &&
+        (playerSettings.skipIntroEnabled || playerSettings.chaptersEnabled === true) &&
         !this.chapterSkipIntervalsLoaded &&
         !this.chaptersFetchInFlight &&
         this.hasPresentedPlaybackFrame &&
@@ -450,6 +451,14 @@ export function createPlayerScreenMethods32() {
           return;
         }
         this.paused = false;
+        // A pause during the resume seek can leave the restore unconfirmed.
+        // Re-issue it now instead of resuming from the native position (0).
+        if (this.pendingPlaybackRestore) {
+          this.pendingPlaybackRestore.lastAttemptAt = Math.max(Date.now(), Number(PlayerController.avplaySeekSettledAt || 0) + 1);
+          if (!PlayerController.avplaySeekInFlight) {
+            this.attemptPendingPlaybackRestore?.({ force: true });
+          }
+        }
         this.updateMediaSessionPlaybackState();
         this.setControlsVisible(true, { focus: false });
         if (preserveProgressFocus) {

@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
+import { CalendarRepository } from "../../../data/repository/calendarRepository.js";
 
 export function createSettingsScreenMethods05() {
   const {
@@ -19,6 +20,7 @@ export function createSettingsScreenMethods05() {
     isFastHorizontalNavigationEnabled,
     CW_DISPLAY_SNAPSHOT_KEY,
     CW_ENRICHMENT_CACHE_KEY,
+    LIBRARY_PREMIERE_CACHE_KEY,
     I18n,
     THEME_OPTIONS,
     FONT_OPTIONS,
@@ -37,6 +39,9 @@ export function createSettingsScreenMethods05() {
         LayoutPreferences.set({
           fastHorizontalNavigationEnabled: !isFastHorizontalNavigationEnabled()
         });
+      });
+      this.actionMap.set("advanced:startupSplash", () => {
+        ProfileManager.setStartupSplashEnabled(!ProfileManager.isStartupSplashEnabled());
       });
       this.actionMap.set("advanced:rememberLastProfile", () => {
         ProfileManager.setRememberLastProfileEnabled(!ProfileManager.isRememberLastProfileEnabled());
@@ -69,6 +74,8 @@ export function createSettingsScreenMethods05() {
       this.actionMap.set("advanced:clearContinueWatchingCache", () => {
         LocalStore.remove(CW_ENRICHMENT_CACHE_KEY);
         LocalStore.remove(CW_DISPLAY_SNAPSHOT_KEY);
+        LocalStore.remove(LIBRARY_PREMIERE_CACHE_KEY);
+        CalendarRepository.expireAll();
         this.advancedCacheCleared = true;
       });
       this.actionMap.set("advanced:networkSpeedTest", () => {
@@ -127,6 +134,19 @@ export function createSettingsScreenMethods05() {
                   "Increase D-pad repeat speed in rows while keeping repeat throttling enabled."
                 ),
                 checked: Boolean(model.fastHorizontalNavigation)
+              })}
+            </div>
+          </div>
+          <div class="settings-group-heading">
+            <div class="settings-group-title">${escapeHtml(t("advanced_section_startup", {}, "Startup & exit"))}</div>
+          </div>
+          <div class="settings-group-card">
+            <div class="settings-stack">
+              ${this.renderToggleRow({
+                focusKey: "advanced:startupSplash",
+                title: t("appearance_startup_splash", {}, "Startup Splash"),
+                subtitle: t("appearance_startup_splash_subtitle", {}, "Show logo and loading indicator after selecting a profile"),
+                checked: ProfileManager.isStartupSplashEnabled()
               })}
               ${this.renderToggleRow({
                 focusKey: "advanced:rememberLastProfile",

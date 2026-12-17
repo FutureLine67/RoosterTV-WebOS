@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseWebosPackage } from "./appUpdateService.js";
-import { resolveHomebrewInstaller } from "./homebrewUpdateInstaller.js";
+import { getLatestAppUpdate, parseWebosPackage } from "./appUpdateService.js";
+import { hasHomebrewChannel, resolveHomebrewInstaller } from "./homebrewUpdateInstaller.js";
 
 const HASH = "ab".repeat(32);
 const update = { webosPackage: { url: "https://github.com/NuvioMedia/x.ipk", sha256: HASH } };
@@ -12,15 +12,16 @@ const rooted = async () => ({ root: true });
 
 test("the package needs the exact asset, a checksum and an official URL", () => {
   const asset = {
-    name: "NuvioTV-webOS-1.5.4.ipk",
-    browser_download_url: "https://github.com/NuvioMedia/NuvioWeb/releases/x.ipk",
+    name: "cc.nolanslab.roostertv.webos_1.5.4_all.ipk",
+    browser_download_url: "https://github.com/FutureLine67/RoosterTV-WebOS/releases/download/v1.5.4/cc.nolanslab.roostertv.webos_1.5.4_all.ipk",
     digest: `sha256:${HASH}`
   };
   const parse = (patch, tag = "v1.5.4") =>
     parseWebosPackage({ assets: [{ ...asset, ...patch }] }, tag);
   assert.equal(parse({}).sha256, HASH);
-  assert.equal(parse({}, "1.5.4").sha256, HASH);
-  assert.equal(parse({ name: "NuvioTV-webOS-v1.5.4.ipk" }).sha256, HASH);
+  assert.equal(parse({ browser_download_url: asset.browser_download_url.replace("/v1.5.4/", "/1.5.4/") }, "1.5.4").sha256, HASH);
+  assert.equal(parse({ browser_download_url: asset.browser_download_url.replace("FutureLine67", "NuvioMedia") }), null);
+  assert.equal(parse({ name: "NuvioTV-webOS-v1.5.4.ipk" }), null);
   assert.equal(parse({ digest: null }), null);
   assert.equal(parse({ name: "NuvioTV-webOS-1.5.3.ipk" }), null);
   assert.equal(parse({ browser_download_url: "https://example.com/x.ipk" }), null);
@@ -73,6 +74,12 @@ test("root is not required", async () => {
   assert.ok(await resolveHomebrewInstaller(update, { platform: webos, luna, appId }));
 });
 
+test("a Homebrew service that answers false is not treated as available", async () => {
+  const luna = lunaWith(async () => ({ returnValue: false, errorText: "unavailable" }));
+  assert.equal(await hasHomebrewChannel({ platform: webos, luna }), false);
+  assert.equal(await resolveHomebrewInstaller(update, { platform: webos, luna, appId }), null);
+});
+
 test("a failed install rejects and cancels the subscription", async () => {
   let cancelled = false;
   const luna = lunaWith(rooted, (_, options) => {
@@ -82,4 +89,20 @@ test("a failed install rejects and cancels the subscription", async () => {
   const installer = await resolveHomebrewInstaller(update, { platform: webos, luna, appId });
   await assert.rejects(installer.install(), /checksum/);
   assert.equal(cancelled, true);
+});
+
+test("the RoosterTV feed selects a verified stable package for a newer version", async () => {
+  const asset = {
+    name: "cc.nolanslab.roostertv.webos_1.6.4_all.ipk",
+    browser_download_url: "https://github.com/FutureLine67/RoosterTV-WebOS/releases/download/v1.6.4/cc.nolanslab.roostertv.webos_1.6.4_all.ipk",
+    digest: `sha256:${HASH}`
+  };
+  const release = { tag_name: "v1.6.4", assets: [asset] };
+  const fetchImpl = async (url) => {
+    assert.equal(url, "https://api.github.com/repos/FutureLine67/RoosterTV-WebOS/releases?per_page=30");
+    return Response.json([{ ...release, prerelease: true }, { tag_name: "v1.7.0" }, release]);
+  };
+  const result = await getLatestAppUpdate({ currentVersion: "1.6.3", fetchImpl });
+  assert.equal(result.webosPackage.url, asset.browser_download_url);
+  assert.equal(await getLatestAppUpdate({ currentVersion: "1.6.4", fetchImpl }), null);
 });

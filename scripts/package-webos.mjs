@@ -33,6 +33,8 @@ const webOsRuntimeScriptPath = "assets/libs/webOSTV.js";
 async function assertDistExists() {
   try {
     await access(path.join(distDir, "app.bundle.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "app.bundle.legacy.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "core-js.legacy.bundle.js"), fsConstants.R_OK);
     await access(path.join(distDir, "appinfo.json"), fsConstants.R_OK);
   } catch {
     throw new Error(`Build output not found at ${distDir}. Run "npm run build" first.`);
@@ -148,35 +150,37 @@ async function resolveWebOsScriptPath(targetDir) {
   return webOsRuntimeScriptPath;
 }
 
-function buildWebOsIndexHtml({ webOsScriptPath = "" } = {}) {
+function buildWebOsIndexHtml({ webOsScriptPath = "", opening } = {}) {
   const webOsScriptTag = webOsScriptPath ? `  <script src="${webOsScriptPath}"></script>\n` : "";
   const compatibilityOptions = JSON.stringify({
     platform: "webos",
     minVersion: Number.parseInt(compatibilityPolicy.webOsRequiredVersion, 10),
-    minChrome: compatibilityPolicy.webOsChromiumVersion,
-    requiredLabel: `LG webOS ${compatibilityPolicy.webOsRequiredVersion}+ · Chromium ${compatibilityPolicy.webOsChromiumVersion}+ (${compatibilityPolicy.webOsSupportYear}+)`
+    minChrome: compatibilityPolicy.legacyChromiumVersion,
+    requiredLabel: `LG webOS ${compatibilityPolicy.webOsRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.webOsSupportYear}+)`
   });
 
   return `<!DOCTYPE html>
-<html lang="en" class="no-flex-gap no-css-math no-backdrop-filter no-aspect-ratio">
+<html lang="en" class="no-flex-gap no-css-grid no-css-math no-backdrop-filter no-aspect-ratio">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>${appName}</title>
+  <link rel="preload" as="image" href="assets/brand/app_logo_wordmark.png" />
   <script src="assets/runtime/webos-timezone-shim.js"></script>
   <script src="assets/runtime/legacy-features.js"></script>
   <link rel="stylesheet" href="css/bundle.css" />
 </head>
 <body>
+${opening}
   <script src="boot-guard.js"></script>
-  <script src="core-js.bundle.js" onerror="window.NuvioBootGuard &amp;&amp; window.NuvioBootGuard.scriptFailed(this.src)"></script>
+  <script>window.NuvioBootGuard.writeCoreJsScript(false);</script>
   <script>window.__NUVIO_PLATFORM__ = "webos";</script>
   <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${webOsPluginServiceId}";</script>
   <script src="nuvio.env.js"></script>
 ${webOsScriptTag}  <script>
     window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, function startNuvioApp() {
-      window.NuvioBootGuard.loadScript("app.bundle.js");
+      window.NuvioBootGuard.loadScript(window.NuvioBootGuard.resolveAppBundle());
     });
   </script>
 </body>
@@ -234,9 +238,15 @@ async function stageApp(resolution) {
   ]);
 
   const webOsScriptPath = await resolveWebOsScriptPath(appStageDir);
+  // Packaging generates a separate entry page. Keep the same RoosterTV
+  // opening and timeout behavior as the browser entry point.
+  const source = await readFile(path.join(rootDir, "index.html"), "utf8");
+  const opening = source.match(/<div id="app-opening"[\s\S]*?<\/script>/)?.[0];
+  if (!opening) throw new Error("RoosterTV startup markup is missing");
+  await access(path.join(appStageDir, "assets/brand/rooster-tv-opening.mp4"), fsConstants.R_OK);
   await writeFile(
     path.join(appStageDir, "index.html"),
-    buildWebOsIndexHtml({ webOsScriptPath }),
+    buildWebOsIndexHtml({ webOsScriptPath, opening }),
     "utf8"
   );
 }
@@ -270,7 +280,12 @@ async function stageService() {
     cp(
       path.join(webOsServiceSourceDir, "runtime", "media-http.cjs"),
       path.join(serviceStageDir, "runtime", "media-http.cjs")
-    )
+    ),
+    cp(
+      path.join(rootDir, "services", "tizen", "runtime", "usenet-provider-tune.cjs"),
+      path.join(serviceStageDir, "runtime", "usenet-provider-tune.cjs")
+    ),
+    cp(path.join(rootDir, "services", "plugin-ca.pem"), path.join(serviceStageDir, "plugin-ca.pem"))
   ]);
 
   await build({

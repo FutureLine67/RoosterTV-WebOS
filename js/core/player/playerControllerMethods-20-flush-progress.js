@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerController.js";
+import { sourceCompletionThreshold } from "../../data/repository/watchProgressRepository.js";
 
 export function createPlayerControllerMethods20() {
   const {
@@ -18,9 +19,11 @@ export function createPlayerControllerMethods20() {
       durationMs,
       clear = false,
       context = null,
-      { allowCloudSync = true, syncRemote = allowCloudSync } = {}
+      { allowCloudSync = true, syncRemote = allowCloudSync, naturalEnd = false } = {}
     ) {
-      if (this.currentPlaybackIsLive === true) {
+      // The tick latches currentPlaybackIsLive after the first presented frame,
+      // so a flush can beat it. The item type is known from the route already.
+      if (this.currentPlaybackIsLive === true || this.isLivePlaybackItemType?.() === true) {
         return false;
       }
       const active = context || this.createProgressContext();
@@ -48,7 +51,14 @@ export function createPlayerControllerMethods20() {
       }
       const hasFiniteDuration = Number.isFinite(safeDuration) && safeDuration > 0;
       const hasReachedMinimumSyncPosition = Number.isFinite(safePosition) && safePosition >= MIN_PROGRESS_SYNC_DURATION_MS;
-      const isCompleted = hasFiniteDuration && safePosition / safeDuration >= 0.9;
+      const fraction = hasFiniteDuration ? safePosition / safeDuration : 0;
+      // Android saveWatchProgressInternal: past the local bar, a progress source that counts a watch
+      // only from a higher point (Simkl or MDBList threshold) decides; a natural end always finishes.
+      const sourceBar =
+        hasFiniteDuration && fraction >= 0.9 && !naturalEnd
+          ? sourceCompletionThreshold(this.contentEndPercentResolver?.(safeDuration) ?? null)
+          : null;
+      const isCompleted = hasFiniteDuration && fraction >= (sourceBar ?? 0.9);
       if (safePosition > 0) {
         this.recordProgressSnapshot(safePosition, safeDuration, active);
       }
@@ -150,7 +160,9 @@ export function createPlayerControllerMethods20() {
           streamIdentity: active.streamIdentity || null,
           positionMs: Math.max(0, Math.trunc(safePosition)),
           durationMs: hasFiniteDuration ? Math.max(0, Math.trunc(safeDuration)) : 0,
-          progressPercent: hasFiniteDuration ? null : WATCH_PROGRESS_UNKNOWN_DURATION_PERCENT
+          progressPercent: hasFiniteDuration ? null : WATCH_PROGRESS_UNKNOWN_DURATION_PERCENT,
+          // The source's bar travels on the row, as on Android, so a later read keeps it in progress.
+          ...(sourceBar != null ? { completionThresholdOverride: sourceBar } : {})
         },
         { syncRemote }
       );

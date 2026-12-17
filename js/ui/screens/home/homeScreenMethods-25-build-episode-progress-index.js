@@ -88,7 +88,7 @@ export function createHomeScreenMethods25() {
             continue;
           }
           seenIds.add(normalizedId);
-          requests.push(
+          requests.push(() =>
             withTimeout(metaRepository.getMetaFromAllAddons(normalizedCandidate, normalizedId), effectiveTimeoutMs, {
               status: "error",
               message: "timeout"
@@ -97,10 +97,14 @@ export function createHomeScreenMethods25() {
         }
       }
 
-      const results = await Promise.all(requests);
-      const match = results.find((result) => result?.status === "success" && result?.data);
-      if (match) {
-        return match.data;
+      // Android probes one type/id candidate at a time and stops at the first
+      // hit. Starting every permutation at once fired up to six requests for a
+      // single missing seed.
+      for (const probe of requests) {
+        const result = await probe();
+        if (result?.status === "success" && result?.data) {
+          return result.data;
+        }
       }
 
       return null;
@@ -114,6 +118,7 @@ export function createHomeScreenMethods25() {
 
       let progressByEpisode = this.buildEpisodeProgressIndex(allProgress, completedProgress?.contentId);
       const isSimklAbsoluteEpisode = completedProgress?.isSimklAbsoluteEpisode === true;
+      const isRewatchRun = completedProgress?.simklRewatchRun === true;
       const resolvedWatchedEpisodeKeys = isSimklAbsoluteEpisode
         ? mapAbsoluteWatchedEpisodeKeys(episodes, watchedEpisodeKeys)
         : watchedEpisodeKeys;
@@ -166,10 +171,10 @@ export function createHomeScreenMethods25() {
         if (watchProgressRepository.isHiddenForContinueWatching?.(completedProgress.contentId, candidate.season)) continue;
         const key = episodeKey(candidate.season, candidate.episode);
         const candidateProgress = progressByEpisode.get(key);
-        if (resolvedWatchedEpisodeKeys?.has?.(key)) {
+        if (!isRewatchRun && resolvedWatchedEpisodeKeys?.has?.(key)) {
           continue;
         }
-        if (candidateProgress && isCompletedForContinueWatching(candidateProgress)) {
+        if (!isRewatchRun && candidateProgress && isCompletedForContinueWatching(candidateProgress)) {
           continue;
         }
         if (candidateProgress && shouldTreatAsInProgressForContinueWatching(candidateProgress)) {

@@ -65,3 +65,17 @@
 @import url("./components-64.css");
 @import url("./components-65.css");
 @import url("./components-66.css");
+
+/* Keep every viewer reachable with a remote, mouse or touch. */
+#profileGrid.profile-grid-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 20px 0;
+  box-sizing: border-box;
+}
+#profileGrid.profile-grid-scroll > .profile-card {
+  flex: 0 0 auto;
+}

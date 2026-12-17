@@ -218,7 +218,9 @@ export function createProfileSelectionScreenMethods01() {
       const visibleProfiles = this.getVisibleProfiles();
       const canAddProfile = visibleProfiles.length < MAX_PROFILES;
       const totalItems = visibleProfiles.length + (canAddProfile ? 1 : 0);
-      const gridClass = totalItems >= 5 ? "profile-grid profile-grid-compact" : "profile-grid";
+      const gridClass = totalItems > 6
+        ? "profile-grid profile-grid-compact profile-grid-scroll"
+        : totalItems >= 5 ? "profile-grid profile-grid-compact" : "profile-grid";
       const title = this.isManagementMode
         ? t("profile_manage_title", {}, "Manage Profiles")
         : t("profile_selection_title", {}, "Who's watching?");

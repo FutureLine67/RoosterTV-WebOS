@@ -9,7 +9,7 @@ const REMEMBER_LAST_PROFILE_KEY = "rememberLastProfile";
 const STARTUP_SPLASH_ENABLED_KEY = "startupSplashEnabled";
 const CONFIRM_EXIT_ENABLED_KEY = "confirmExitEnabled";
 const HAS_EVER_SELECTED_PROFILE_KEY = "hasEverSelectedProfile";
-export const MAX_PROFILES = 6;
+export const MAX_PROFILES = 0x7fffffff; // Positive PostgreSQL integer IDs.
 const profileDataVersions = new Map();
 let profileMutations = Promise.resolve();
 

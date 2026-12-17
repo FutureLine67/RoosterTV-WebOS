@@ -53,6 +53,7 @@ test("Playback groups exclude the Player Interface toggles", async () => {
     "./settingsScreenPlaybackMarkup-01-general.js",
     "renderPlaybackGroups",
     {
+      globals: { playbackBuffer: () => 30 },
       internals: {
         t: (key) => key,
         formatHalfStepSettingValue: (value) => String(value),
@@ -180,6 +181,7 @@ test("discovery links navigate directly to catalog order and collections in adva
       "./settingsScreenMethods-07-render-plugins-section.js",
       "createSettingsScreenMethods07",
       {
+        globals: { localSettings: () => {} },
         internals: {
           SECTION_META: [{ id: "contentDiscovery" }],
           ExperienceModeStore: { isEssential: () => essential },
@@ -198,6 +200,7 @@ test("discovery links navigate directly to catalog order and collections in adva
       renderActionRow: ({ focusKey }) => focusKey
     };
     const html = screen.renderContentDiscoverySection();
+    assert.ok(html.includes("contentDiscovery:iptv") && html.includes("contentDiscovery:local"));
     assert.ok(html.indexOf("contentDiscovery:addons") < html.indexOf("contentDiscovery:servers"));
     const showCatalogOrder = !essential && canEditAddons;
     const showCollections = !essential;

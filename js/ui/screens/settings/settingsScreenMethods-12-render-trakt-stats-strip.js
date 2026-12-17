@@ -126,6 +126,8 @@ export function createSettingsScreenMethods12() {
     },
     renderAboutSection(model = this.model) {
       const updateControlsActive = Platform.isTizen() || (Platform.isWebOS() && isUpdateControllerActive());
+      this.actionMap.set("about:credits", () => window.open?.("https://roostertv.nolanslab.cc/about.html", "_blank"));
+      this.actionMap.set("about:nuvio", () => window.open?.("https://github.com/NuvioMedia/NuvioTVSmart", "_blank"));
       this.actionMap.set("about:privacy", () => {
         window.open?.(PRIVACY_URL, "_blank");
       });
@@ -172,10 +174,20 @@ export function createSettingsScreenMethods12() {
                 imageClass: "settings-about-logo",
                 wrapperClass: "settings-about-wordmark"
               })}
-              <p class="settings-about-copy">${t("settings.about.madeWithLove")}</p>
+              <h2 style="margin:0;text-align:center">Thank you, Nuvio!</h2>
+              <p class="settings-about-copy">The NuvioMedia team and community built NuvioTVSmart, the foundation of RoosterTV for webOS.</p>
+              <p class="settings-about-copy">I’m FutureLine67. I maintain this independent fork. NuvioMedia does not sponsor or endorse it.</p>
               <p class="settings-about-copy">${t("settings.about.version", { version: SETTINGS_VERSION_LABEL })}</p>
             </div>
             <div class="settings-stack">
+              ${this.renderActionRow({
+                focusKey: "about:credits", title: "About Me",
+                subtitle: "Meet FutureLine67 and see the full project credits.", external: true
+              })}
+              ${this.renderActionRow({
+                focusKey: "about:nuvio", title: "NuvioTVSmart",
+                subtitle: "View the original smart TV project from NuvioMedia.", external: true
+              })}
               ${
                 updateControlsActive
                   ? (() => {

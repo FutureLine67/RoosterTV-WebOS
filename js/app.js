@@ -637,7 +637,7 @@ async function enterWithLastProfile({ restoreWebOsRoute = false } = {}) {
   const isHomeResumeRoute = resumeRoute?.route === "home";
 
   if (experienceRoute !== "home") {
-    await Router.navigate(experienceRoute, {}, { replaceHistory: true, skipStackPush: true });
+    await Router.navigate(experienceRoute, { addSource: experienceRoute === "settings" }, { replaceHistory: true, skipStackPush: true });
   } else if (resumeRoute?.route && !isHomeResumeRoute) {
     // Keep Home under the restored screen so Back returns into the app.
     Router.seedWebOsResumeBackStack?.();

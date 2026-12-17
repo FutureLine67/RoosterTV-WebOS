@@ -1,3 +1,4 @@
+import { localSettings } from "../../../localTv.js";
 import { renderMediaServersSection } from "./settingsMediaServersSection.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
@@ -42,6 +43,7 @@ export function createSettingsScreenMethods07() {
     },
     renderContentDiscoverySection() {
       if (this.mediaServersView) return renderMediaServersSection.call(this);
+      localSettings(this);
       this.actionMap.set("contentDiscovery:servers", () => {
         this.mediaServersView = "list";
         this.contentFocusKey = "mediaServers:back";
@@ -68,8 +70,20 @@ export function createSettingsScreenMethods07() {
       return `
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "contentDiscovery"))}
           <div class="settings-group-card">
-            <div class="settings-group-heading"><div class="settings-group-title">${escapeHtml(t("settings_content_discovery_section_sources", {}, "Sources"))}</div></div>
+            <div class="settings-group-heading"><div class="settings-group-title">${this.addSource ? "Add a source" : escapeHtml(t("settings_content_discovery_section_sources", {}, "Sources"))}</div></div>
             <div class="settings-stack">
+              ${this.renderActionRow({
+                focusKey: "contentDiscovery:iptv",
+                title: "IPTV playlists",
+                subtitle: "Add a playlist, browse channels or manage your sources",
+                leadingIcon: "live_tv"
+              })}
+              ${this.renderActionRow({
+                focusKey: "contentDiscovery:local",
+                title: "Local TV",
+                subtitle: "Find stations and play matching channels from your playlists",
+                leadingIcon: "tv"
+              })}
               ${this.renderActionRow({
                 focusKey: "contentDiscovery:addons",
                 title: t("addon_title", {}, "Addons"),

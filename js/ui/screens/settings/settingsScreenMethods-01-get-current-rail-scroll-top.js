@@ -107,6 +107,14 @@ export function createSettingsScreenMethods01() {
           ? this.navIndex
           : SECTION_META.findIndex((section) => section.id === this.activeSection);
       this.contentFocusKey = persistedUiState.contentFocusKey || this.contentFocusKey || null;
+      this.addSource = _params.addSource === true;
+      if (this.addSource) {
+        this.mediaServersView = null;
+        this.activeSection = "contentDiscovery";
+        this.navIndex = null;
+        this.focusZone = "content";
+        this.contentFocusKey = "contentDiscovery:iptv";
+      }
       this.appearanceThemeFocusKey = persistedUiState.appearanceThemeFocusKey || this.appearanceThemeFocusKey || null;
       this.pluginDraft = this.pluginDraft || "";
       this.integrationView = persistedUiState.integrationView || this.integrationView || "hub";

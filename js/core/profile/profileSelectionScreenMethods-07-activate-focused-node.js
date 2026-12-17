@@ -202,7 +202,7 @@ export function createProfileSelectionScreenMethods07() {
         });
         await Router.navigate(
           experienceRoute,
-          experienceRoute === "home" ? { forceReload: true } : {},
+          experienceRoute === "home" ? { forceReload: true } : { addSource: experienceRoute === "settings" },
           experienceRoute === "home" ? {} : { replaceHistory: true, skipStackPush: true }
         );
       } catch (error) {

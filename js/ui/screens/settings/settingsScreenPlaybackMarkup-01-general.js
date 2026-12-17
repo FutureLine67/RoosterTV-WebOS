@@ -120,11 +120,6 @@ export function renderPlaybackGroups(model) {
     upNext: `
           <div class="settings-stack">
             ${this.renderActionRow({
-            focusKey: "playback:local",
-            title: "Local TV",
-            subtitle: "Find stations and play matching channels from your playlists"
-          })}
-          ${this.renderActionRow({
             focusKey: "playback:feedback",
             title: "Suggestions & Bugs",
             subtitle: "Send a private report to RoosterTV · Delivered hourly"

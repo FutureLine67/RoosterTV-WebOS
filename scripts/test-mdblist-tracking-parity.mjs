@@ -158,7 +158,8 @@ const projection = await tracking.getProgressSnapshot();
 assert.equal(projection.playbackItems[0].progressPercent, 42);
 assert.equal(projection.watchedShowSeedItems[0].episode, 1);
 assert.equal((await tracking.getWatchedItems()).length, 2);
-assert.equal(resolveWatchProgressResumePositionMs(projection.playbackItems[0]), 1134000);
+// MDBList keeps only a percentage: the player seeks to it on the stream's own duration (Android parity).
+assert.equal(resolveWatchProgressResumePositionMs(projection.playbackItems[0]), 0);
 assert(isWatchProgressCompleted({ source: "mdblist_playback", progressPercent: 80 }));
 await tracking.refresh({ force: true, strict: true });
 assert.equal(watchedCalls, 1);
@@ -363,6 +364,34 @@ const unknownRuntime = {
 };
 assert.equal(projectMdbTracking(unknownRuntime).playbackItems[0].progressPercent, 42);
 assert.equal(projectMdbTracking(unknownRuntime).playbackItems[0].durationMs, 0);
+// A show's runtime is the whole-series total, so an episode without its own
+// runtime must keep percentage progress instead of borrowing the show total.
+const episodeWithShowRuntime = {
+  ...hidden,
+  dropped: [],
+  playback: hidden.playback.map((row) => ({
+    ...row,
+    media: { ...row.media, runtime: 414 },
+    runtime: 0
+  }))
+};
+assert.equal(projectMdbTracking(episodeWithShowRuntime).playbackItems[0].durationMs, 0);
+const episodeWithOwnRuntime = {
+  ...episodeWithShowRuntime,
+  playback: episodeWithShowRuntime.playback.map((row) => ({ ...row, runtime: 60 }))
+};
+assert.equal(projectMdbTracking(episodeWithOwnRuntime).playbackItems[0].durationMs, 3600000);
+const movieWithMediaRuntime = {
+  ...hidden,
+  dropped: [],
+  playback: hidden.playback.map((row) => ({
+    ...row,
+    type: "movie",
+    media: { ...row.media, runtime: 120 },
+    runtime: 0
+  }))
+};
+assert.equal(projectMdbTracking(movieWithMediaRuntime).playbackItems[0].durationMs, 7200000);
 // Real repository wiring: supported local data never overrides MDBList removals.
 await tracking.refresh({ force: true, strict: true });
 const { watchProgressRepository } =

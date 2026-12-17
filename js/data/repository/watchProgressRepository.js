@@ -1,4 +1,5 @@
 import { WatchProgressStore } from "../local/watchProgressStore.js";
+import { notifyLibraryStatusInputsChanged } from "../../core/library/libraryStatusSignals.js";
 import { CloudLibraryPlaybackProgressStore } from "../local/cloudLibraryPlaybackStore.js";
 import { ProfileManager } from "../../core/profile/profileManager.js";
 import { LocalStore } from "../../core/storage/localStore.js";
@@ -24,12 +25,16 @@ import {
 import {
   applyTraktLastActivities,
   getTraktActivityActionGeneration,
+  getTraktActivityFingerprints,
   getTraktActivityState,
   requestTraktRefreshAfterWatchAction,
   resetTraktActivityState,
+  restoreTraktActivityFingerprints,
   useTraktActivityScope
 } from "./traktActivityRefreshState.js";
+import { TraktProgressSnapshotStore } from "../local/traktProgressSnapshotStore.js";
 import { watchedItemIdentityValues, watchedItemsShareIdentity } from "./watchedIdentity.js";
+import { LayoutPreferences } from "../local/layoutPreferences.js";
 import { mapWithConcurrency } from "../../core/network/mapWithConcurrency.js";
 import { BoundedCache } from "../../core/util/boundedCache.js";
 import { getSyncBackoffRemainingMs } from "../../core/sync/syncBackoffPolicy.js";
@@ -384,12 +389,60 @@ function filterForSelectedContinueWatchingSource(items = []) {
   return filterProgressItemsForSource(items, selectedContinueWatchingSource());
 }
 
-export function deduplicateInProgress(items = [], recentLimit = 300) {
+function episodeOrder(item = {}) {
+  const season = Number(item?.season);
+  const episode = Number(item?.episode);
+  return Number.isFinite(season) && Number.isFinite(episode) && episode > 0
+    ? season * 100000 + episode
+    : null;
+}
+
+// Android: with "next up from furthest episode" on, a completion only ends a resume when it is at or
+// past the resumed episode, so rewatching an earlier episode keeps the resume. Off, any later
+// completion of the series makes the resume stale, as the newest-state rule below already does.
+function dropCompletionsBeforeResumes(items = [], nextUpFromFurthestEpisode = true) {
+  if (!nextUpFromFurthestEpisode) {
+    return items;
+  }
+  const resumes = items.filter(
+    (item) =>
+      !isCloudProgressItem(item) &&
+      isSeriesType(item?.contentType) &&
+      shouldTreatAsInProgressForContinueWatching(item)
+  );
+  if (!resumes.length) {
+    return items;
+  }
+  return items.filter((item) => {
+    if (!isSeriesType(item?.contentType) || !isCompletedForContinueWatching(item)) {
+      return true;
+    }
+    const completedOrder = episodeOrder(item);
+    if (completedOrder == null) {
+      return true;
+    }
+    return !resumes.some((resume) => {
+      const resumeOrder = episodeOrder(resume);
+      return (
+        resumeOrder != null &&
+        completedOrder < resumeOrder &&
+        Number(resume.updatedAt || 0) < Number(item.updatedAt || 0) &&
+        watchedItemsShareIdentity(resume, item)
+      );
+    });
+  });
+}
+
+export function deduplicateInProgress(
+  items = [],
+  recentLimit = 300,
+  { nextUpFromFurthestEpisode = true } = {}
+) {
   const seenSeriesIds = new Set();
   const seenMovieIds = new Set();
 
   return (
-    (Array.isArray(items) ? items : [])
+    dropCompletionsBeforeResumes(Array.isArray(items) ? items : [], nextUpFromFurthestEpisode)
       .slice()
       .sort((left, right) => Number(right.updatedAt || 0) - Number(left.updatedAt || 0))
       .filter((item) => {
@@ -561,6 +614,7 @@ function toProgressItemFromPlayback(playbackItem) {
     imdbId: playbackItem.imdbId,
     tmdbId: playbackItem.tmdbId || null,
     traktId: playbackItem.traktId || null,
+    traktPlaybackId: playbackItem.playbackId || null,
     source: "trakt_playback",
     updatedAt: pausedAtMs,
     positionMs: 0,
@@ -650,12 +704,79 @@ async function readTraktActivityChange() {
   }
 }
 
+function playbackMatchesRemoval(item = {}, contentId, videoId = null) {
+  if (!watchedItemsShareIdentity(item, { contentId: String(contentId || "").trim() })) return false;
+  if (videoId == null) return true;
+  if (String(item.videoId || "") === String(videoId)) return true;
+  const [, season, episode] = String(videoId).match(/:(\d+):(\d+)$/) || [];
+  return (
+    season != null &&
+    Number(item.season) === Number(season) &&
+    Number(item.episode) === Number(episode)
+  );
+}
+
+// Android TraktHistoryService.removePlayback: removing a title from Continue Watching deletes its
+// paused playback on Trakt, and the confirmed removal is applied to the snapshot right away.
+async function removeTraktPlayback(profileId, contentId, videoId = null) {
+  const cache = traktProgressSnapshotCache;
+  if (cache?.profileId !== profileId) return;
+  const matches = (cache.snapshot.playbackItems || []).filter(
+    (item) => Number(item.traktPlaybackId) > 0 && playbackMatchesRemoval(item, contentId, videoId)
+  );
+  const removed = new Set();
+  for (const item of matches) {
+    if (await TraktAuthService.deletePlayback(item.traktPlaybackId))
+      removed.add(item.traktPlaybackId);
+  }
+  if (!removed.size || traktProgressSnapshotCache !== cache) return;
+  cache.snapshot = {
+    ...cache.snapshot,
+    playbackItems: cache.snapshot.playbackItems.filter((item) => !removed.has(item.traktPlaybackId))
+  };
+  void TraktProgressSnapshotStore.save(
+    profileId,
+    cache.accountKey,
+    cache.snapshot,
+    getTraktActivityFingerprints()
+  );
+}
+
+function traktDroppedShowIsHidden(contentId) {
+  const profileId = activeProfileId();
+  const accountKey = traktProgressAccountKey(profileId);
+  const cache = traktProgressSnapshotCache;
+  if (cache?.profileId !== profileId || cache?.accountKey !== accountKey) return false;
+  const dropped = cache.snapshot?.droppedShows;
+  if (!Array.isArray(dropped) || !dropped.length) return false;
+  const raw = String(contentId || "").trim();
+  if (!raw) return false;
+  const candidates = new Set([raw, raw.toLowerCase()]);
+  const prefixed = raw.match(/^(imdb|tmdb|trakt):(.+)$/i);
+  if (prefixed) {
+    const kind = prefixed[1].toLowerCase();
+    const value = prefixed[2].trim();
+    if (kind === "imdb") {
+      candidates.add(value);
+      candidates.add(value.toLowerCase());
+    } else {
+      candidates.add(`${kind}:${value}`.toLowerCase());
+    }
+  }
+  return dropped.some((show) => {
+    for (const key of watchedItemIdentityValues({ ...show, type: "series" })) {
+      if (candidates.has(key) || candidates.has(key.toLowerCase())) return true;
+    }
+    return false;
+  });
+}
+
 async function fetchTraktProgressSnapshot() {
   if (
     selectedContinueWatchingSource() !== WatchProgressSource.TRAKT ||
     !TraktAuthStore.isAuthenticated()
   ) {
-    return { historyItems: [], playbackItems: [], watchedShowSeedItems: [] };
+    return { historyItems: [], playbackItems: [], watchedShowSeedItems: [], droppedShows: [] };
   }
   const profileId = activeProfileId();
   const accountKey = traktProgressAccountKey(profileId);
@@ -698,17 +819,38 @@ async function fetchTraktProgressSnapshot() {
   traktProgressSnapshotGeneration = generation;
   let snapshotPromise;
   snapshotPromise = (async () => {
+    // Cold start: reuse the snapshot stored for this profile and account (Android keeps it on disk),
+    // so an unchanged last_activities skips every list read below.
+    if (!force && !cacheMatches()) {
+      const stored = await TraktProgressSnapshotStore.load(profileId, accountKey);
+      if (
+        stored &&
+        current() &&
+        !cacheMatches() &&
+        restoreTraktActivityFingerprints(stored.activity)
+      ) {
+        traktProgressSnapshotCache = {
+          profileId,
+          accountKey,
+          fetchedAt: 0,
+          snapshot: stored.snapshot
+        };
+      }
+    }
     // Read last_activities on forced refreshes too, so the fingerprints and stale
     // flags already include this refresh's changes and the next poll skips them.
     const activityChanged = applyTraktLastActivities(await readTraktActivityChange());
     if (!current()) throw new Error("Obsolete Trakt progress request");
     if (activityChanged === true) activity.activityRefreshPending = true;
     const hasSnapshot = cacheMatches();
+    const missingDroppedShows =
+      hasSnapshot && !Array.isArray(traktProgressSnapshotCache.snapshot.droppedShows);
+    if (missingDroppedShows) activity.droppedShowsStale = true;
     const shouldRefresh =
       activity.activityRefreshPending || (activityChanged === null && !hasSnapshot);
     const progressRecheckDue =
       !force && activity.progressRecheckAtMs > 0 && activity.progressRecheckAtMs <= Date.now();
-    if (hasSnapshot && !force && !shouldRefresh && !progressRecheckDue) {
+    if (hasSnapshot && !force && !shouldRefresh && !missingDroppedShows && !progressRecheckDue) {
       // Nothing changed on Trakt: keep the snapshot. Only a successful
       // last_activities read renews it; an unreadable one retries next time.
       if (activityChanged === false) traktProgressSnapshotCache.fetchedAt = Date.now();
@@ -721,27 +863,43 @@ async function fetchTraktProgressSnapshot() {
     if (force && activityChanged === null) {
       activity.watchedMoviesStale = true;
       activity.watchedShowsStale = true;
+      activity.droppedShowsStale = true;
     }
     const watchedMoviesStale = activity.watchedMoviesStale;
     const watchedShowsStale = activity.watchedShowsStale;
+    const droppedShowsStale =
+      activity.droppedShowsStale ||
+      !hasSnapshot ||
+      !Array.isArray(traktProgressSnapshotCache?.snapshot?.droppedShows);
     if (watchedMoviesStale) invalidateTraktWatchedMoviesCache();
     const reuseWatchedShows = hasSnapshot && !watchedShowsStale;
-    if (!reuseWatchedShows) invalidateTraktWatchedShowsCache();
-    const [history, playbackState, watchedShows] = await Promise.all([
+    if (!reuseWatchedShows) {
+      // Cold start has no snapshot yet; keep the watched-shows read Home
+      // already started instead of fetching the same list twice.
+      invalidateTraktWatchedShowsCache({ keepInFlight: !hasSnapshot });
+    }
+    const reuseDroppedShows = hasSnapshot && !droppedShowsStale;
+    const [history, playbackState, watchedShows, droppedShows] = await Promise.all([
       withTimeout(TraktAuthService.fetchWatchHistory({ limit: 300 }), TRAKT_API_TIMEOUT_MS, null),
-      withTimeout(TraktAuthService.fetchPlaybackState({ limit: 50 }), TRAKT_API_TIMEOUT_MS, null),
+      withTimeout(TraktAuthService.fetchPlaybackState({ limit: 250 }), TRAKT_API_TIMEOUT_MS, null),
       reuseWatchedShows
         ? null
         : withTimeout(
             watchedItemsRepository.getRemoteTraktWatchedShows({ strict: true }),
             TRAKT_API_TIMEOUT_MS,
             null
-          )
+          ),
+      reuseDroppedShows
+        ? null
+        : typeof TraktAuthService.fetchDroppedShows === "function"
+          ? withTimeout(TraktAuthService.fetchDroppedShows(), TRAKT_API_TIMEOUT_MS, null)
+          : Promise.resolve([])
     ]);
     if (!current()) throw new Error("Obsolete Trakt progress request");
     if (
       ![history, playbackState].every(Array.isArray) ||
-      (!reuseWatchedShows && !Array.isArray(watchedShows))
+      (!reuseWatchedShows && !Array.isArray(watchedShows)) ||
+      (!reuseDroppedShows && !Array.isArray(droppedShows))
     ) {
       throw new Error("Incomplete Trakt progress snapshot");
     }
@@ -767,12 +925,22 @@ async function fetchTraktProgressSnapshot() {
     const snapshot = {
       historyItems,
       playbackItems,
-      watchedShowSeedItems
+      watchedShowSeedItems,
+      droppedShows: reuseDroppedShows
+        ? traktProgressSnapshotCache.snapshot.droppedShows
+        : droppedShows
     };
     traktProgressSnapshotCache = { profileId, accountKey, fetchedAt: Date.now(), snapshot };
+    void TraktProgressSnapshotStore.save(
+      profileId,
+      accountKey,
+      snapshot,
+      getTraktActivityFingerprints()
+    );
     setRemoteProgressLoadState(WatchProgressSource.TRAKT, profileId, "loaded");
     activity.activityRefreshPending = false;
     if (watchedShowsStale && !reuseWatchedShows) activity.watchedShowsStale = false;
+    if (droppedShowsStale && !reuseDroppedShows) activity.droppedShowsStale = false;
     if (watchedMoviesStale) activity.watchedMoviesStale = false;
     if (progressRecheckDue) activity.progressRecheckAtMs = 0;
     // One completed forced refresh is enough; later changes show up in last_activities.
@@ -921,6 +1089,7 @@ class WatchProgressRepository {
       },
       pid
     );
+    notifyLibraryStatusInputsChanged(pid);
     // Keep the last Home display for cold startup; Home reconciles it against
     // fresh progress in the background, as Android does.
     if (syncRemote) {
@@ -956,6 +1125,7 @@ class WatchProgressRepository {
       })),
       pid
     );
+    notifyLibraryStatusInputsChanged(pid);
     // Keep the last Home display for cold startup; Home reconciles it against
     // fresh progress in the background, as Android does.
     if (syncRemote) {
@@ -1001,6 +1171,13 @@ class WatchProgressRepository {
     const pid = activeProfileId();
     if (selectedContinueWatchingSource() === WatchProgressSource.MDBLIST)
       await MdbListTracking.clearProgress(contentId, videoId);
+    if (
+      selectedContinueWatchingSource() === WatchProgressSource.TRAKT &&
+      TraktAuthStore.isAuthenticated()
+    )
+      await removeTraktPlayback(pid, contentId, videoId).catch((error) =>
+        console.warn("Trakt playback removal failed", error)
+      );
     if (activeProfileId() !== pid) return;
     const removedItems = WatchProgressStore.listForProfile(pid).filter((item) =>
       matchesProgressTarget(item, contentId, videoId)
@@ -1017,6 +1194,7 @@ class WatchProgressRepository {
     // Android removeProgress() -> refreshNow(): force the next reconciliation.
     requestTraktRefreshAfterWatchAction();
     invalidateContinueWatchingDisplaySnapshot();
+    notifyLibraryStatusInputsChanged(pid);
     queueWatchProgressCloudSync(pid);
   }
 
@@ -1069,7 +1247,9 @@ class WatchProgressRepository {
       ...CloudLibraryPlaybackProgressStore.listForContinueWatching()
     ].sort((left, right) => Number(right.updatedAt || 0) - Number(left.updatedAt || 0));
 
-    const inProgressOnly = deduplicateInProgress(recentItems);
+    const inProgressOnly = deduplicateInProgress(recentItems, 300, {
+      nextUpFromFurthestEpisode: LayoutPreferences.get().nextUpFromFurthestEpisode !== false
+    });
 
     const limitedItems = inProgressOnly.slice(0, limit);
     return enrichMetadata ? batchEnrichProgressItems(limitedItems) : limitedItems;
@@ -1138,6 +1318,7 @@ class WatchProgressRepository {
       profileId,
       (Array.isArray(items) ? items : []).filter((item) => !isCloudProgressItem(item))
     );
+    notifyLibraryStatusInputsChanged(profileId);
     // A remote pull must not erase the display cache before Home can reconcile it.
   }
 
@@ -1149,10 +1330,34 @@ class WatchProgressRepository {
    * as before.
    */
   isHiddenForContinueWatching(contentId, season = null) {
-    return (
-      selectedContinueWatchingSource() === WatchProgressSource.MDBLIST &&
-      MdbListTracking.isHidden(contentId, season)
-    );
+    const source = selectedContinueWatchingSource();
+    if (source === WatchProgressSource.MDBLIST) {
+      return MdbListTracking.isHidden(contentId, season);
+    }
+    if (source === WatchProgressSource.TRAKT) {
+      return traktDroppedShowIsHidden(contentId);
+    }
+    return false;
+  }
+
+  /** Whether the active source has complete progress data for this profile (Android observeRemoteProgressLoaded). */
+  isRemoteProgressLoaded(profileId = activeProfileId()) {
+    if (String(activeProfileId()) !== String(profileId)) return false;
+    const source = selectedContinueWatchingSource();
+    if (source === WatchProgressSource.SIMKL) {
+      return SimklSyncService.hasLoadedRemoteProgress?.(profileId) === true;
+    }
+    if (source === WatchProgressSource.MDBLIST) {
+      return MdbListTracking.hasLoadedRemoteProgress() === true;
+    }
+    if (source === WatchProgressSource.TRAKT) {
+      return (
+        remoteProgressLoadState.get(
+          remoteProgressStateKey(WatchProgressSource.TRAKT, profileId)
+        ) === "loaded"
+      );
+    }
+    return true;
   }
 
   isTrackedAsWatching(contentId) {

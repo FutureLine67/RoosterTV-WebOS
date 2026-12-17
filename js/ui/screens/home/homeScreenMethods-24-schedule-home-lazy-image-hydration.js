@@ -8,7 +8,11 @@ import {
 } from "../../images/tvPosterRescaler.js";
 import { getTvArtworkPixelRatio } from "../../../platform/tvRuntimePerformance.js";
 import { getArtworkEvictIdleMs, getArtworkEvictMarginPx, getDeviceMemoryGb } from "../../../platform/tvPerformancePolicy.js";
-import { TraktSettingsStore } from "../../../data/local/traktSettingsStore.js";
+import { TraktSettingsStore, SimklRewatchMode } from "../../../data/local/traktSettingsStore.js";
+import { SimklAuthService } from "../../../data/repository/simklAuthService.js";
+import { SimklSyncService } from "../../../data/repository/simklSyncService.js";
+import { applyRewatchRunPositions } from "./continueWatchingRewatchRuns.js";
+import { isLiveContinueWatchingItem } from "./liveContinueWatching.js";
 
 export function createHomeScreenMethods24() {
   const HOME_BOUNDED_HYDRATION_PACE_QUIET_MS = 230;
@@ -449,7 +453,7 @@ export function createHomeScreenMethods24() {
         }
       });
       // Complete geometry reads before changing image layout/loading state.
-      if (this.isLegacyTvRuntime()) {
+      if (this.isLegacyTvRuntime() || this.isPerformanceConstrained()) {
         this.commitHomeLazyImageSources(pendingLoads, anchorNode, anchorRow);
       } else {
         pendingLoads.forEach(({ image, src, row, priority, rect, fit }) => {
@@ -659,6 +663,7 @@ export function createHomeScreenMethods24() {
       } else {
         entriesToCheck = this.homeLazyImageHydrationIndex;
       }
+      const distantEntries = [];
       entriesToCheck.forEach((entry) => {
         const row = entry?.row;
         if (!(row instanceof HTMLElement) || !row.isConnected || row === anchorRow) {
@@ -671,9 +676,15 @@ export function createHomeScreenMethods24() {
             : rowRect.top > viewportRect.bottom
               ? rowRect.top - viewportRect.bottom
               : 0;
-        if (gap <= margin) {
-          return;
+        if (gap > margin) {
+          distantEntries.push(entry);
         }
+      });
+      // Read every row rect before releasing any artwork. Releasing mutates
+      // image attributes, so interleaving it with getBoundingClientRect()
+      // forces a layout read/write/read cycle on each row.
+      distantEntries.forEach((entry) => {
+        const row = entry.row;
         let hasRemainingHydrated = false;
         (entry.images || []).forEach((image) => {
           if (this.releaseHomeLazyImage(image)) {
@@ -771,7 +782,7 @@ export function createHomeScreenMethods24() {
         this.homeLazyImageCommitRaf = 0;
         let assigned = 0;
         while (pending.length && assigned < HOME_LEGACY_LAZY_HYDRATION_MAX_PER_FRAME) {
-          const { image, src, row, priority } = pending.shift();
+          const { image, src, row, priority, rect, fit } = pending.shift();
           if (!(image instanceof HTMLImageElement) || !image.isConnected) {
             continue;
           }
@@ -779,7 +790,7 @@ export function createHomeScreenMethods24() {
           if (!currentSrc) {
             continue;
           }
-          this.assignHomeLazyImageSource(image, currentSrc || src, priority, { row });
+          this.assignHomeLazyImageSource(image, currentSrc || src, priority, { row, rect, fit });
           assigned += 1;
         }
         if (pending.length) {
@@ -857,7 +868,7 @@ export function createHomeScreenMethods24() {
           return;
         }
         const contentId = String(entry?.contentId || "").trim();
-        if (!contentId || inProgressSeriesIds.has(contentId)) {
+        if (!contentId || inProgressSeriesIds.has(contentId) || isLiveContinueWatchingItem(entry)) {
           return;
         }
         if (!isSeriesTypeForContinueWatching(entry?.contentType)) {
@@ -885,9 +896,19 @@ export function createHomeScreenMethods24() {
           .forEach(addSeed);
       }
 
-      return Array.from(latestCompletedByContent.values()).sort(
+      const seeds = Array.from(latestCompletedByContent.values()).sort(
         (left, right) => Number(right.updatedAt || 0) - Number(left.updatedAt || 0)
       );
+      let rewatchRuns = [];
+      try {
+        const mode = TraktSettingsStore.get()?.simklRewatchMode || SimklRewatchMode.OFF;
+        if (mode !== SimklRewatchMode.OFF && SimklAuthService.isAuthenticated()) {
+          rewatchRuns = SimklSyncService.getRewatchRuns?.() || [];
+        }
+      } catch (_) {
+        rewatchRuns = [];
+      }
+      return applyRewatchRunPositions(seeds, rewatchRuns, { cutoffMs });
     },
     buildWatchedEpisodeIndex(watchedItems = []) {
       const byContent = new Map();

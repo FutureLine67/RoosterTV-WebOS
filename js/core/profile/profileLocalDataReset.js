@@ -15,6 +15,13 @@ const PROFILE_MAP_KEYS = new Set([
   "mdbListTracking",
   "mdbListTrackingPlayback",
   "episodeShuffle",
+  "homeLibraryPremieres",
+  "libraryBadgeIndex",
+  "homeContinueWatchingNoNextUpSeeds",
+  "homeContinueWatchingOlderSeedChecks",
+  "usenetSources",
+  "usenetOutcomes",
+  "usenetIndexerState",
   "watchProgressSyncState",
   "watchedItemsSyncState",
   "profileSettingsSyncCache",
@@ -70,6 +77,14 @@ export function clearProfileLocalData(profileId) {
       ) {
         delete profiles[id];
         changed = true;
+      }
+      if (key === "calendarSnapshots" && value.scopes && typeof value.scopes === "object") {
+        for (const scope of Object.keys(value.scopes)) {
+          if (scope.endsWith(`_p${id}`)) {
+            delete value.scopes[scope];
+            changed = true;
+          }
+        }
       }
       for (const entry of Object.keys(value)) {
         if (

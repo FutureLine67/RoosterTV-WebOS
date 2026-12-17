@@ -291,7 +291,7 @@ export function createSearchScreenMethods01() {
       if (this.mode === "search" && this.query.length >= 2) {
         rows = await this.searchRows(query, {
           token,
-          onFirstResults: (rows) => {
+          onRowsPublished: (rows) => {
             if (token !== this.loadToken) return;
             this.rows = rows;
             this.resultsQuery = query;
@@ -345,6 +345,7 @@ export function createSearchScreenMethods01() {
       }
       content.insertAdjacentHTML("beforeend", this.renderRows());
       ScreenUtils.indexFocusables(this.container);
+      this.updateSearchClearButton?.();
       this.buildNavigationModel();
       this.bindActionEvents();
       // Keep the live IME value untouched while only the result siblings are refreshed.

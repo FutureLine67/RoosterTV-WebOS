@@ -1,6 +1,6 @@
 {
   "id": "cc.nolanslab.roostertv.webos.plugin.service",
-  "description": "Network boundary for Nuvio Web TV JavaScript plugins",
+  "description": "Network boundary for RoosterTV JavaScript plugins",
   "services": [
     {
       "name": "cc.nolanslab.roostertv.webos.plugin.service",

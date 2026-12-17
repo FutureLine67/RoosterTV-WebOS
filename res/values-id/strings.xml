@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="tv_channel_continue_watching">Lanjutkan Menonton</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Film</string>
@@ -96,7 +96,7 @@
     <string name="web_import_invalid_json">JSON tidak valid</string>
     <string name="home_no_addons">Tidak ada addon terpasang. Tambahkan satu untuk memulai.</string>
     <string name="home_no_catalog_addons">Tidak ada addon katalog terpasang. Pasang addon katalog untuk melihat konten.</string>
-    <string name="auth_notice_nuvio_logged_out">Anda telah keluar dari Nuvio. Silakan masuk kembali.</string>
+    <string name="auth_notice_nuvio_logged_out">Anda telah keluar dari Rooster TV. Silakan masuk kembali.</string>
     <string name="auth_notice_trakt_logged_out">Anda telah keluar dari Trakt. Silakan sambungkan kembali.</string>
     <string name="error_generic">Terjadi kesalahan</string>
     <string name="action_retry">Coba Lagi</string>
@@ -366,7 +366,7 @@
     <string name="settings_advanced_subtitle">Performa, navigasi, cache, dan diagnostik</string>
     <string name="experience_mode_essential">Esensial</string>
     <string name="experience_mode_advanced">Lanjutan</string>
-    <string name="experience_mode_choose_title">Pilih pengalaman Nuvio Anda</string>
+    <string name="experience_mode_choose_title">Pilih pengalaman Rooster TV Anda</string>
     <string name="experience_mode_choose_subtitle">Mulai sederhana atau buka semua kustomisasi. Anda bisa beralih kapan saja.</string>
     <string name="experience_mode_essential_card_subtitle">Pengaturan terfokus, add-on, dasar pemutaran, Trakt, dan pengaturan akun.</string>
     <string name="experience_mode_advanced_card_subtitle">Pengaturan lengkap, kontrol tata letak, urutan katalog, koleksi, plug-in, dan diagnostik.</string>
@@ -445,8 +445,8 @@
     <string name="advanced_section_cache">Cache</string>
     <string name="advanced_fast_horizontal_navigation">Navigasi Horizontal Cepat</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Tingkatkan kecepatan pengulangan D-pad di baris sambil menjaga pembatasan pengulangan tetap aktif.</string>
-    <string name="advanced_nuvio_focus_scroll">Gulir Fokus Nuvio</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Gunakan animasi dan posisi gulir fokus global kustom Nuvio.</string>
+    <string name="advanced_nuvio_focus_scroll">Gulir Fokus Rooster TV</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">Gunakan animasi dan posisi gulir fokus global kustom Rooster TV.</string>
     <string name="advanced_memory_only_vertical_scroll">Gulir Vertikal Hanya-Memori</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Lewati permintaan gambar dari disk dan jaringan saat menggulir vertikal baris beranda.</string>
     <string name="advanced_compose_highlighter">Penyorot Compose</string>
@@ -500,7 +500,7 @@
     <string name="sponsors_loading">Memuat sponsor…</string>
     <string name="sponsors_empty">Belum ada sponsor ditemukan.</string>
     <string name="sponsors_error_title">Tidak dapat memuat sponsor</string>
-    <string name="sponsors_detail_copy">Sponsor membantu memajukan Nuvio melalui dukungan di berbagai bagian pengembangan.</string>
+    <string name="sponsors_detail_copy">Sponsor membantu memajukan Rooster TV melalui dukungan di berbagai bagian pengembangan.</string>
     <string name="sponsors_channel_unavailable">Saluran sponsor tidak tersedia.</string>
     <string name="sponsors_open_channel">Buka saluran sponsor</string>
     <string name="contributors_loading">Memuat kontributor GitHub…</string>
@@ -569,8 +569,8 @@
     <string name="playback_player_ask_desc">Pilih pemutar setiap kali</string>
     <string name="playback_player_auto">Otomatis (Terbaik untuk Konten)</string>
     <string name="playback_player_auto_desc">ExoPlayer untuk Film &amp; Serial TV · MPV untuk Anime</string>
-    <string name="playback_engine_exoplayer_desc">Kompatibilitas terbaik dengan fitur Nuvio saat ini.</string>
-    <string name="playback_engine_mvplayer_desc">Menggunakan libmpv dengan kontrol OSD Nuvio. Eksperimental.</string>
+    <string name="playback_engine_exoplayer_desc">Kompatibilitas terbaik dengan fitur Rooster TV saat ini.</string>
+    <string name="playback_engine_mvplayer_desc">Menggunakan libmpv dengan kontrol OSD Rooster TV. Eksperimental.</string>
     <string name="audio_trailer_section">Trailer</string>
     <string name="audio_autoplay_trailers">Putar Otomatis Trailer</string>
     <string name="audio_autoplay_trailers_sub">Putar trailer secara otomatis di layar detail setelah periode tidak aktif</string>
@@ -884,7 +884,7 @@
     <string name="debrid_disconnect">Terputus</string>
     <string name="debrid_device_auth_connected">%1$s telah terhubung di perangkat ini.</string>
     <string name="debrid_device_auth_starting">Memulai sign-in dengan aman...</string>
-    <string name="debrid_device_auth_instructions">Scan QR dan masukkan kode ini untuk mengizinkan Nuvio.</string>
+    <string name="debrid_device_auth_instructions">Scan QR dan masukkan kode ini untuk mengizinkan Rooster TV.</string>
     <string name="debrid_device_auth_code_copied">Kode tersalin.</string>
     <string name="debrid_device_auth_waiting">Menunggu persetujuan...</string>
     <string name="debrid_device_auth_failed">Tidak dapat memulai sign-in.</string>
@@ -1030,22 +1030,22 @@
     <string name="trakt_watch_progress_title">Progres Tonton</string>
     <string name="trakt_watch_progress_subtitle">Pilih sumber progres mana yang menggerakkan lanjutkan dan continue watching</string>
     <string name="trakt_watch_progress_dialog_title">Progres Tonton</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Pilih apakah lanjutkan dan continue watching harus menggunakan Trakt atau Nuvio Sync sementara scrobbling Trakt tetap aktif.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Pilih apakah lanjutkan dan continue watching harus menggunakan Trakt atau Rooster TV Sync sementara scrobbling Trakt tetap aktif.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_library_source_title">Sumber Pustaka</string>
     <string name="trakt_library_source_subtitle">Pilih pustaka mana yang digunakan untuk menyimpan dan melihat koleksi Anda</string>
     <string name="trakt_library_source_dialog_title">Sumber Pustaka</string>
     <string name="trakt_library_source_dialog_subtitle">Pilih di mana menyimpan dan mengelola item pustaka Anda</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Pustaka Nuvio</string>
+    <string name="trakt_library_source_nuvio">Pustaka Rooster TV</string>
     <string name="trakt_library_source_trakt_selected">Pustaka Trakt dipilih</string>
-    <string name="trakt_library_source_nuvio_selected">Pustaka Nuvio dipilih</string>
+    <string name="trakt_library_source_nuvio_selected">Pustaka Rooster TV dipilih</string>
     <string name="trakt_setting_on">Aktif</string>
     <string name="trakt_setting_off">Nonaktif</string>
     <string name="mdblist_name">MDBList</string>
     <string name="trakt_watch_progress_trakt_selected">Sumber progres tonton diatur ke Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Sumber progres tonton diatur ke Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Sumber progres tonton diatur ke Rooster TV Sync</string>
     <string name="trakt_continue_watching_window">Jendela Lanjutkan Menonton</string>
     <string name="trakt_continue_watching_subtitle">Riwayat Trakt yang dipertimbangkan untuk lanjutkan menonton</string>
     <string name="trakt_unaired_next_up">Episode Selanjutnya yang Belum Tayang</string>
@@ -1073,7 +1073,7 @@
     <string name="trakt_stat_watched_hours">Jam Ditonton</string>
     <string name="trakt_disconnect">Putuskan</string>
     <string name="trakt_disconnect_title">Putuskan Trakt?</string>
-    <string name="trakt_disconnect_subtitle">Ini akan memutuskan akun Trakt Anda dari Nuvio.</string>
+    <string name="trakt_disconnect_subtitle">Ini akan memutuskan akun Trakt Anda dari Rooster TV.</string>
     <string name="trakt_login">Masuk</string>
     <string name="trakt_retry">Coba Lagi</string>
     <string name="trakt_back">Kembali</string>
@@ -1135,7 +1135,7 @@
     <string name="profile_addons">addon</string>
     <string name="profile_plugins">plugin</string>
     <string name="profile_choose_avatar">Pilih Avatar</string>
-    <string name="profile_custom_avatar_web_panel_note">URL avatar kustom dapat dikonfigurasi dari panel web Nuvio.</string>
+    <string name="profile_custom_avatar_web_panel_note">URL avatar kustom dapat dikonfigurasi dari panel web Rooster TV.</string>
     <string name="profile_avatar_none_selected">Tidak ada avatar dipilih</string>
     <string name="profile_avatar_focus_hint">Fokuskan avatar untuk melihat namanya</string>
     <string name="profile_avatar_category_all">Semua</string>
@@ -1178,7 +1178,7 @@
     <string name="profile_pin_overlay_set_support">PIN ini akan diperlukan sebelum membuka profil ini.</string>
     <string name="profile_pin_overlay_confirm_support">Masukkan ulang 4 digit yang sama untuk menyelesaikan pengaturan.</string>
     <string name="profile_pin_overlay_mismatch">PIN tidak cocok. Masukkan PIN baru lagi.</string>
-    <string name="profile_pin_overlay_forgot_hint">Lupa PIN? Setel ulang dari akun Nuvio Anda di situs web nuvio.</string>
+    <string name="profile_pin_overlay_forgot_hint">Lupa PIN? Setel ulang dari akun Rooster TV Anda di situs web nuvio.</string>
     <string name="profile_pin_overlay_back_hint">Tekan kembali untuk membatalkan</string>
     <string name="essential_addon_setup_title">Siapkan add-on</string>
     <string name="essential_addon_setup_subtitle">Pasang satu add-on untuk mulai streaming. Anda bisa menambahkan lebih banyak nanti dari Addon.</string>
@@ -1244,7 +1244,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">Streaming P2P</string>
-    <string name="p2p_consent_body">Stream ini menggunakan teknologi peer-to-peer (P2P). Dengan mengaktifkan P2P, Anda mengakui dan menyetujui bahwa:\n\n\u2022 Alamat IP Anda akan terlihat oleh peer lain di jaringan\n\u2022 Anda sepenuhnya bertanggung jawab atas konten yang Anda akses\n\u2022 Anda mengonfirmasi bahwa Anda memiliki hak hukum untuk streaming konten ini di yurisdiksi Anda\n\u2022 Nuvio tidak menyelenggarakan, mendistribusikan, atau mengontrol konten P2P apa pun\n\u2022 Nuvio tidak bertanggung jawab atas konsekuensi hukum apa pun yang timbul dari penggunaan streaming P2P Anda\n\nAnda menggunakan fitur ini sepenuhnya atas risiko Anda sendiri. P2P dapat dinonaktifkan kapan saja di Pengaturan.</string>
+    <string name="p2p_consent_body">Stream ini menggunakan teknologi peer-to-peer (P2P). Dengan mengaktifkan P2P, Anda mengakui dan menyetujui bahwa:\n\n\u2022 Alamat IP Anda akan terlihat oleh peer lain di jaringan\n\u2022 Anda sepenuhnya bertanggung jawab atas konten yang Anda akses\n\u2022 Anda mengonfirmasi bahwa Anda memiliki hak hukum untuk streaming konten ini di yurisdiksi Anda\n\u2022 Rooster TV tidak menyelenggarakan, mendistribusikan, atau mengontrol konten P2P apa pun\n\u2022 Rooster TV tidak bertanggung jawab atas konsekuensi hukum apa pun yang timbul dari penggunaan streaming P2P Anda\n\nAnda menggunakan fitur ini sepenuhnya atas risiko Anda sendiri. P2P dapat dinonaktifkan kapan saja di Pengaturan.</string>
     <string name="p2p_consent_enable">Aktifkan P2P</string>
     <string name="p2p_consent_cancel">Batal</string>
     <string name="settings_p2p_title">Streaming P2P</string>
@@ -1635,11 +1635,11 @@
     <string name="catalog_see_all_from">dari %1$s</string>
     <string name="catalog_see_all_empty_title">Tidak ada item tersedia</string>
     <string name="catalog_see_all_empty_subtitle">Coba katalog lain atau periksa kembali nanti</string>
-    <string name="layout_selection_welcome">Selamat datang di Nuvio</string>
+    <string name="layout_selection_welcome">Selamat datang di Rooster TV</string>
     <string name="layout_selection_subtitle">Pilih tata letak layar beranda Anda</string>
     <string name="layout_selection_continue">Lanjutkan</string>
     <string name="update_title">Pembaruan Aplikasi</string>
-    <string name="update_installer_required">Gunakan Nuvio TV Installer untuk memperbarui aplikasi di TV Anda.</string>
+    <string name="update_installer_required">Gunakan Rooster TV Installer untuk memperbarui aplikasi di TV Anda.</string>
     <string name="update_release_notes">Catatan rilis</string>
     <string name="update_release_notes_unavailable">Deskripsi rilis tidak tersedia.</string>
     <string name="update_downloading">Mengunduh pembaruan</string>
@@ -1647,7 +1647,7 @@
     <string name="update_downloading_ellipsis">Mengunduh…</string>
     <string name="update_unknown_sources">Izinkan pemasangan dari sumber tidak dikenal untuk melanjutkan.</string>
     <string name="account_title">Akun</string>
-    <string name="account_sign_in_description">Masuk untuk menyinkronkan pustaka, progres tonton, addon, dan plugin di semua perangkat. Sinkronisasi pustaka menggunakan Nuvio Sync saat Trakt tidak terhubung, dan progres tonton dapat menggunakan Trakt atau Nuvio Sync.</string>
+    <string name="account_sign_in_description">Masuk untuk menyinkronkan pustaka, progres tonton, addon, dan plugin di semua perangkat. Sinkronisasi pustaka menggunakan Rooster TV Sync saat Trakt tidak terhubung, dan progres tonton dapat menggunakan Trakt atau Rooster TV Sync.</string>
     <string name="account_sync_code_title">Kode Sinkronisasi</string>
     <string name="account_sync_code_description">Sinkronkan di semua perangkat tanpa membuat akun.</string>
     <string name="account_linked_devices">Perangkat Tertaut (%1$d)</string>
@@ -1800,7 +1800,7 @@
     <string name="cd_preview">Pratinjau</string>
     <string name="cd_test">Tes</string>
     <string name="cd_unlink">Putuskan Tautan</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR aktivasi Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -1811,7 +1811,7 @@
     <string name="cd_expand">Luaskan %1$s</string>
     <string name="cd_collapse">Ciutkan %1$s</string>
     <string name="cd_qr_login">Kode login QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">Berhasil masuk</string>
     <string name="debug_generate_description">Item debug yang dibuat %1$s #%2$d</string>
     <string name="debug_generate_result_failed">Gagal: %1$s</string>
@@ -1948,7 +1948,7 @@
     <string name="collections_editor_tmdb_list_helper">Contoh: https://www.themoviedb.org/list/8504994 atau 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID Orang</string>
     <string name="collections_editor_tmdb_person_helper">Contoh: https://www.themoviedb.org/person/31-tom-hanks atau 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Ditampilkan sebagai nama baris/tab. Jika kosong, Nuvio akan membuatnya dari sumber.</string>
+    <string name="collections_editor_tmdb_title_helper">Ditampilkan sebagai nama baris/tab. Jika kosong, Rooster TV akan membuatnya dari sumber.</string>
     <string name="collections_editor_tmdb_quick_genres">Pintasan Genre</string>
     <string name="collections_editor_tmdb_quick_languages">Pintasan Bahasa</string>
     <string name="collections_editor_tmdb_quick_countries">Pintasan Negara</string>
@@ -2113,7 +2113,7 @@
     <string name="autoplay_regex_preset_english">Inggris</string>
     <string name="autoplay_regex_preset_no_cam_ts">Tanpa CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Tanpa REMUX/HDR</string>
-    <string name="playback_player_internal_desc">Gunakan pemutar bawaan NuvioTV</string>
+    <string name="playback_player_internal_desc">Gunakan pemutar bawaan Rooster TV</string>
     <string name="player_torrent_peer_info">%1$d seed · %2$d peer</string>
     <string name="player_torrent_buffered_status">%1$s dibuffer · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2264,7 +2264,7 @@
     <string name="settings_stream_addon_logo_title">Logo add-on</string>
     <string name="settings_stream_addon_logo_description">Tampilkan logo dan nama add-on di samping sumber stream.</string>
     <string name="unsupported_device_title">TV tidak didukung</string>
-    <string name="unsupported_device_message">TV ini tidak memenuhi persyaratan minimum untuk versi Nuvio TV ini.</string>
+    <string name="unsupported_device_message">TV ini tidak memenuhi persyaratan minimum untuk versi Rooster TV ini.</string>
     <string name="unsupported_device_current_platform">Platform saat ini</string>
     <string name="unsupported_device_current_firmware">Firmware saat ini</string>
     <string name="unsupported_device_required_platform">Platform yang diperlukan</string>
@@ -2363,7 +2363,7 @@
     <string name="plugin_tv_model_unsupported">Plugin tidak tersedia pada model TV ini. Add-on, pemutaran, pustaka, dan sinkronisasi tetap tersedia.</string>
     <string name="plugin_dex_unsupported">Plugin CloudStream/DEX tidak didukung di Web TV.</string>
     <string name="plugin_unknown_preserved">Jenis repositori tidak diketahui; tetap disimpan dan dinonaktifkan sampai dapat diidentifikasi dengan aman.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · dapat dieksekusi</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · dapat dieksekusi</string>
     <string name="plugin_type_external_dex">CloudStream DEX · hanya metadata</string>
     <string name="plugin_type_legacy">Template URL lama · hanya dipertahankan</string>
     <string name="plugin_type_unknown">Tipe tidak dikenal · dinonaktifkan</string>
@@ -2372,10 +2372,10 @@
     <string name="plugin_runtime_checking">Memeriksa runtime plugin TV…</string>
     <string name="plugin_runtime_unsupported">Eksekusi tidak tersedia pada runtime TV ini</string>
     <string name="plugin_runtime_limited">Dukungan plugin di TV ini terbatas. Beberapa penyedia mungkin lebih lambat atau tidak tersedia.</string>
-    <string name="plugin_runtime_tv_only">Hanya repositori Nuvio JS yang dapat dieksekusi; sumber DEX eksternal dan lama hanya dipertahankan sebagai metadata.</string>
+    <string name="plugin_runtime_tv_only">Hanya repositori Rooster TV JS yang dapat dieksekusi; sumber DEX eksternal dan lama hanya dipertahankan sebagai metadata.</string>
     <string name="plugin_runtime_heading">Runtime plugin TV</string>
     <string name="plugin_settings_heading">Pengaturan plugin</string>
-    <string name="plugin_settings_subtitle">Kontrol global hanya berlaku untuk penyedia Nuvio JS yang dapat dieksekusi.</string>
+    <string name="plugin_settings_subtitle">Kontrol global hanya berlaku untuk penyedia Rooster TV JS yang dapat dieksekusi.</string>
     <string name="plugin_repository_add_subtitle">Tambahkan URL manifes publik atau URL .cs3. File DEX tidak pernah diunduh atau dijalankan di sini.</string>
     <string name="plugin_external_lists_count">%1$d daftar plugin eksternal disinkronkan; biner tidak dieksekusi.</string>
     <string name="plugin_no_provider_code">Tidak ada penyedia yang dapat dieksekusi dari repositori ini.</string>
@@ -2398,7 +2398,7 @@
     <string name="plugin_security_note">Kode plugin berjalan dalam Worker terbatas. Akses jaringan dimediasi oleh layanan TV yang disertakan dalam paket, dengan target HTTP(S) publik, batas ukuran, batas waktu, pembatalan, dan tanpa akses ke penyimpanan TV atau API native.</string>
     <string name="plugin_default_supported_types">film/TV</string>
     <string name="settings.plugins.addRepositoryPrompt">Tambahkan URL repositori</string>
-    <string name="settings.plugins.openSubtitle">Kelola penyedia Nuvio JS yang dapat dieksekusi dan metadata eksternal yang dipertahankan</string>
+    <string name="settings.plugins.openSubtitle">Kelola penyedia Rooster TV JS yang dapat dieksekusi dan metadata eksternal yang dipertahankan</string>
     <string name="settings.plugins.refreshRepository">Segarkan repositori</string>
     <string name="settings.plugins.removeRepository">Hapus repositori</string>
     <string name="home.continueStatusWatchedPercent">Ditonton {{percent}}%</string>
@@ -2406,7 +2406,7 @@
 <string name="server_options_title">Opsi server</string>
 <string name="server_options_content_description">Opsi server</string>
 <string name="server_options_custom_active">Terhubung ke server yang dihosting sendiri</string>
-<string name="server_options_official_active">Menggunakan server resmi Nuvio</string>
+<string name="server_options_official_active">Menggunakan server resmi Rooster TV</string>
 <string name="server_options_connect_custom">Hubungkan ke server kustom</string>
 <string name="server_options_change_custom">Hubungkan ke server lain</string>
 <string name="server_options_use_official">Gunakan server resmi</string>
@@ -2467,7 +2467,7 @@
     <string name="auth_qr_terms_prefix">Dengan mendaftar / masuk, saya menyetujui</string>
     <string name="auth_qr_terms_link">Ketentuan</string>
     <string name="auth_qr_manual_instruction">Atau buka %1$s dan masukkan</string>
-    <string name="unsupported_device_warning">Anda tetap dapat mencoba memulai Nuvio TV, tetapi aplikasi mungkin tidak berfungsi dengan baik di TV ini. Konfigurasi ini tidak didukung secara resmi.</string>
+    <string name="unsupported_device_warning">Anda tetap dapat mencoba memulai Rooster TV, tetapi aplikasi mungkin tidak berfungsi dengan baik di TV ini. Konfigurasi ini tidak didukung secara resmi.</string>
     <string name="unsupported_device_try_anyway">Coba tetap mulai</string>
 
     <string name="player_post_play_because">Karena Anda menonton %1$s</string>
@@ -2491,7 +2491,7 @@
     <string name="party_start_title">Nonton bersama</string>
     <string name="party_start_description">Undang teman-temanmu. Semua memutar dari sumber masing-masing dan tetap sinkron.</string>
     <string name="party_start_action">Mulai nonton bareng</string>
-    <string name="party_sign_in_required">Masuk ke akun Nuvio untuk menggunakan nonton bareng.</string>
+    <string name="party_sign_in_required">Masuk ke akun Rooster TV untuk menggunakan nonton bareng.</string>
     <string name="party_unavailable">Nonton bareng sedang tidak tersedia.</string>
     <string name="party_experimental">Nonton bareng masih eksperimental dan mungkin tidak berfungsi seperti yang diharapkan.</string>
     <string name="party_code_label">Kode party</string>
@@ -2559,7 +2559,7 @@
     <string name="party_share_unavailable">Stream ini tidak dapat dibagikan.</string>
     <string name="party_shared_by">Dibagikan oleh %1$s</string>
     <string name="party_invite_scan">Pindai dengan ponsel untuk bergabung</string>
-    <string name="party_invite_share">Atau bagikan kodenya. Teman dapat memasukkannya di Nonton bareng pada aplikasi Nuvio mana pun.</string>
+    <string name="party_invite_share">Atau bagikan kodenya. Teman dapat memasukkannya di Nonton bareng pada aplikasi Rooster TV mana pun.</string>
     <string name="party_invite_qr">Kode QR undangan nonton bareng</string>
     <string name="common.cantonese">Bahasa Kanton</string>
     <string name="layout_trailer_play_in_background">Putar di Latar Belakang</string>
@@ -2720,7 +2720,7 @@
     <string name="profile_editor_tab_avatar">Avatar</string>
     <string name="profile_editor_tab_background">Latar Belakang</string>
     <string name="profile_choose_background">Pilih Latar Belakang Profil</string>
-    <string name="profile_background_member_note">URL latar belakang kustom dapat diatur dari panel web Nuvio.</string>
+    <string name="profile_background_member_note">URL latar belakang kustom dapat diatur dari panel web Rooster TV.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Kustom</string>
     <string name="p2p_resolving_stream">Memecahkan masalah streaming P2P</string>
@@ -2997,8 +2997,8 @@
     <string name="tracking_status_connected">Terhubung</string>
     <string name="tracking_status_disconnected">Tidak terhubung</string>
     <string name="tracking_status_waiting">Menunggu persetujuan</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca Nuvio untuk melanjutkan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
-    <string name="tracking_library_source_dialog_subtitle">Pilih layanan yang dibaca Nuvio untuk Pustaka Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca Rooster TV untuk melanjutkan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
+    <string name="tracking_library_source_dialog_subtitle">Pilih layanan yang dibaca Rooster TV untuk Pustaka Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
     <string name="tracking_trakt_features_title">Fitur Trakt</string>
     <string name="tracking_simkl_anime_id_title">Preferensi ID Anime</string>
     <string name="tracking_simkl_anime_id_subtitle">Mengatur cara seri anime diidentifikasi. Memilih MAL atau Kitsu memberi setiap musim entrinya sendiri alih-alih dikelompokkan di bawah satu ID IMDB.</string>
@@ -3010,9 +3010,9 @@
     <string name="simkl_visit">Kunjungi Simkl</string>
     <string name="simkl_sync_info_action">Cara kerja sinkronisasi</string>
     <string name="simkl_sync_info_title">Cara kerja sinkronisasi Simkl</string>
-    <string name="simkl_sync_info_description">Nuvio otomatis memeriksa Simkl paling banyak sekali setiap %1$d menit. Perubahan yang dibuat melalui aplikasi lain atau situs Simkl mungkin memerlukan waktu selama itu untuk muncul.</string>
+    <string name="simkl_sync_info_description">Rooster TV otomatis memeriksa Simkl paling banyak sekali setiap %1$d menit. Perubahan yang dibuat melalui aplikasi lain atau situs Simkl mungkin memerlukan waktu selama itu untuk muncul.</string>
     <string name="simkl_sync_info_activity">Setiap penyegaran terlebih dahulu memeriksa apakah Simkl melaporkan perubahan dan hanya mengunduh pembaruannya. Ini mengikuti aturan API Simkl, mengurangi penggunaan data yang tidak perlu, dan membantu menjaga stabilitas layanan.</string>
-    <string name="simkl_sync_info_manual">Perubahan yang dibuat di Nuvio langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin Nuvio memeriksa perubahan jarak jauh lebih cepat.</string>
+    <string name="simkl_sync_info_manual">Perubahan yang dibuat di Rooster TV langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin Rooster TV memeriksa perubahan jarak jauh lebih cepat.</string>
     <string name="simkl_sync_info_library_statuses">Acara yang ditempatkan di daftar Ditunda atau Dihentikan Simkl disembunyikan dari Lanjutkan Menonton. Acara tersebut tetap tersembunyi selama berada di salah satu daftar itu.</string>
     <string name="simkl_sync_info_docs">Baca panduan sinkronisasi Simkl</string>
     <string name="simkl_status_syncing">Menyinkronkan Simkl…</string>
@@ -3031,7 +3031,7 @@
     <string name="settings_style_zen_desc">Tata letak datar yang sederhana</string>
     <string name="settings_style_horizon_desc">Tab navigasi di bagian atas</string>
     <string name="tracking_accounts_subtitle">Hubungkan dan kelola layanan pelacakan</string>
-    <string name="tracking_sources_subtitle">Pilih tempat Nuvio membaca pustaka dan progres tontonan Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
+    <string name="tracking_sources_subtitle">Pilih tempat Rooster TV membaca pustaka dan progres tontonan Anda. Pemutaran melakukan scrobble ke setiap layanan yang terhubung.</string>
     <string name="tracking_trakt_features_subtitle">Riwayat, ulasan, dan rekomendasi khusus Trakt</string>
     <string name="tracking_simkl_features_title">Fitur Simkl</string>
     <string name="tracking_simkl_features_subtitle">Pengaturan khusus Simkl</string>
@@ -3125,7 +3125,7 @@
     <string name="player_post_play_manual_subtitle">Putar</string>
     <string name="player_audio_dts_conversion_warning">Audio DTS mungkin tidak berfungsi di TV ini karena konversi otomatis tidak tersedia untuk trek ini.</string>
     <string name="player_audio_conversion_warning">Audio mungkin tidak berfungsi di TV ini karena konversi otomatis tidak tersedia untuk trek ini.</string>
-    <string name="addon_remote_title">Nuvio TV - Kelola Addons</string>
+    <string name="addon_remote_title">Rooster TV - Kelola Addons</string>
     <string name="addon_remote_signed_in">Sudah masuk. Perubahan pada Addon, dan katalog beranda dapat dikirim melalui backend sinkronisasi web.</string>
     <string name="addon_remote_signed_out">Keluar. Perubahan hanya disimpan di browser ini kecuali Anda masuk kembali di ponsel ini.</string>
     <string name="addon_remote_checking_account">Memeriksa status akun...</string>

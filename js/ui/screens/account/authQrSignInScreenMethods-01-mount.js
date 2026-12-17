@@ -95,13 +95,7 @@ export function createAuthQrSignInScreenMethods01() {
               }
             ]
           : [];
-      const menuItems = configuration?.isCustom
-        ? [
-            ...loginModeItem,
-            { action: "use-official", label: I18n.t("server_options_use_official") },
-            { action: "connect-custom", label: I18n.t("server_options_change_custom") }
-          ]
-        : [...loginModeItem, { action: "connect-custom", label: I18n.t("server_options_connect_custom") }];
+      const menuItems = loginModeItem;
 
       this.container.innerHTML = `
           <div class="qr-layout">

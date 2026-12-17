@@ -1,3 +1,4 @@
+import { playbackBuffer } from "../../../playbackBuffer.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
@@ -16,7 +17,18 @@ export function renderPlaybackGeneralBody(model) {
   } = internals;
   return `
           <div class="settings-stack">
-            ${this.renderToggleRow({
+            ${this.renderActionRow({
+            focusKey: "playback:feedback",
+            title: "Suggestions & Bugs",
+            subtitle: "Send a private report to RoosterTV · Delivered hourly"
+          })}
+          ${this.renderActionRow({
+            focusKey: "playback:roosterBuffer",
+            title: "HLS playback buffer",
+            subtitle: "Target for the next stream in the HLS player",
+            value: playbackBuffer() + " seconds"
+          })}
+          ${this.renderToggleRow({
               focusKey: "playback:autoplay",
               title: t("settings.playback.autoplayNextEpisode.title"),
               subtitle: t("settings.playback.autoplayNextEpisode.subtitle"),

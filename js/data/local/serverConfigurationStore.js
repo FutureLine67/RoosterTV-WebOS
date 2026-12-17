@@ -15,7 +15,7 @@ function officialConfiguration() {
   return createServerConfiguration({
     backendUrl: SUPABASE_URL,
     publishableKey: SUPABASE_ANON_KEY,
-    capabilities: { emailPasswordAuth: false, tvLogin: true, watchParty: true },
+    capabilities: { emailPasswordAuth: true, tvLogin: true, watchParty: true },
     isCustom: false,
     fallbackBackendUrl: SUPABASE_FALLBACK_URL,
     tvLoginWebBaseUrl: TV_LOGIN_WEB_BASE_URL,
@@ -24,16 +24,7 @@ function officialConfiguration() {
   });
 }
 
-function validCustomConfiguration(value) {
-  if (!value || typeof value !== "object" || value.isCustom !== true) return null;
-  return createServerConfiguration({
-    ...value,
-    isCustom: true,
-    discoveryUrl:
-      value.discoveryUrl ||
-      `${String(value.backendUrl || "").replace(/\/+$/, "")}/.well-known/nuvio`
-  });
-}
+function validCustomConfiguration() { return null; }
 
 function storageOrDefault(storage) {
   return storage || globalThis.localStorage;

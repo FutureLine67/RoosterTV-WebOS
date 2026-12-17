@@ -1,3 +1,5 @@
+import { feedbackSettings } from "../../../feedback.js";
+import { bufferOptions, chooseBuffer, playbackBuffer } from "../../../playbackBuffer.js";
 import {
   SOURCE_FALLBACK_MAX_SOURCES_MAX,
   SOURCE_FALLBACK_MAX_SOURCES_MIN,
@@ -179,7 +181,17 @@ export function registerPlaybackActionsPart01(model) {
       }
     });
   });
-  this.actionMap.set("playback:autoStreamTimeout", () => {
+  feedbackSettings(this, "webOS");
+    this.actionMap.set("playback:roosterBuffer", () => {
+      this.openOptionDialog({
+        title: "HLS playback buffer",
+        options: bufferOptions,
+        selectedId: playbackBuffer(),
+        returnFocusKey: "playback:roosterBuffer",
+        onSelect: chooseBuffer
+      });
+    });
+    this.actionMap.set("playback:autoStreamTimeout", () => {
     this.openOptionDialog({
       title: t("autoplay_timeout_title", {}, "Stream Selection Timeout"),
       options: STREAM_AUTOPLAY_TIMEOUT_OPTIONS,

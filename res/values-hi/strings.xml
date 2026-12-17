@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="type_movie">फ़िल्म</string>
     <string name="type_series">सीरीज़</string>
     <string name="type_unknown">अज्ञात</string>
@@ -525,7 +525,7 @@
     <string name="trakt_stat_watched_hours">देखे गए घंटे</string>
     <string name="trakt_disconnect">डिस्कनेक्ट</string>
     <string name="trakt_disconnect_title">Trakt डिस्कनेक्ट करें?</string>
-    <string name="trakt_disconnect_subtitle">यह आपके Trakt अकाउंट को Nuvio से डिस्कनेक्ट कर देगा।</string>
+    <string name="trakt_disconnect_subtitle">यह आपके Trakt अकाउंट को Rooster TV से डिस्कनेक्ट कर देगा।</string>
     <string name="trakt_login">लॉगिन</string>
     <string name="trakt_retry">फिर से कोशिश करें</string>
     <string name="trakt_back">वापस</string>
@@ -846,11 +846,11 @@
     <string name="catalog_see_all_from">%1$s से</string>
     <string name="catalog_see_all_empty_title">कोई आइटम उपलब्ध नहीं</string>
     <string name="catalog_see_all_empty_subtitle">कोई दूसरा कैटलॉग आज़माएँ या बाद में देखें</string>
-    <string name="layout_selection_welcome">Nuvio में आपका स्वागत है</string>
+    <string name="layout_selection_welcome">Rooster TV में आपका स्वागत है</string>
     <string name="layout_selection_subtitle">अपना होम स्क्रीन लेआउट चुनें</string>
     <string name="layout_selection_continue">जारी रखें</string>
     <string name="update_title">ऐप अपडेट</string>
-    <string name="update_installer_required">अपने टीवी पर ऐप अपडेट करने के लिए Nuvio TV Installer का उपयोग करें।</string>
+    <string name="update_installer_required">अपने टीवी पर ऐप अपडेट करने के लिए Rooster TV Installer का उपयोग करें।</string>
     <string name="update_release_notes">नया क्या है</string>
     <string name="update_release_notes_unavailable">रिलीज़ का विवरण उपलब्ध नहीं है।</string>
     <string name="update_downloading">अपडेट डाउनलोड हो रहा है</string>
@@ -1053,7 +1053,7 @@
     <string name="autoplay_reuse_binge_group">बिंज ग्रुप का फिर से उपयोग करें</string>
     <string name="autoplay_reuse_binge_group_sub">सत्रों के बीच अंतिम बिंज ग्रुप को याद रखें और फिर उपयोग करें (देखना जारी रखें, विवरण आदि)।</string>
     <string name="unsupported_device_title">टीवी समर्थित नहीं है</string>
-    <string name="unsupported_device_message">यह टीवी Nuvio TV के इस संस्करण की न्यूनतम आवश्यकताओं को पूरा नहीं करता।</string>
+    <string name="unsupported_device_message">यह टीवी Rooster TV के इस संस्करण की न्यूनतम आवश्यकताओं को पूरा नहीं करता।</string>
     <string name="unsupported_device_current_platform">वर्तमान प्लेटफ़ॉर्म</string>
     <string name="unsupported_device_current_firmware">वर्तमान फ़र्मवेयर</string>
     <string name="unsupported_device_required_platform">आवश्यक प्लेटफ़ॉर्म</string>
@@ -1083,7 +1083,7 @@
     <string name="debrid_device_auth_expired">यह कोड समाप्त हो गया है। फिर से प्रयास करें।</string>
     <string name="debrid_device_auth_failed">साइन-इन शुरू नहीं किया जा सका।</string>
     <string name="debrid_device_auth_connected">इस डिवाइस पर %1$s कनेक्ट है।</string>
-    <string name="debrid_device_auth_instructions">QR कोड स्कैन करें और Nuvio को अनुमति देने के लिए यह कोड दर्ज करें।</string>
+    <string name="debrid_device_auth_instructions">QR कोड स्कैन करें और Rooster TV को अनुमति देने के लिए यह कोड दर्ज करें।</string>
     <string name="debrid_device_auth_missing_configuration">इस बिल्ड में यह साइन-इन तरीका कॉन्फ़िगर नहीं है।</string>
     <string name="debrid_disconnect">डिस्कनेक्ट करें</string>
     <string name="debrid_connected">कनेक्टेड</string>
@@ -1316,7 +1316,7 @@
     <string name="plugin_tv_model_unsupported">इस टीवी मॉडल पर प्लगइन उपलब्ध नहीं हैं। ऐड-ऑन, प्लेबैक, लाइब्रेरी और सिंक उपलब्ध रहेंगे।</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX प्लगइन Web TV पर समर्थित नहीं हैं।</string>
     <string name="plugin_unknown_preserved">रिपॉज़िटरी का प्रकार अज्ञात है; सुरक्षित रूप से पहचान होने तक इसे सुरक्षित रखा और अक्षम किया गया है।</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · चलने योग्य</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · चलने योग्य</string>
     <string name="plugin_type_external_dex">CloudStream DEX · केवल मेटाडेटा</string>
     <string name="plugin_type_legacy">पुराना URL टेम्पलेट · केवल सुरक्षित</string>
     <string name="plugin_type_unknown">अज्ञात प्रकार · अक्षम</string>
@@ -1325,10 +1325,10 @@
     <string name="plugin_runtime_checking">TV प्लगइन रनटाइम की जाँच हो रही है…</string>
     <string name="plugin_runtime_unsupported">इस TV रनटाइम पर निष्पादन उपलब्ध नहीं है</string>
     <string name="plugin_runtime_limited">इस टीवी पर प्लगइन समर्थन सीमित है। कुछ प्रदाता धीमे हो सकते हैं या उपलब्ध नहीं हो सकते।</string>
-    <string name="plugin_runtime_tv_only">केवल Nuvio JS रिपॉज़िटरी चल सकती हैं; बाहरी DEX और पुराने स्रोत केवल मेटाडेटा के रूप में सुरक्षित रहते हैं।</string>
+    <string name="plugin_runtime_tv_only">केवल Rooster TV JS रिपॉज़िटरी चल सकती हैं; बाहरी DEX और पुराने स्रोत केवल मेटाडेटा के रूप में सुरक्षित रहते हैं।</string>
     <string name="plugin_runtime_heading">TV प्लगइन रनटाइम</string>
     <string name="plugin_settings_heading">प्लगइन सेटिंग</string>
-    <string name="plugin_settings_subtitle">वैश्विक नियंत्रण केवल चलने योग्य Nuvio JS प्रदाताओं पर लागू होते हैं।</string>
+    <string name="plugin_settings_subtitle">वैश्विक नियंत्रण केवल चलने योग्य Rooster TV JS प्रदाताओं पर लागू होते हैं।</string>
     <string name="plugin_repository_add_subtitle">सार्वजनिक मेनिफेस्ट URL या .cs3 URL जोड़ें। DEX फ़ाइलें यहाँ कभी डाउनलोड या निष्पादित नहीं की जातीं।</string>
     <string name="plugin_external_lists_count">%1$d बाहरी प्लगइन सूचियाँ सिंक की गईं; बाइनरी निष्पादित नहीं किए जाते।</string>
     <string name="plugin_no_provider_code">इस रिपॉज़िटरी में कोई चलने योग्य प्रदाता उपलब्ध नहीं है।</string>
@@ -1363,13 +1363,13 @@
     <string name="plugin_test_no_results">कोई परिणाम नहीं मिला</string>
     <string name="plugin_test_found_streams">%1$d स्ट्रीम मिलीं</string>
     <string name="plugin_default_supported_types">फिल्म/टीवी</string>
-    <string name="settings.plugins.openSubtitle">चलने योग्य Nuvio JS प्रदाताओं और सुरक्षित बाहरी मेटाडेटा को प्रबंधित करें</string>
+    <string name="settings.plugins.openSubtitle">चलने योग्य Rooster TV JS प्रदाताओं और सुरक्षित बाहरी मेटाडेटा को प्रबंधित करें</string>
     <string name="home.continueStatusWatchedPercent">{{percent}}% देखा गया</string>
     <string name="player_post_play_play_manually">मैन्युअली चलाएँ</string>
 <string name="server_options_title">सर्वर विकल्प</string>
 <string name="server_options_content_description">सर्वर विकल्प</string>
 <string name="server_options_custom_active">एक स्वयं-होस्ट किए गए सर्वर से जुड़ा हुआ</string>
-<string name="server_options_official_active">आधिकारिक Nuvio सर्वर का उपयोग करते हुए</string>
+<string name="server_options_official_active">आधिकारिक Rooster TV सर्वर का उपयोग करते हुए</string>
 <string name="server_options_connect_custom">कस्टम सर्वर से कनेक्ट करें</string>
 <string name="server_options_change_custom">किसी अन्य सर्वर से कनेक्ट करें</string>
 <string name="server_options_use_official">आधिकारिक सर्वर का उपयोग करें</string>
@@ -1430,7 +1430,7 @@
     <string name="auth_qr_terms_prefix">साइन अप / लॉग इन करके, मैं सहमत हूँ</string>
     <string name="auth_qr_terms_link">शर्तें</string>
     <string name="auth_qr_manual_instruction">या %1$s पर जाएँ और दर्ज करें</string>
-    <string name="unsupported_device_warning">आप फिर भी Nuvio TV शुरू करने का प्रयास कर सकते हैं, लेकिन यह ऐप इस टीवी पर सही ढंग से काम नहीं कर सकता। यह कॉन्फ़िगरेशन आधिकारिक रूप से समर्थित नहीं है।</string>
+    <string name="unsupported_device_warning">आप फिर भी Rooster TV शुरू करने का प्रयास कर सकते हैं, लेकिन यह ऐप इस टीवी पर सही ढंग से काम नहीं कर सकता। यह कॉन्फ़िगरेशन आधिकारिक रूप से समर्थित नहीं है।</string>
     <string name="unsupported_device_try_anyway">फिर भी शुरू करें</string>
 
     <string name="player_post_play_because">क्योंकि आपने %1$s देखा</string>
@@ -1456,7 +1456,7 @@
     <string name="party_start_title">साथ में देखें</string>
     <string name="party_start_description">अपने दोस्तों को आमंत्रित करें। हर कोई अपने स्रोतों से चलाता है और सब सिंक में रहते हैं।</string>
     <string name="party_start_action">वॉच पार्टी शुरू करें</string>
-    <string name="party_sign_in_required">वॉच पार्टी इस्तेमाल करने के लिए अपने Nuvio खाते में साइन इन करें।</string>
+    <string name="party_sign_in_required">वॉच पार्टी इस्तेमाल करने के लिए अपने Rooster TV खाते में साइन इन करें।</string>
     <string name="party_unavailable">वॉच पार्टी अभी उपलब्ध नहीं है।</string>
     <string name="party_experimental">वॉच पार्टी प्रयोगात्मक है और उम्मीद के मुताबिक काम नहीं कर सकती।</string>
     <string name="party_code_label">पार्टी कोड</string>
@@ -1524,7 +1524,7 @@
     <string name="party_share_unavailable">यह स्ट्रीम साझा नहीं की जा सकती।</string>
     <string name="party_shared_by">%1$s द्वारा साझा</string>
     <string name="party_invite_scan">शामिल होने के लिए फ़ोन से स्कैन करें</string>
-    <string name="party_invite_share">या कोड साझा करें। दोस्त इसे किसी भी Nuvio ऐप में वॉच पार्टी में डाल सकते हैं।</string>
+    <string name="party_invite_share">या कोड साझा करें। दोस्त इसे किसी भी Rooster TV ऐप में वॉच पार्टी में डाल सकते हैं।</string>
     <string name="party_invite_qr">वॉच पार्टी आमंत्रण QR कोड</string>
     <string name="common.cantonese">कैंटोनीज़</string>
     <string name="layout_trailer_play_in_background">पृष्ठभूमि में चलाएँ</string>
@@ -1643,7 +1643,7 @@
     <string name="web_import_error_source_missing_trakt_id">संग्रह "{collection}", फ़ोल्डर "{folder}", स्रोत {index}: Trakt सूची आईडी अनुपस्थित</string>
     <string name="web_import_success">{count} संग्रह आयात किए गए। समीक्षा करें और लागू करने के लिए \'बदलाव सहेजें\' पर क्लिक करें।</string>
     <string name="web_import_invalid_json">अमान्य JSON</string>
-    <string name="auth_notice_nuvio_logged_out">Nuvio से आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।</string>
+    <string name="auth_notice_nuvio_logged_out">Rooster TV से आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।</string>
     <string name="auth_notice_trakt_logged_out">Trakt से आपका सत्र समाप्त हो गया है। कृपया फिर से कनेक्ट करें।</string>
     <string name="error_stream_no_supported_addon">कोई भी इंस्टॉल किया गया ऐडऑन "%1$s" के लिए स्ट्रीम्स का समर्थन नहीं करता।</string>
     <string name="error_stream_tried_none">स्ट्रीम ऐडऑन्स आजमाए: %1$s। इनमें से किसी ने भी id=%2$s (type=%3$s) के लिए स्ट्रीम्स नहीं लौटाए।</string>
@@ -1773,7 +1773,7 @@
     <string name="settings_advanced_subtitle">प्रदर्शन, नेविगेशन, कैश, और निदान</string>
     <string name="experience_mode_essential">आवश्यक</string>
     <string name="experience_mode_advanced">एडवांस्ड</string>
-    <string name="experience_mode_choose_title">अपनाNuvioअनुभव चुनें</string>
+    <string name="experience_mode_choose_title">अपनाRooster TVअनुभव चुनें</string>
     <string name="experience_mode_choose_subtitle">सरल से शुरू करें या हर अनुकूलन अनलॉक करें। आप कभी भी स्विच कर सकते हैं।</string>
     <string name="experience_mode_essential_card_subtitle">केंद्रित सेटअप, ऐड-ऑन, प्लेबैक की मूल बातें, Trakt और खाता सेटिंग्स।</string>
     <string name="experience_mode_advanced_card_subtitle">पूर्ण सेटिंग्स, लेआउट नियंत्रण, कैटलॉग क्रम, संग्रह, प्लग-इन, और निदान।</string>
@@ -1853,8 +1853,8 @@
     <string name="advanced_section_dv_diagnostics">डीवी डायग्नोस्टिक्स</string>
     <string name="advanced_fast_horizontal_navigation">त्वरित क्षैतिज नेविगेशन</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">पंक्तियों में डी-पैड की रिपीट स्पीड बढ़ाएँ, साथ ही रिपीट थ्रॉटलिंग चालू रखें।</string>
-    <string name="advanced_nuvio_focus_scroll">Nuvio फोकस स्क्रॉलिंग</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Nuvio की कस्टम ग्लोबल फोकस स्क्रॉल एनिमेशन और पोजिशनिंग का उपयोग करें।</string>
+    <string name="advanced_nuvio_focus_scroll">Rooster TV फोकस स्क्रॉलिंग</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">Rooster TV की कस्टम ग्लोबल फोकस स्क्रॉल एनिमेशन और पोजिशनिंग का उपयोग करें।</string>
     <string name="advanced_memory_only_vertical_scroll">केवल मेमोरी-आधारित ऊर्ध्वाधर स्क्रॉलिंग</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">होम पंक्तियों को ऊर्ध्वाधर रूप से स्क्रॉल करते समय डिस्क और नेटवर्क छवि अनुरोधों को छोड़ें।</string>
     <string name="advanced_compose_highlighter">कंपोज हाइलाइटर</string>
@@ -1894,7 +1894,7 @@
     <string name="sponsors_loading">प्रायोजकों को लोड हो रहा है…</string>
     <string name="sponsors_empty">अभी तक कोई प्रायोजक नहीं मिला।</string>
     <string name="sponsors_error_title">प्रायोजकों को लोड नहीं कर सके</string>
-    <string name="sponsors_detail_copy">प्रायोजक विकास के विभिन्न हिस्सों में समर्थन के माध्यम से Nuvio को आगे बढ़ाने में मदद करते हैं।</string>
+    <string name="sponsors_detail_copy">प्रायोजक विकास के विभिन्न हिस्सों में समर्थन के माध्यम से Rooster TV को आगे बढ़ाने में मदद करते हैं।</string>
     <string name="sponsors_channel_unavailable">प्रायोजक चैनल अनुपलब्ध है।</string>
     <string name="sponsors_open_channel">प्रायोजक चैनल खोलें</string>
     <string name="playback_minimal_buffering_ui">न्यूनतम बफ़रिंग यूआई</string>
@@ -1926,8 +1926,8 @@
     <string name="playback_afr_capability_disable_button">AFR अक्षम करें</string>
     <string name="playback_afr_capability_disable_resolution_button">रिज़ॉल्यूशन मिलान अक्षम करें</string>
     <string name="playback_afr_capability_disable_both_button">दोनों को अक्षम करें</string>
-    <string name="playback_engine_exoplayer_desc">वर्तमान Nuvio सुविधाओं के साथ सर्वोत्तम संगतता।</string>
-    <string name="playback_engine_mvplayer_desc">Nuvio OSD नियंत्रणों के साथ libmpv का उपयोग करता है। प्रयोगात्मक।</string>
+    <string name="playback_engine_exoplayer_desc">वर्तमान Rooster TV सुविधाओं के साथ सर्वोत्तम संगतता।</string>
+    <string name="playback_engine_mvplayer_desc">Rooster TV OSD नियंत्रणों के साथ libmpv का उपयोग करता है। प्रयोगात्मक।</string>
     <string name="video_section">वीडियो</string>
     <string name="audio_lang_original">मूल भाषा</string>
     <string name="audio_lang_original_hint">TMDB समृद्धिकरण को सक्षम करना आवश्यक है।</string>
@@ -2075,21 +2075,21 @@
     <string name="trakt_watch_progress_title">देखने की प्रगति</string>
     <string name="trakt_watch_progress_subtitle">उस प्रगति स्रोत का चयन करें जो रुकने और फिर से देखने की क्रियाओं को संचालित करता है</string>
     <string name="trakt_watch_progress_dialog_title">देखने की प्रगति</string>
-    <string name="trakt_watch_progress_dialog_subtitle">जब Trakt स्क्रॉबलिंग सक्रिय हो, तब चुनें कि रिज़्यूम और जारी रखें देखने के लिए Trakt या Nuvio सिंक का उपयोग किया जाए।</string>
+    <string name="trakt_watch_progress_dialog_subtitle">जब Trakt स्क्रॉबलिंग सक्रिय हो, तब चुनें कि रिज़्यूम और जारी रखें देखने के लिए Trakt या Rooster TV सिंक का उपयोग किया जाए।</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio सिंक</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV सिंक</string>
     <string name="trakt_library_source_title">लाइब्रेरी स्रोत</string>
     <string name="trakt_library_source_subtitle">अपने संग्रह को सहेजने और देखने के लिए उपयोग करने वाली लाइब्रेरी चुनें</string>
     <string name="trakt_library_source_dialog_title">लाइब्रेरी स्रोत</string>
     <string name="trakt_library_source_dialog_subtitle">अपनी लाइब्रेरी आइटम्स को सहेजने और प्रबंधित करने के लिए स्थान चुनें</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Nuvio लाइब्रेरी</string>
+    <string name="trakt_library_source_nuvio">Rooster TV लाइब्रेरी</string>
     <string name="trakt_library_source_trakt_selected">Trakt पुस्तकालय चयनित</string>
-    <string name="trakt_library_source_nuvio_selected">Nuvio पुस्तकालय चयनित</string>
+    <string name="trakt_library_source_nuvio_selected">Rooster TV पुस्तकालय चयनित</string>
     <string name="trakt_setting_on">चालू</string>
     <string name="trakt_setting_off">ऑफ</string>
     <string name="trakt_watch_progress_trakt_selected">Traktपर सेट वॉच प्रगति स्रोत</string>
-    <string name="trakt_watch_progress_nuvio_selected">Nuvio Sync पर सेट वॉच प्रोग्रेस स्रोत</string>
+    <string name="trakt_watch_progress_nuvio_selected">Rooster TV Sync पर सेट वॉच प्रोग्रेस स्रोत</string>
     <string name="trakt_comments_title">टिप्पणियाँ</string>
     <string name="trakt_comments_subtitle">Traktकी समीक्षाएँ मेटाडेटा पृष्ठों पर दिखाएँ</string>
     <string name="trakt_comments_dialog_title">टिप्पणियाँ</string>
@@ -2111,12 +2111,12 @@
     <string name="debug_generate_library_button">उत्पन्न करें</string>
     <string name="debug_generating_library">उत्पादित करना\u2026</string>
     <string name="profile_edit_header">प्रोफ़ाइल संपादित करें</string>
-    <string name="profile_custom_avatar_web_panel_note">Nuvio खाता पैनल से कस्टम अवतार URL कॉन्फ़िगर किए जा सकते हैं।</string>
+    <string name="profile_custom_avatar_web_panel_note">Rooster TV खाता पैनल से कस्टम अवतार URL कॉन्फ़िगर किए जा सकते हैं।</string>
     <string name="profile_avatar_category_supporter">समर्थक</string>
     <string name="profile_editor_tab_avatar">अवतार</string>
     <string name="profile_editor_tab_background">पृष्ठभूमि</string>
     <string name="profile_choose_background">प्रोफ़ाइल पृष्ठभूमि चुनें</string>
-    <string name="profile_background_member_note">Nuvioअकाउंट पैनल से कस्टम बैकग्राउंड URL कॉन्फ़िगर किए जा सकते हैं।</string>
+    <string name="profile_background_member_note">Rooster TVअकाउंट पैनल से कस्टम बैकग्राउंड URL कॉन्फ़िगर किए जा सकते हैं।</string>
     <string name="profile_background_normal">सामान्य</string>
     <string name="profile_background_custom">कस्टम</string>
     <string name="profile_pin_title">प्रोफ़ाइल पिन लॉक</string>
@@ -2150,7 +2150,7 @@
     <string name="profile_pin_overlay_set_support">इस प्रोफ़ाइल को खोलने से पहले इस पिन की आवश्यकता होगी।</string>
     <string name="profile_pin_overlay_confirm_support">सेटअप पूरा करने के लिए वही 4 अंक फिर से दर्ज करें।</string>
     <string name="profile_pin_overlay_mismatch">पिन मेल नहीं खाए। एक नया पिन फिर से दर्ज करें।</string>
-    <string name="profile_pin_overlay_forgot_hint">पिन भूल गए? इसे अपने Nuvio खाते के पेज से रीसेट करें।</string>
+    <string name="profile_pin_overlay_forgot_hint">पिन भूल गए? इसे अपने Rooster TV खाते के पेज से रीसेट करें।</string>
     <string name="profile_pin_overlay_back_hint">रद्द करने के लिए पीछे दबाएँ</string>
     <string name="essential_addon_setup_title">ऐड-ऑन सेट अप करें</string>
     <string name="essential_addon_setup_subtitle">स्ट्रीमिंग शुरू करने के लिए एक ऐड-ऑन इंस्टॉल करें। आप बाद में ऐड-ऑन्स से और जोड़ सकते हैं।</string>
@@ -2177,7 +2177,7 @@
     <string name="p2p_resolution_failed">इस टोरेंट स्ट्रीम को शुरू नहीं किया जा सका।</string>
     <string name="enginefs_resolution_failed">इस टोरेंट स्ट्रीम को शुरू नहीं किया जा सका।</string>
     <string name="p2p_consent_title">पी2पी स्ट्रीमिंग</string>
-    <string name="p2p_consent_body">यह स्ट्रीम पीयर-टू-पीयर (P2P) तकनीक का उपयोग करती है। P2P सक्षम करके, आप स्वीकार करते हैं और सहमत हैं कि:\n\n\u2022 आपका IP पता नेटवर्क में अन्य पीयरों को दिखाई देगा\n\u2022 आप जिन सामग्री तक पहुँचते हैं, उनके लिए आप पूरी तरह से जिम्मेदार हैं\n\u2022 आप पुष्टि करते हैं कि आपके क्षेत्राधिकार में इस सामग्री को स्ट्रीम करने का आपका कानूनी अधिकार है\n\u2022 Nuvio किसी भी P2P सामग्री को होस्ट, वितरित या नियंत्रित नहीं करता है\n\u2022 P2P स्ट्रीमिंग के आपके उपयोग से उत्पन्न होने वाले किसी भी कानूनी परिणामों के लिए Nuvio की कोई देयता नहीं है\n\nआप इस सुविधा का उपयोग पूरी तरह से अपने जोखिम पर करते हैं। सेटिंग्स में किसी भी समय P2P को अक्षम किया जा सकता है।</string>
+    <string name="p2p_consent_body">यह स्ट्रीम पीयर-टू-पीयर (P2P) तकनीक का उपयोग करती है। P2P सक्षम करके, आप स्वीकार करते हैं और सहमत हैं कि:\n\n\u2022 आपका IP पता नेटवर्क में अन्य पीयरों को दिखाई देगा\n\u2022 आप जिन सामग्री तक पहुँचते हैं, उनके लिए आप पूरी तरह से जिम्मेदार हैं\n\u2022 आप पुष्टि करते हैं कि आपके क्षेत्राधिकार में इस सामग्री को स्ट्रीम करने का आपका कानूनी अधिकार है\n\u2022 Rooster TV किसी भी P2P सामग्री को होस्ट, वितरित या नियंत्रित नहीं करता है\n\u2022 P2P स्ट्रीमिंग के आपके उपयोग से उत्पन्न होने वाले किसी भी कानूनी परिणामों के लिए Rooster TV की कोई देयता नहीं है\n\nआप इस सुविधा का उपयोग पूरी तरह से अपने जोखिम पर करते हैं। सेटिंग्स में किसी भी समय P2P को अक्षम किया जा सकता है।</string>
     <string name="p2p_consent_enable">पी2पी सक्षम करें</string>
     <string name="p2p_consent_cancel">रद्द करें</string>
     <string name="settings_p2p_title">पी2पी स्ट्रीमिंग</string>
@@ -2460,7 +2460,7 @@
     <string name="cd_expand">%1$s का विस्तार करें</string>
     <string name="cd_collapse">संकुचित करें%1$s</string>
     <string name="cd_qr_login">क्यूआर लॉगिन कोड</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">सफलतापूर्वक साइन इन किया गया</string>
     <string name="debug_generate_description">डिबग-जनित %1$s आइटम #%2$d</string>
     <string name="debug_generate_result_failed">असफल: %1$s</string>
@@ -2597,7 +2597,7 @@
     <string name="collections_editor_tmdb_list_helper">उदाहरण: https://www.themoviedb.org/list/8504994 या 8504994.</string>
     <string name="collections_editor_tmdb_person_id">व्यक्ति आईडी</string>
     <string name="collections_editor_tmdb_person_helper">उदाहरण: https://www.themoviedb.org/person/31-tom-hanks या 31.</string>
-    <string name="collections_editor_tmdb_title_helper">पंक्ति/टैब नाम के रूप में दिखाया गया है। यदि खाली हो, तो Nuvio स्रोत से एक बनाता है।</string>
+    <string name="collections_editor_tmdb_title_helper">पंक्ति/टैब नाम के रूप में दिखाया गया है। यदि खाली हो, तो Rooster TV स्रोत से एक बनाता है।</string>
     <string name="collections_editor_tmdb_quick_genres">त्वरित शैलियाँ</string>
     <string name="collections_editor_tmdb_quick_languages">त्वरित भाषाएँ</string>
     <string name="collections_editor_tmdb_quick_countries">त्वरित देश</string>
@@ -2762,7 +2762,7 @@
     <string name="autoplay_regex_preset_english">अंग्रेज़ी</string>
     <string name="autoplay_regex_preset_no_cam_ts">कोई CAM/TS नहीं</string>
     <string name="autoplay_regex_preset_no_remux_hdr">नो रेमक्स/एचडीआर</string>
-    <string name="playback_player_internal_desc">NuvioTV के बिल्ट-इन प्लेयर का उपयोग करें</string>
+    <string name="playback_player_internal_desc">Rooster TV के बिल्ट-इन प्लेयर का उपयोग करें</string>
     <string name="player_torrent_peer_info">%1$d सीड्स · %2$d पीयर</string>
     <string name="player_torrent_buffered_status">%1$s बफ़र हो गया · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2996,8 +2996,8 @@
     <string name="tracking_status_connected">कनेक्टेड</string>
     <string name="tracking_status_disconnected">कनेक्ट नहीं है</string>
     <string name="tracking_status_waiting">स्वीकृति की प्रतीक्षा हो रही है…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">रीज़्यूम और कंटिन्यू वॉचिंग के लिए वह सेवा चुनें जिसे Nuvio पढ़ता है। स्क्रॉब्लिंग हर कनेक्टेड सेवा के लिए सक्रिय रहती है।</string>
-    <string name="tracking_library_source_dialog_subtitle">अपनी लाइब्रेरी के लिए वह सेवा चुनें जिसे Nuvio पढ़ता है। प्लेबैक हर कनेक्टेड सेवा पर स्क्रॉबल करता है।</string>
+    <string name="tracking_watch_progress_dialog_subtitle">रीज़्यूम और कंटिन्यू वॉचिंग के लिए वह सेवा चुनें जिसे Rooster TV पढ़ता है। स्क्रॉब्लिंग हर कनेक्टेड सेवा के लिए सक्रिय रहती है।</string>
+    <string name="tracking_library_source_dialog_subtitle">अपनी लाइब्रेरी के लिए वह सेवा चुनें जिसे Rooster TV पढ़ता है। प्लेबैक हर कनेक्टेड सेवा पर स्क्रॉबल करता है।</string>
     <string name="tracking_trakt_features_title">Trakt की विशेषताएँ</string>
     <string name="tracking_simkl_anime_id_title">एनीमे आईडी प्राथमिकता</string>
     <string name="tracking_simkl_anime_id_subtitle">यह नियंत्रित करता है कि एनीमे श्रृंखलाओं की पहचान कैसे की जाती है।</string>
@@ -3009,9 +3009,9 @@
     <string name="simkl_visit">Simkl पर जाएँ</string>
     <string name="simkl_sync_info_action">सिंक कैसे काम करता है</string>
     <string name="simkl_sync_info_title">Simkl सिंकिंग कैसे काम करती है</string>
-    <string name="simkl_sync_info_description">Nuvio स्वचालित रूप से अधिकतम हर %1$d मिनट में एक बार Simkl की जाँच करता है। किसी अन्य ऐप या Simkl वेबसाइट के माध्यम से किए गए बदलावों को दिखने में उतना ही समय लग सकता है।</string>
+    <string name="simkl_sync_info_description">Rooster TV स्वचालित रूप से अधिकतम हर %1$d मिनट में एक बार Simkl की जाँच करता है। किसी अन्य ऐप या Simkl वेबसाइट के माध्यम से किए गए बदलावों को दिखने में उतना ही समय लग सकता है।</string>
     <string name="simkl_sync_info_activity">प्रत्येक रिफ्रेश पहले यह जांचता है कि क्या Simkl कोई परिवर्तन रिपोर्ट करता है और केवल अपडेट डाउनलोड करता है।</string>
-    <string name="simkl_sync_info_manual">Nuvio में किए गए बदलाव तुरंत Simkl को भेजे जाते हैं। दूरस्थ परिवर्तनों को जल्दी जांचने के लिए अभी सिंक का उपयोग करें।</string>
+    <string name="simkl_sync_info_manual">Rooster TV में किए गए बदलाव तुरंत Simkl को भेजे जाते हैं। दूरस्थ परिवर्तनों को जल्दी जांचने के लिए अभी सिंक का उपयोग करें।</string>
     <string name="simkl_sync_info_library_statuses">Simkl की On Hold या Dropped सूचियों में रखे गए शो \'Continue Watching\' से छिपाए जाते हैं।</string>
     <string name="simkl_sync_info_docs">Simkl सिंक गाइड पढ़ें</string>
     <string name="simkl_status_syncing">Simklसिंक कर रहा है…</string>
@@ -3030,7 +3030,7 @@
     <string name="settings_style_zen_desc">सरल, सपाट लेआउट</string>
     <string name="settings_style_horizon_desc">शीर्ष पर नेविगेशन टैब</string>
     <string name="tracking_accounts_subtitle">ट्रैकिंग सेवाओं को कनेक्ट और प्रबंधित करें</string>
-    <string name="tracking_sources_subtitle">चुनें कि Nuvio आपकी लाइब्रेरी को कहाँ से पढ़े और वॉच प्रगति देखें। प्लेबैक हर कनेक्टेड सर्विस पर स्क्रॉबल करता है।</string>
+    <string name="tracking_sources_subtitle">चुनें कि Rooster TV आपकी लाइब्रेरी को कहाँ से पढ़े और वॉच प्रगति देखें। प्लेबैक हर कनेक्टेड सर्विस पर स्क्रॉबल करता है।</string>
     <string name="tracking_trakt_features_subtitle">Trakt-विशिष्ट इतिहास, समीक्षाएँ और सिफारिशें</string>
     <string name="tracking_simkl_features_title">Simkl की विशेषताएँ</string>
     <string name="tracking_simkl_features_subtitle">Simkl-विशिष्ट सेटिंग्स</string>
@@ -3124,7 +3124,7 @@
     <string name="player_post_play_manual_subtitle">चलाएँ</string>
     <string name="player_audio_dts_conversion_warning">DTS ऑडियो इस टीवी पर काम नहीं कर सकता क्योंकि इस ट्रैक के लिए स्वचालित रूपांतरण उपलब्ध नहीं है।</string>
     <string name="player_audio_conversion_warning">ऑडियो इस टीवी पर काम नहीं कर सकता क्योंकि इस ट्रैक के लिए स्वचालित रूपांतरण उपलब्ध नहीं है।</string>
-    <string name="addon_remote_title">Nuvio टीवी - ऐडऑन प्रबंधित करें</string>
+    <string name="addon_remote_title">Rooster TV टीवी - ऐडऑन प्रबंधित करें</string>
     <string name="addon_remote_signed_in">साइन इन। ऐडऑन और होम कैटलॉग में बदलाव वेब सिंक बैकएंड के माध्यम से भेजे जा सकते हैं।</string>
     <string name="addon_remote_signed_out">लॉग आउट हो गया। जब तक आप इस फोन पर साइन इन नहीं करते, बदलाव केवल इस ब्राउज़र में ही सहेजे जाएँगे।</string>
     <string name="addon_remote_checking_account">चेकिंग खाते की स्थिति जाँच...</string>

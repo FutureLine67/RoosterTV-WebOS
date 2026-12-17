@@ -1,10 +1,10 @@
 {
   "id": "space.nuvio.webos",
-  "version": "1.5.5",
-  "vendor": "Nuvio Media",
+  "version": "1.5.8",
+  "vendor": "Nolan's Lab",
   "type": "web",
   "main": "index.html",
-  "title": "Nuvio TV",
+  "title": "Rooster TV",
   "appDescription": "Bring your sources together in one TV library.",
   "keywords": ["streaming", "video", "media", "tv"],
   "category": "entertainment",

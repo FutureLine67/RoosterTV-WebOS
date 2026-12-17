@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="type_movie">Filmas</string>
     <string name="type_series">Serialas</string>
     <string name="type_unknown">Nežinoma</string>
@@ -513,11 +513,11 @@
     <string name="trakt_watch_progress_title">Žiūrėjimo pažanga</string>
     <string name="trakt_watch_progress_subtitle">Pasirinkite, kuris pažangos šaltinis valdys atkūrimo tęsimą ir „Tęsti žiūrėjimą“</string>
     <string name="trakt_watch_progress_dialog_title">Žiūrėjimo pažanga</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Pasirinkite, ar tęsimui ir „Tęsti žiūrėjimą“ naudoti „Trakt“, ar „Nuvio Sync“. „Trakt“ peržiūrų registravimas (scrobbling) vis tiek išliks aktyvus.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Pasirinkite, ar tęsimui ir „Tęsti žiūrėjimą“ naudoti „Trakt“, ar „Rooster TV Sync“. „Trakt“ peržiūrų registravimas (scrobbling) vis tiek išliks aktyvus.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_watch_progress_trakt_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Trakt“</string>
-    <string name="trakt_watch_progress_nuvio_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Nuvio Sync“</string>
+    <string name="trakt_watch_progress_nuvio_selected">Žiūrėjimo pažangos šaltinis nustatytas į „Rooster TV Sync“</string>
     <string name="trakt_continue_watching_window">„Tęsti žiūrėjimą“ langas</string>
     <string name="trakt_continue_watching_subtitle">„Trakt“ istorija, naudojama „Tęsti žiūrėjimą“ skilčiai</string>
     <string name="trakt_unaired_next_up">Neišleistos „Kitas“ serijos</string>
@@ -533,7 +533,7 @@
     <string name="trakt_stat_watched_hours">Žiūrėta valandų</string>
     <string name="trakt_disconnect">Atsijungti</string>
     <string name="trakt_disconnect_title">Atsijungti nuo „Trakt“?</string>
-    <string name="trakt_disconnect_subtitle">Tai atsies jūsų „Trakt“ paskyrą nuo „Nuvio“.</string>
+    <string name="trakt_disconnect_subtitle">Tai atsies jūsų „Trakt“ paskyrą nuo „Rooster TV“.</string>
     <string name="trakt_login">Prisijungti</string>
     <string name="trakt_retry">Bandyti dar kartą</string>
     <string name="trakt_back">Atgal</string>
@@ -855,11 +855,11 @@
     <string name="catalog_see_all_from">iš %1$s</string>
     <string name="catalog_see_all_empty_title">Elementų nėra</string>
     <string name="catalog_see_all_empty_subtitle">Išbandykite kitą katalogą arba patikrinkite vėliau</string>
-    <string name="layout_selection_welcome">Sveiki atvykę į Nuvio</string>
+    <string name="layout_selection_welcome">Sveiki atvykę į Rooster TV</string>
     <string name="layout_selection_subtitle">Pasirinkite, kaip norite matyti pradinį ekraną</string>
     <string name="layout_selection_continue">Tęsti</string>
     <string name="update_title">Programos atnaujinimas</string>
-    <string name="update_installer_required">Norėdami atnaujinti programą televizoriuje, naudokite Nuvio TV Installer.</string>
+    <string name="update_installer_required">Norėdami atnaujinti programą televizoriuje, naudokite Rooster TV Installer.</string>
     <string name="update_release_notes">Atnaujinimo aprašas</string>
     <string name="update_release_notes_unavailable">Leidimo aprašymas nepasiekiamas.</string>
     <string name="update_downloading">Atsiunčiama…</string>
@@ -867,7 +867,7 @@
     <string name="update_downloading_ellipsis">Atsiunčiama…</string>
     <string name="update_unknown_sources">Leisti diegti iš nežinomų šaltinių</string>
     <string name="account_title">Paskyra</string>
-    <string name="account_sign_in_description">Prisijunkite, kad sinchronizuotumėte biblioteką, žiūrėjimo pažangą, priedus ir įskiepius tarp įrenginių. Kai „Trakt“ neprijungta, biblioteka sinchronizuojama per „Nuvio Sync“. Žiūrėjimo pažangą galima sinchronizuoti per „Trakt“ arba „Nuvio Sync“.</string>
+    <string name="account_sign_in_description">Prisijunkite, kad sinchronizuotumėte biblioteką, žiūrėjimo pažangą, priedus ir įskiepius tarp įrenginių. Kai „Trakt“ neprijungta, biblioteka sinchronizuojama per „Rooster TV Sync“. Žiūrėjimo pažangą galima sinchronizuoti per „Trakt“ arba „Rooster TV Sync“.</string>
     <string name="account_sync_code_title">Sinchronizavimo kodas</string>
     <string name="account_sync_code_description">Sinchronizuokite įrenginius nesukurdami paskyros.</string>
     <string name="account_linked_devices">Susieti įrenginiai (%1$d)</string>
@@ -929,7 +929,7 @@
     <string name="autoplay_reuse_binge_group">Pakartotinai naudoti peržiūros grupę</string>
     <string name="autoplay_reuse_binge_group_sub">Prisiminti paskutinę peržiūros grupę ir naudoti ją vėlesniuose seansuose („Tęsti žiūrėjimą“, informacijoje ir kt.).</string>
     <string name="unsupported_device_title">Televizorius nepalaikomas</string>
-    <string name="unsupported_device_message">Šis televizorius neatitinka minimalių šios „Nuvio TV“ versijos reikalavimų.</string>
+    <string name="unsupported_device_message">Šis televizorius neatitinka minimalių šios „Rooster TV“ versijos reikalavimų.</string>
     <string name="unsupported_device_current_platform">Dabartinė platforma</string>
     <string name="unsupported_device_current_firmware">Dabartinė programinė aparatinė įranga</string>
     <string name="unsupported_device_required_platform">Reikalinga platforma</string>
@@ -959,7 +959,7 @@
     <string name="debrid_device_auth_expired">Šio kodo galiojimas baigėsi. Bandykite dar kartą.</string>
     <string name="debrid_device_auth_failed">Nepavyko pradėti prisijungimo.</string>
     <string name="debrid_device_auth_connected">%1$s prijungta šiame įrenginyje.</string>
-    <string name="debrid_device_auth_instructions">Nuskaitykite QR kodą ir įveskite šį kodą, kad patvirtintumėte „Nuvio“.</string>
+    <string name="debrid_device_auth_instructions">Nuskaitykite QR kodą ir įveskite šį kodą, kad patvirtintumėte „Rooster TV“.</string>
     <string name="debrid_device_auth_missing_configuration">Šioje programos versijoje šis prisijungimo būdas nesukonfigūruotas.</string>
     <string name="debrid_disconnect">Atjungti</string>
     <string name="debrid_connected">Prijungta</string>
@@ -1192,7 +1192,7 @@
     <string name="plugin_tv_model_unsupported">Papildiniai šiame televizoriaus modelyje nepasiekiami. Priedai, atkūrimas, biblioteka ir sinchronizavimas išlieka pasiekiami.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX papildiniai Web TV nepalaikomi.</string>
     <string name="plugin_unknown_preserved">Saugyklos tipas nežinomas; ji išsaugoma ir išjungiama, kol bus galima saugiai nustatyti jos tipą.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · vykdomas</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · vykdomas</string>
     <string name="plugin_type_external_dex">CloudStream DEX · tik metaduomenys</string>
     <string name="plugin_type_legacy">Senas URL šablonas · tik išsaugotas</string>
     <string name="plugin_type_unknown">Nežinomas tipas · išjungta</string>
@@ -1201,10 +1201,10 @@
     <string name="plugin_runtime_checking">Tikrinama TV įskiepių vykdymo aplinka…</string>
     <string name="plugin_runtime_unsupported">Šioje TV vykdymo aplinkoje vykdymas nepasiekiamas</string>
     <string name="plugin_runtime_limited">Šiame televizoriuje įskiepių palaikymas yra ribotas. Kai kurie teikėjai gali veikti lėčiau arba būti nepasiekiami.</string>
-    <string name="plugin_runtime_tv_only">Vykdyti galima tik Nuvio JS saugyklas; išoriniai DEX ir seni šaltiniai lieka tik kaip metaduomenys.</string>
+    <string name="plugin_runtime_tv_only">Vykdyti galima tik Rooster TV JS saugyklas; išoriniai DEX ir seni šaltiniai lieka tik kaip metaduomenys.</string>
     <string name="plugin_runtime_heading">TV įskiepių vykdymo aplinka</string>
     <string name="plugin_settings_heading">Įskiepių nustatymai</string>
-    <string name="plugin_settings_subtitle">Visi valdikliai taikomi tik vykdomiems Nuvio JS teikėjams.</string>
+    <string name="plugin_settings_subtitle">Visi valdikliai taikomi tik vykdomiems Rooster TV JS teikėjams.</string>
     <string name="plugin_repository_add_subtitle">Pridėkite viešą manifesto URL arba .cs3 URL. DEX failai čia niekada neatsisiunčiami ir nevykdomi.</string>
     <string name="plugin_external_lists_count">Sinchronizuota %1$d išorinių įskiepių sąrašų; dvejetainiai failai nevykdomi.</string>
     <string name="plugin_no_provider_code">Šioje saugykloje nėra vykdomų teikėjų.</string>
@@ -1240,7 +1240,7 @@
     <string name="plugin_test_found_streams">Rasta srautų: %1$d</string>
     <string name="plugin_default_supported_types">filmai/televizija</string>
     <string name="settings.plugins.addRepositoryPrompt">Pridėti saugyklos URL</string>
-    <string name="settings.plugins.openSubtitle">Tvarkyti vykdomus Nuvio JS teikėjus ir išsaugotus išorinius metaduomenis</string>
+    <string name="settings.plugins.openSubtitle">Tvarkyti vykdomus Rooster TV JS teikėjus ir išsaugotus išorinius metaduomenis</string>
     <string name="settings.plugins.refreshRepository">Atnaujinti saugyklą</string>
     <string name="settings.plugins.removeRepository">Pašalinti saugyklą</string>
     <string name="home.continueStatusWatchedPercent">Peržiūrėta {{percent}}%</string>
@@ -1248,7 +1248,7 @@
 <string name="server_options_title">Serverio parinktys</string>
 <string name="server_options_content_description">Serverio parinktys</string>
 <string name="server_options_custom_active">Prijungta prie savarankiškai valdomo serverio</string>
-<string name="server_options_official_active">Naudojant oficialų Nuvio serverį</string>
+<string name="server_options_official_active">Naudojant oficialų Rooster TV serverį</string>
 <string name="server_options_connect_custom">Prisijungti prie kito serverio</string>
 <string name="server_options_change_custom">Prisijungti prie kito serverio</string>
 <string name="server_options_use_official">Naudoti oficialų serverį</string>
@@ -1309,7 +1309,7 @@
     <string name="auth_qr_terms_prefix">Registruodamiesi ar prisijungdami sutinkate su</string>
     <string name="auth_qr_terms_link">sąlygomis</string>
     <string name="auth_qr_manual_instruction">Arba eikite į %1$s ir įveskite</string>
-    <string name="unsupported_device_warning">Vis tiek galite pabandyti paleisti „Nuvio TV“, tačiau programa šiame televizoriuje gali veikti netinkamai. Ši konfigūracija oficialiai nepalaikoma.</string>
+    <string name="unsupported_device_warning">Vis tiek galite pabandyti paleisti „Rooster TV“, tačiau programa šiame televizoriuje gali veikti netinkamai. Ši konfigūracija oficialiai nepalaikoma.</string>
     <string name="unsupported_device_try_anyway">Vis tiek paleisti</string>
 
     <string name="player_post_play_because">Nes žiūrėjote %1$s</string>
@@ -1335,7 +1335,7 @@
     <string name="party_start_title">Žiūrėkite kartu</string>
     <string name="party_start_description">Pakvieskite draugus. Kiekvienas žiūri iš savo šaltinių, o atkūrimas sinchronizuojamas.</string>
     <string name="party_start_action">Pradėti žiūrėjimą kartu</string>
-    <string name="party_sign_in_required">Norėdami žiūrėti kartu, prisijunkite prie „Nuvio“ paskyros.</string>
+    <string name="party_sign_in_required">Norėdami žiūrėti kartu, prisijunkite prie „Rooster TV“ paskyros.</string>
     <string name="party_unavailable">Žiūrėjimas kartu šiuo metu nepasiekiamas.</string>
     <string name="party_experimental">Žiūrėjimas kartu yra bandomoji funkcija ir gali veikti netinkamai.</string>
     <string name="party_code_label">Grupės kodas</string>
@@ -1403,7 +1403,7 @@
     <string name="party_share_unavailable">Šio srauto bendrinti negalima.</string>
     <string name="party_shared_by">Bendrino: %1$s</string>
     <string name="party_invite_scan">Nuskaitykite telefonu, kad prisijungtumėte</string>
-    <string name="party_invite_share">Arba bendrinkite kodą. Draugai gali jį įvesti bet kurios „Nuvio“ programos skiltyje „Žiūrėjimas kartu“.</string>
+    <string name="party_invite_share">Arba bendrinkite kodą. Draugai gali jį įvesti bet kurios „Rooster TV“ programos skiltyje „Žiūrėjimas kartu“.</string>
     <string name="party_invite_qr">Kvietimo žiūrėti kartu QR kodas</string>
     <string name="common.cantonese">Kantonų kalba</string>
     <string name="layout_trailer_play_in_background">Leisti fone</string>
@@ -1521,7 +1521,7 @@
     <string name="web_import_error_source_missing_trakt_id">Kolekcija „{collection}“, aplankas „{folder}“, šaltinis {index}: trūksta „Trakt“ sąrašo ID</string>
     <string name="web_import_success">Importuota kolekcijų: {count}. Peržiūrėkite ir paspauskite „Išsaugoti pakeitimus“, kad juos pritaikytumėte.</string>
     <string name="web_import_invalid_json">Netinkamas JSON</string>
-    <string name="auth_notice_nuvio_logged_out">Atsijungėte nuo „Nuvio“. Prisijunkite dar kartą.</string>
+    <string name="auth_notice_nuvio_logged_out">Atsijungėte nuo „Rooster TV“. Prisijunkite dar kartą.</string>
     <string name="auth_notice_trakt_logged_out">Atsijungėte nuo „Trakt“. Prisijunkite dar kartą.</string>
     <string name="error_stream_no_supported_addon">Nė vienas įdiegtas priedas neteikia „%1$s“ srautų.</string>
     <string name="error_stream_tried_none">Išbandyti srautų priedai: %1$s. Nė vienas negrąžino srautų ID=%2$s (tipas=%3$s).</string>
@@ -1652,7 +1652,7 @@
     <string name="settings_advanced_subtitle">Našumas, naršymas, podėlis ir diagnostika</string>
     <string name="experience_mode_essential">Pagrindinis</string>
     <string name="experience_mode_advanced">Išplėstinis</string>
-    <string name="experience_mode_choose_title">Pasirinkite „Nuvio“ naudojimo režimą</string>
+    <string name="experience_mode_choose_title">Pasirinkite „Rooster TV“ naudojimo režimą</string>
     <string name="experience_mode_choose_subtitle">Pradėkite nuo paprastų nustatymų arba įjunkite visas tinkinimo galimybes. Režimą galėsite pakeisti bet kada.</string>
     <string name="experience_mode_essential_card_subtitle">Pagrindiniai nustatymai, priedai, atkūrimas, „Trakt“ ir paskyra.</string>
     <string name="experience_mode_advanced_card_subtitle">Visi nustatymai, išdėstymas, katalogų tvarka, kolekcijos, įskiepiai ir diagnostika.</string>
@@ -1732,8 +1732,8 @@
     <string name="advanced_section_dv_diagnostics">DV diagnostika</string>
     <string name="advanced_fast_horizontal_navigation">Greita horizontali navigacija</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Padidinti krypties mygtukų kartojimo greitį eilutėse, išlaikant kartojimo ribojimą.</string>
-    <string name="advanced_nuvio_focus_scroll">„Nuvio“ fokusavimo slinkimas</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Naudoti pasirinktinę „Nuvio“ bendro fokusavimo slinkimo animaciją ir padėtį.</string>
+    <string name="advanced_nuvio_focus_scroll">„Rooster TV“ fokusavimo slinkimas</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">Naudoti pasirinktinę „Rooster TV“ bendro fokusavimo slinkimo animaciją ir padėtį.</string>
     <string name="advanced_memory_only_vertical_scroll">Vertikalus slinkimas tik iš atminties</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Slenkant pradinio ekrano eilutėmis vertikaliai, nesiųsti vaizdų užklausų į diską ir tinklą.</string>
     <string name="advanced_compose_highlighter">„Compose“ paryškinimas</string>
@@ -1773,7 +1773,7 @@
     <string name="sponsors_loading">Įkeliami paramos teikėjai…</string>
     <string name="sponsors_empty">Paramos teikėjų dar nerasta.</string>
     <string name="sponsors_error_title">Nepavyko įkelti paramos teikėjų</string>
-    <string name="sponsors_detail_copy">Paramos teikėjai padeda „Nuvio“ projektui remdami įvairias jo kūrimo sritis.</string>
+    <string name="sponsors_detail_copy">Paramos teikėjai padeda „Rooster TV“ projektui remdami įvairias jo kūrimo sritis.</string>
     <string name="sponsors_channel_unavailable">Paramos teikėjo kanalas nepasiekiamas.</string>
     <string name="sponsors_open_channel">Atidaryti paramos teikėjo kanalą</string>
     <string name="playback_minimal_buffering_ui">Minimalistinė buferizavimo vartotojo sąsaja</string>
@@ -1805,8 +1805,8 @@
     <string name="playback_afr_capability_disable_button">Išjungti AFR</string>
     <string name="playback_afr_capability_disable_resolution_button">Išjungti skiriamosios gebos derinimą</string>
     <string name="playback_afr_capability_disable_both_button">Išjungti abu</string>
-    <string name="playback_engine_exoplayer_desc">Geriausias suderinamumas su dabartinėmis „Nuvio“ funkcijomis.</string>
-    <string name="playback_engine_mvplayer_desc">Naudoja libmpv su „Nuvio“ ekraniniais valdikliais. Eksperimentinis.</string>
+    <string name="playback_engine_exoplayer_desc">Geriausias suderinamumas su dabartinėmis „Rooster TV“ funkcijomis.</string>
+    <string name="playback_engine_mvplayer_desc">Naudoja libmpv su „Rooster TV“ ekraniniais valdikliais. Eksperimentinis.</string>
     <string name="video_section">Vaizdas</string>
     <string name="audio_lang_original">Originalo kalba</string>
     <string name="audio_lang_original_hint">Reikia įjungti TMDB duomenų papildymą</string>
@@ -1952,13 +1952,13 @@
     <string name="qr_login_success">Prisijungta</string>
     <string name="qr_login_exchange_failed">Nepavyko užbaigti prisijungimo QR kodu</string>
     <string name="trakt_library_source_title">Bibliotekos šaltinis</string>
-    <string name="trakt_library_source_subtitle">Pasirinkite bibliotekos šaltinį, iš kurio Nuvio skaitys duomenis</string>
+    <string name="trakt_library_source_subtitle">Pasirinkite bibliotekos šaltinį, iš kurio Rooster TV skaitys duomenis</string>
     <string name="trakt_library_source_dialog_title">Bibliotekos šaltinis</string>
     <string name="trakt_library_source_dialog_subtitle">Pasirinkite, kur išsaugoti ir tvarkyti bibliotekos elementus</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Nuvio biblioteka</string>
+    <string name="trakt_library_source_nuvio">Rooster TV biblioteka</string>
     <string name="trakt_library_source_trakt_selected">Pasirinkta Trakt biblioteka</string>
-    <string name="trakt_library_source_nuvio_selected">Pasirinkta Nuvio biblioteka</string>
+    <string name="trakt_library_source_nuvio_selected">Pasirinkta Rooster TV biblioteka</string>
     <string name="trakt_setting_on">Įjungta</string>
     <string name="trakt_setting_off">Išjungta</string>
     <string name="mdblist_name">MDBList</string>
@@ -1983,12 +1983,12 @@
     <string name="debug_generate_library_button">Generuoti</string>
     <string name="debug_generating_library">Generuojama\u2026</string>
     <string name="profile_edit_header">Redaguoti profilį</string>
-    <string name="profile_custom_avatar_web_panel_note">Savo avataro URL galite nustatyti Nuvio žiniatinklio skydelyje.</string>
+    <string name="profile_custom_avatar_web_panel_note">Savo avataro URL galite nustatyti Rooster TV žiniatinklio skydelyje.</string>
     <string name="profile_avatar_category_supporter">Rėmėjas</string>
     <string name="profile_editor_tab_avatar">Avataras</string>
     <string name="profile_editor_tab_background">Fonas</string>
     <string name="profile_choose_background">Pasirinkite profilio foną</string>
-    <string name="profile_background_member_note">Savo fono URL galite nustatyti Nuvio žiniatinklio skydelyje.</string>
+    <string name="profile_background_member_note">Savo fono URL galite nustatyti Rooster TV žiniatinklio skydelyje.</string>
     <string name="profile_background_normal">Įprastas</string>
     <string name="profile_background_custom">Pasirinktinis</string>
     <string name="profile_pin_title">Profilio užraktas PIN kodu</string>
@@ -2022,7 +2022,7 @@
     <string name="profile_pin_overlay_set_support">Šio PIN kodo reikės atidarant profilį.</string>
     <string name="profile_pin_overlay_confirm_support">Dar kartą įveskite tuos pačius 4 skaitmenis.</string>
     <string name="profile_pin_overlay_mismatch">PIN kodai nesutapo. Dar kartą įveskite naują PIN kodą.</string>
-    <string name="profile_pin_overlay_forgot_hint">Pamiršote PIN kodą? Atkurkite jį savo Nuvio paskyroje Nuvio svetainėje.</string>
+    <string name="profile_pin_overlay_forgot_hint">Pamiršote PIN kodą? Atkurkite jį savo Rooster TV paskyroje Rooster TV svetainėje.</string>
     <string name="profile_pin_overlay_back_hint">Paspauskite „Atgal“, kad atšauktumėte</string>
     <string name="essential_addon_setup_title">Nustatykite priedus</string>
     <string name="essential_addon_setup_subtitle">Įdiekite vieną priedą, kad galėtumėte žiūrėti. Daugiau priedų vėliau galėsite pridėti skiltyje „Priedai“.</string>
@@ -2049,7 +2049,7 @@
     <string name="p2p_resolution_failed">Nepavyko paleisti šio torrent srauto.</string>
     <string name="enginefs_resolution_failed">Nepavyko paleisti šio torrent srauto.</string>
     <string name="p2p_consent_title">P2P srautai</string>
-    <string name="p2p_consent_body">Šis srautas naudoja lygiaverčių įrenginių (P2P) technologiją. Įjungdami P2P, patvirtinate ir sutinkate, kad:\n\n\u2022 Jūsų IP adresą matys kiti tinklo dalyviai\n\u2022 Už turinį, kurį pasiekiate, atsakote tik jūs\n\u2022 Patvirtinate, kad turite teisę žiūrėti šį turinį pagal jums taikomus įstatymus\n\u2022 Nuvio nesaugo, neplatina ir nekontroliuoja P2P turinio\n\u2022 Nuvio neatsako už teisines pasekmes, kylančias naudojant P2P srautus\n\nŠią funkciją naudojate savo rizika. P2P bet kada galite išjungti nustatymuose.</string>
+    <string name="p2p_consent_body">Šis srautas naudoja lygiaverčių įrenginių (P2P) technologiją. Įjungdami P2P, patvirtinate ir sutinkate, kad:\n\n\u2022 Jūsų IP adresą matys kiti tinklo dalyviai\n\u2022 Už turinį, kurį pasiekiate, atsakote tik jūs\n\u2022 Patvirtinate, kad turite teisę žiūrėti šį turinį pagal jums taikomus įstatymus\n\u2022 Rooster TV nesaugo, neplatina ir nekontroliuoja P2P turinio\n\u2022 Rooster TV neatsako už teisines pasekmes, kylančias naudojant P2P srautus\n\nŠią funkciją naudojate savo rizika. P2P bet kada galite išjungti nustatymuose.</string>
     <string name="p2p_consent_enable">Įjungti P2P</string>
     <string name="p2p_consent_cancel">Atšaukti</string>
     <string name="settings_p2p_title">P2P srautai</string>
@@ -2321,7 +2321,7 @@
     <string name="cd_preview">Peržiūra</string>
     <string name="cd_test">Testuoti</string>
     <string name="cd_unlink">Atsieti</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">„Trakt“ logotipas</string>
     <string name="cd_trakt_qr">„Trakt“ aktyvavimo QR kodas</string>
     <string name="cd_imdb">IMDb</string>
@@ -2333,7 +2333,7 @@
     <string name="cd_expand">Išskleisti %1$s</string>
     <string name="cd_collapse">Suskleisti %1$s</string>
     <string name="cd_qr_login">Prisijungimo QR kodas</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">Sėkmingai prisijungta</string>
     <string name="debug_generate_description">Derinimo metu sukurtas %1$s elementas Nr. %2$d</string>
     <string name="debug_generate_result_failed">Nepavyko: %1$s</string>
@@ -2470,7 +2470,7 @@
     <string name="collections_editor_tmdb_list_helper">Pavyzdys: https://www.themoviedb.org/list/8504994 arba 8504994.</string>
     <string name="collections_editor_tmdb_person_id">Asmens ID</string>
     <string name="collections_editor_tmdb_person_helper">Pavyzdys: https://www.themoviedb.org/person/31-tom-hanks arba 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Rodomas kaip eilutės arba skirtuko pavadinimas. Jei neįvesite, „Nuvio“ sukurs jį pagal šaltinį.</string>
+    <string name="collections_editor_tmdb_title_helper">Rodomas kaip eilutės arba skirtuko pavadinimas. Jei neįvesite, „Rooster TV“ sukurs jį pagal šaltinį.</string>
     <string name="collections_editor_tmdb_quick_genres">Spartieji žanrai</string>
     <string name="collections_editor_tmdb_quick_languages">Sparčiosios kalbos</string>
     <string name="collections_editor_tmdb_quick_countries">Sparčiosios šalys</string>
@@ -2635,7 +2635,7 @@
     <string name="autoplay_regex_preset_english">Anglų</string>
     <string name="autoplay_regex_preset_no_cam_ts">Be CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Be REMUX/HDR</string>
-    <string name="playback_player_internal_desc">Naudoti integruotą „NuvioTV“ grotuvą</string>
+    <string name="playback_player_internal_desc">Naudoti integruotą „Rooster TV“ grotuvą</string>
     <string name="player_torrent_peer_info">Siuntėjų: %1$d · dalyvių: %2$d</string>
     <string name="player_torrent_buffered_status">Buferyje: %1$s · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2997,8 +2997,8 @@
     <string name="tracking_status_connected">Prijungta</string>
     <string name="tracking_status_disconnected">Neprijungta</string>
     <string name="tracking_status_waiting">Laukiama patvirtinimo</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Pasirinkite paslaugą, iš kurios „Nuvio“ gauna duomenis atkūrimui tęsti ir „Tęsti žiūrėjimą“. Peržiūros registruojamos visose prijungtose paslaugose.</string>
-    <string name="tracking_library_source_dialog_subtitle">Pasirinkite paslaugą, iš kurios „Nuvio“ gauna biblioteką. Atkūrimas registruojamas visose prijungtose paslaugose.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Pasirinkite paslaugą, iš kurios „Rooster TV“ gauna duomenis atkūrimui tęsti ir „Tęsti žiūrėjimą“. Peržiūros registruojamos visose prijungtose paslaugose.</string>
+    <string name="tracking_library_source_dialog_subtitle">Pasirinkite paslaugą, iš kurios „Rooster TV“ gauna biblioteką. Atkūrimas registruojamas visose prijungtose paslaugose.</string>
     <string name="tracking_trakt_features_title">„Trakt“ funkcijos</string>
     <string name="tracking_simkl_anime_id_title">Pageidaujamas animė ID</string>
     <string name="tracking_simkl_anime_id_subtitle">Nustato, kaip atpažįstami animė serialai. Pasirinkus MAL arba Kitsu, kiekvienas sezonas turi atskirą įrašą, o ne grupuojamas pagal vieną IMDB ID.</string>
@@ -3010,9 +3010,9 @@
     <string name="simkl_visit">Atidaryti SIMKL</string>
     <string name="simkl_sync_info_action">Kaip veikia sinchronizavimas</string>
     <string name="simkl_sync_info_title">Kaip veikia SIMKL sinchronizavimas</string>
-    <string name="simkl_sync_info_description">Nuvio automatiškai tikrina SIMKL ne dažniau kaip kas %1$d min. Kitoje programėlėje ar SIMKL svetainėje atlikti pakeitimai gali pasirodyti tik praėjus šiam laikui.</string>
+    <string name="simkl_sync_info_description">Rooster TV automatiškai tikrina SIMKL ne dažniau kaip kas %1$d min. Kitoje programėlėje ar SIMKL svetainėje atlikti pakeitimai gali pasirodyti tik praėjus šiam laikui.</string>
     <string name="simkl_sync_info_activity">Kiekvieną kartą atnaujinant pirmiausia patikrinama, ar SIMKL praneša apie pakeitimus, ir atsisiunčiami tik jie. Taip laikomasi SIMKL API taisyklių, mažiau naudojama duomenų ir padedama palaikyti paslaugos stabilumą.</string>
-    <string name="simkl_sync_info_manual">Nuvio atlikti pakeitimai iškart siunčiami į SIMKL. Pasirinkite „Sinchronizuoti dabar“, jei norite anksčiau patikrinti nuotolinius pakeitimus.</string>
+    <string name="simkl_sync_info_manual">Rooster TV atlikti pakeitimai iškart siunčiami į SIMKL. Pasirinkite „Sinchronizuoti dabar“, jei norite anksčiau patikrinti nuotolinius pakeitimus.</string>
     <string name="simkl_sync_info_library_statuses">Serialai, įtraukti į SIMKL sąrašus „On Hold“ arba „Dropped“, paslepiami iš skilties „Tęsti žiūrėjimą“. Jie lieka paslėpti, kol yra bent viename iš šių sąrašų.</string>
     <string name="simkl_sync_info_docs">Skaityti SIMKL sinchronizavimo vadovą</string>
     <string name="simkl_status_syncing">Sinchronizuojama su SIMKL…</string>
@@ -3031,7 +3031,7 @@
     <string name="settings_style_zen_desc">Paprastas, plokščias išdėstymas</string>
     <string name="settings_style_horizon_desc">Naršymo skirtukai viršuje</string>
     <string name="tracking_accounts_subtitle">Prijungti ir tvarkyti stebėjimo paslaugas</string>
-    <string name="tracking_sources_subtitle">Pasirinkite, iš kur „Nuvio“ gauna biblioteką ir žiūrėjimo progresą. Atkūrimas registruojamas visose prijungtose paslaugose.</string>
+    <string name="tracking_sources_subtitle">Pasirinkite, iš kur „Rooster TV“ gauna biblioteką ir žiūrėjimo progresą. Atkūrimas registruojamas visose prijungtose paslaugose.</string>
     <string name="tracking_trakt_features_subtitle">„Trakt“ istorija, apžvalgos ir rekomendacijos</string>
     <string name="tracking_simkl_features_title">„Simkl“ funkcijos</string>
     <string name="tracking_simkl_features_subtitle">„Simkl“ nustatymai</string>
@@ -3125,7 +3125,7 @@
     <string name="player_post_play_manual_subtitle">Leisti</string>
     <string name="player_audio_dts_conversion_warning">DTS garso įrašas šiame televizoriuje gali neveikti, nes šiam takeliui automatinis konvertavimas nėra galimas.</string>
     <string name="player_audio_conversion_warning">Garsas šiame televizoriuje gali neveikti, nes šiam garso takeliui automatinis konvertavimas nėra galimas.</string>
-    <string name="addon_remote_title">Nuvio TV – papildinių valdymas</string>
+    <string name="addon_remote_title">Rooster TV – papildinių valdymas</string>
     <string name="addon_remote_signed_in">Prisijungta. Papildinių ir pagrindinio katalogo pakeitimai gali būti perkelti per žiniatinklio sinchronizavimo sistemą.</string>
     <string name="addon_remote_signed_out">Atsijungėte. Pakeitimai išsaugomi tik šioje naršyklėje, nebent prisijungtumėte šiame telefone.</string>
     <string name="addon_remote_checking_account">Tikrinama sąskaitos būklė...</string>

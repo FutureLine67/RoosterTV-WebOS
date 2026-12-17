@@ -345,7 +345,7 @@ export function createSettingsScreenMethods02() {
                         : useMultiRenderer
                           ? `<span class="settings-dialog-option-label">${escapeHtml(translateOptionLabel(option))}</span><span class="settings-language-option-check" aria-hidden="true">${isSelected ? "&#10003;" : ""}</span>`
                           : useSingleChoiceRenderer
-                            ? `${option.swatch ? renderOptionSwatch(option.swatch) : ""}${
+                            ? `${option.stationLogo ? `<img src="${escapeHtml(option.stationLogo)}" width="64" height="46" style="object-fit:contain" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}${option.swatch ? renderOptionSwatch(option.swatch) : ""}${
                                 option.description
                                   ? `<span class="settings-single-choice-option-copy"><span class="settings-dialog-option-label">${escapeHtml(translateOptionLabel(option))}</span><span class="settings-single-choice-option-description">${escapeHtml(String(option.description))}</span></span>`
                                   : `<span class="settings-dialog-option-label">${escapeHtml(translateOptionLabel(option))}</span>`

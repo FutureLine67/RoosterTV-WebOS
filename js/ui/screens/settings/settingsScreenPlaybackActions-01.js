@@ -1,3 +1,4 @@
+import { localSettings } from "../../../localTv.js";
 import { feedbackSettings } from "../../../feedback.js";
 import { bufferOptions, chooseBuffer, playbackBuffer } from "../../../playbackBuffer.js";
 import {
@@ -181,6 +182,7 @@ export function registerPlaybackActionsPart01(model) {
       }
     });
   });
+  localSettings(this);
   feedbackSettings(this, "webOS");
     this.actionMap.set("playback:roosterBuffer", () => {
       this.openOptionDialog({

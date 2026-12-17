@@ -105,7 +105,7 @@ function localizedDownloadError(error) {
 }
 
 async function performCheck({ force = false, showNoUpdateFeedback = false } = {}) {
-  if (!force && !state.updateBannerEnabled) return null;
+  if (!force && !state.updateBannerEnabled && !state.autoInstallEnabled) return null;
   const id = ++checkId;
   state.isChecking = true;
   state.showBanner = false;

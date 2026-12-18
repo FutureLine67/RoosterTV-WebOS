@@ -31,7 +31,7 @@ jobs:
           BACKEND_KEY: ${{ vars.NUVIO_BACKEND_KEY }}
         run: |
           test -n "$BACKEND_KEY" || { echo "Set the NUVIO_BACKEND_KEY Actions variable"; exit 1; }
-          printf '%s\n' 'NUVIO_SUPABASE_URL=https://roostertv-api.nolanslab.cc' "NUVIO_SUPABASE_ANON_KEY=$BACKEND_KEY" > local.properties
+          printf '%s\n' 'NUVIO_SUPABASE_URL=https://api.roostertv.app' "NUVIO_SUPABASE_ANON_KEY=$BACKEND_KEY" > local.properties
       - name: Test webOS app updates
         run: node --test js/core/update/homebrewUpdateInstaller.test.mjs
       - name: Test stream failure recovery

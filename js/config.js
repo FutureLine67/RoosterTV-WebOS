@@ -1,10 +1,10 @@
 const runtimeEnv = globalThis.__NUVIO_ENV__ || {};
 
-export const SUPABASE_URL = "https://roostertv-api.nolanslab.cc";
+export const SUPABASE_URL = "https://api.roostertv.app";
 export const SUPABASE_ANON_KEY = String(runtimeEnv.NUVIO_SUPABASE_ANON_KEY || "").trim();
 export const SUPABASE_FALLBACK_URL = "";
-export const TV_LOGIN_WEB_BASE_URL = "https://roostertv.nolanslab.cc/tv";
-export const DEVICE_LOGIN_WEB_BASE_URL = "https://roostertv.nolanslab.cc/tv";
+export const TV_LOGIN_WEB_BASE_URL = "https://roostertv.app/link";
+export const DEVICE_LOGIN_WEB_BASE_URL = "https://roostertv.app/link";
 export const YOUTUBE_PROXY_URL = String(
   runtimeEnv.YOUTUBE_PROXY_URL || "youtube-proxy.html"
 ).trim();
@@ -27,7 +27,7 @@ export const CONTRIBUTIONS_URL = String(runtimeEnv.CONTRIBUTIONS_URL || "").trim
 export const SUPPORTERS_API_BASE_URL = String(
   runtimeEnv.SUPPORTERS_API_BASE_URL || "https://nuvio.tv/"
 ).trim();
-export const SUPPORT_URL = String(runtimeEnv.SUPPORT_URL || "https://roostertv.nolanslab.cc/about").trim();
+export const SUPPORT_URL = String(runtimeEnv.SUPPORT_URL || "https://roostertv.app/about").trim();
 export const SPONSOR_NAMES = String(runtimeEnv.SPONSOR_NAMES || "").trim() || "ragmehos.";
 export const TMDB_API_KEY = String(runtimeEnv.TMDB_API_KEY || "").trim();
 export const TRAKT_CLIENT_ID = String(runtimeEnv.TRAKT_CLIENT_ID || "").trim();

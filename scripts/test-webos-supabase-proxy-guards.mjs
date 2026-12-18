@@ -78,7 +78,7 @@ test("supabaseProxy settles callback once on invalid redirects, oversized respon
   const handler = mod.exports.createSupabaseProxyHandler();
   const proxyPath = mod.exports.SUPABASE_PROXY_PATH || "/supabase-proxy";
 
-  const runReq = (url = "https://roostertv-api.nolanslab.cc/rest/v1/profiles") =>
+  const runReq = (url = "https://api.roostertv.app/rest/v1/profiles") =>
     new Promise((resolve, reject) => {
       callbackCount = 0;
       destroyedResponse = 0;

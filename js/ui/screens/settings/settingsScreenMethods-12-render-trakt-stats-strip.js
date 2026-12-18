@@ -126,7 +126,7 @@ export function createSettingsScreenMethods12() {
     },
     renderAboutSection(model = this.model) {
       const updateControlsActive = Platform.isTizen() || (Platform.isWebOS() && isUpdateControllerActive());
-      this.actionMap.set("about:credits", () => window.open?.("https://roostertv.nolanslab.cc/about.html", "_blank"));
+      this.actionMap.set("about:credits", () => window.open?.("https://roostertv.app/about.html", "_blank"));
       this.actionMap.set("about:nuvio", () => window.open?.("https://github.com/NuvioMedia/NuvioTVSmart", "_blank"));
       this.actionMap.set("about:privacy", () => {
         window.open?.(PRIVACY_URL, "_blank");

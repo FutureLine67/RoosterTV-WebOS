@@ -28,7 +28,7 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-const PHONE_MANAGER_URL = "https://roostertv.nolanslab.cc/account/#addons";
+const PHONE_MANAGER_URL = "https://roostertv.app/account/#addons";
 const ADDONS_ROUTE_ENTER_DURATION_MS = 350;
 
 async function getPhoneManagerUrl() {

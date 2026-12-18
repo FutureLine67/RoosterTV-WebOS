@@ -174,7 +174,7 @@ export async function openProfileSettings(onChange) {
   }
   find("[data-pin]").onclick = () => perform(() => pin(false), "PIN saved");
   find("[data-remove]").onclick = () => perform(() => pin(true), "PIN removed");
-  const link = "https://roostertv.nolanslab.cc/account/#avatar-" + index;
+  const link = "https://roostertv.app/account/#avatar-" + index;
   find("[data-url]").textContent = link;
   QrCodeGenerator.generate(find("canvas"), link, 320);
   await perform(refresh, "");

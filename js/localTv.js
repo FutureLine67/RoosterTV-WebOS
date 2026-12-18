@@ -8,7 +8,7 @@ import { importM3u } from "./liveTvParsers.js";
 import { localStations } from "./localStations.js";
 
 const selected = () => Number(ProfileManager.getActiveProfileId() || 1);
-const origin = "https://roostertv-app.nolanslab.cc";
+const origin = "https://webapp.roostertv.app";
 const api = SUPABASE_URL + "/functions/v1/livetv-cloud/v1";
 export function localSettings(screen) {
   for (const mode of ["iptv", "local"]) {

@@ -28,7 +28,7 @@ export function feedbackSettings(screen, platform) {
           }
           dialog.sending = true;
           try {
-            const response = await fetch("https://roostertv.nolanslab.cc/api/feedback", {
+            const response = await fetch("https://api.roostertv.app/api/feedback", {
               method:"POST", redirect:"error",
               headers: { Authorization:"Bearer " + SessionStore.accessToken, "Content-Type":"application/json" },
               body: JSON.stringify({kind:id, message, platform})

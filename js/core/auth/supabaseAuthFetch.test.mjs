@@ -24,7 +24,7 @@ test("RoosterTV ignores foreign auth overrides even on a challenge response", as
   });
   const result = await fetchSupabaseAuth("/auth/v1/user");
   assert.equal(result.status, 403);
-  assert.deepEqual(calls, ["https://roostertv-api.nolanslab.cc/auth/v1/user"]);
+  assert.deepEqual(calls, ["https://api.roostertv.app/auth/v1/user"]);
 });
 
 test("fetchSupabaseAuth skips response.clone() on 200 OK even when body mentions cloudflare, while falling back on 403", async (t) => {

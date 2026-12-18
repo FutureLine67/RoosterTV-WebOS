@@ -34,6 +34,8 @@ jobs:
           printf '%s\n' 'NUVIO_SUPABASE_URL=https://roostertv-api.nolanslab.cc' "NUVIO_SUPABASE_ANON_KEY=$BACKEND_KEY" > local.properties
       - name: Test webOS app updates
         run: node --test js/core/update/homebrewUpdateInstaller.test.mjs
+      - name: Test stream failure recovery
+        run: node --test js/data/repository/streamFailures.test.mjs
       - name: Package RoosterTV for LG webOS
         run: npm run package:webos
       - uses: actions/upload-artifact@v4

@@ -297,6 +297,7 @@ export function createStreamScreenMethods02() {
         params: this.params ? { ...this.params } : {},
         loading: Boolean(this.loading),
         error: String(this.error || ""),
+        errorStatus: this.errorStatus,
         streams: Array.isArray(this.streams) ? this.streams.map((stream) => ({ ...stream })) : [],
         addonFilter: String(this.addonFilter || "all"),
         focusState: this.focusState ? { ...this.focusState } : { zone: "filter", index: 1 },

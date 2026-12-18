@@ -1,3 +1,4 @@
+import { streamFailure } from "../../../data/repository/streamFailures.js";
 import { activeStreamLinkProfile } from "../../../data/local/streamLinkCacheStore.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./streamScreen.js";
@@ -39,6 +40,7 @@ export function createStreamScreenMethods03() {
       this.streamInitialResultFocusAssigned = false;
       this.listScrollTop = 0;
       this.error = "";
+      this.errorStatus = null;
       this.loading = true;
       this.streamSearchCompleted = false;
       this.streams = [];
@@ -112,7 +114,11 @@ export function createStreamScreenMethods03() {
         this.streamUserMovedFocus = true;
         this.streamInitialResultFocusAssigned = true;
         this.loading = Boolean(restored.loading);
-        this.error = String(restored.error || "");
+        if (restored.error) {
+          const failure = streamFailure({ message: restored.error, code: restored.errorStatus });
+          this.error = failure.message;
+          this.errorStatus = failure.code;
+        }
         this.streams = Array.isArray(restored.streams) ? restored.streams.map((stream) => ({ ...stream })) : [];
         this.addonFilter = String(restored.addonFilter || "all");
         this.focusState = restored.focusState ? { ...restored.focusState } : { zone: "filter", index: 1 };

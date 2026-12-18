@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import { streamFailure } from "../../../data/repository/streamFailures.js";
 import * as internals from "./streamScreen.js";
 
 export function createStreamScreenMethods04() {
@@ -40,6 +41,7 @@ export function createStreamScreenMethods04() {
       this.loading = preserveExistingResults ? false : true;
       this.streamSearchCompleted = false;
       this.error = "";
+      this.errorStatus = null;
       if (this.errorChipTimer) {
         clearTimeout(this.errorChipTimer);
         this.errorChipTimer = null;
@@ -283,6 +285,11 @@ export function createStreamScreenMethods04() {
         }
         this.streamSearchCompleted = true;
         this.sourceChips = this.sourceChips.map((chip) => (chip.status === "loading" ? { ...chip, status: "error" } : chip));
+        if (!this.streams.length && streamResult?.failure) {
+          this.error = streamResult.failure.message;
+          this.errorStatus = streamResult.failure.code;
+          this.autoResumeUiActive = false;
+        }
         this.loading = false;
         if (!preserveExistingResults && this.streams.length && !this.streamUserMovedFocus && !this.streamInitialResultFocusAssigned) {
           this.streamInitialResultFocusAssigned = true;
@@ -323,7 +330,9 @@ export function createStreamScreenMethods04() {
         this.streamSearchCompleted = true;
         this.loading = false;
         this.autoResumeUiActive = false;
-        this.error = error?.message || "Failed to load streams.";
+        const failure = streamFailure(error);
+        this.error = failure.message;
+        this.errorStatus = failure.code;
         this.sourceChips = this.sourceChips.map((chip) => (chip.status === "loading" ? { ...chip, status: "error" } : chip));
         this.requestRender();
         this.scheduleErrorChipCleanup();

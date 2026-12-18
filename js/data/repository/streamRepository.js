@@ -1,3 +1,4 @@
+import { requestStreamResult, streamFailure, streamOutcomes } from "./streamFailures.js";
 import { MediaServerRepository, isMediaServerBase } from "../mediaserver/mediaServerRepository.js";
 import { safeApiCall } from "../../core/network/safeApiCall.js";
 import { addonRepository } from "./addonRepository.js";
@@ -186,7 +187,7 @@ class StreamRepository {
     if (isMediaServerBase(baseUrl))
       return MediaServerRepository.streams(baseUrl, type, videoId, signal);
     const url = this.buildStreamUrl(baseUrl, type, videoId);
-    const result = await safeApiCall(() =>
+    const result = await requestStreamResult(() =>
       StreamApi.getStreams(url, { timeoutMs: STREAM_SOURCE_REQUEST_TIMEOUT_MS, signal })
     );
     if (result.status !== "success") {
@@ -329,6 +330,7 @@ class StreamRepository {
     };
 
     const addonSourceAddons = options.preferredPluginOnly === true ? [] : installedAddons;
+    const outcomes = streamOutcomes();
     const runAddonTask = async (addon) => {
       try {
         // Match Android's stream capability filter: an addon is eligible only
@@ -375,6 +377,7 @@ class StreamRepository {
             videoId,
             { signal: options.signal }
           );
+          outcomes.record(streamsResult);
           if (streamsResult.status === "success") {
             streamRequestSucceeded = true;
             if (streamsResult.data.length) {
@@ -438,7 +441,8 @@ class StreamRepository {
           }))
         };
         return prepareDebridGroup(group);
-      } catch (_) {
+      } catch (error) {
+        outcomes.record(streamFailure(error));
         return null;
       }
     };
@@ -671,7 +675,7 @@ class StreamRepository {
     // paths both notify at completion, so this normally preserves the exact
     // Android-like completion order above.
     [...addonsWithStreams, ...pluginStreams, ...(Array.isArray(usenetGroups) ? usenetGroups : [])].forEach(recordEmittedGroup);
-    return { status: "success", data: emittedGroups };
+    return outcomes.finish(emittedGroups);
   }
 
   async getPluginStreams(type, videoId, options = {}) {

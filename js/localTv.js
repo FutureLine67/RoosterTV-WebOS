@@ -2,7 +2,7 @@ import { AuthManager } from "./core/auth/authManager.js";
 import { guestIptv } from "./core/profile/sourceSetup.js";
 import { SessionStore } from "./core/storage/sessionStore.js";
 import { ProfileManager } from "./core/profile/profileManager.js";
-import { Router } from "./ui/navigation/router.js";
+import { Router } from "./ui/navigation/routerState.js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 import { importM3u } from "./liveTvParsers.js";
 import { localStations } from "./localStations.js";

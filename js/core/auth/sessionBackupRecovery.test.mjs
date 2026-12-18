@@ -185,7 +185,7 @@ test("bootstrap restores authenticated session from IndexedDB backup when localS
   await SessionBackupStore.save({
     accessToken: backupJwt,
     refreshToken: "backup-refresh-1",
-    backendUrl: "https://primary.supabase.co"
+    backendUrl: "https://roostertv-api.nolanslab.cc"
   });
 
   // Simulate Tizen force-close opening an empty ephemeral localStorage.
@@ -209,7 +209,7 @@ test("bootstrap upgrades stale localStorage tokens when IndexedDB holds a strict
   await SessionBackupStore.save({
     accessToken: newerJwt,
     refreshToken: "newer-refresh-2",
-    backendUrl: "https://primary.supabase.co"
+    backendUrl: "https://roostertv-api.nolanslab.cc"
   });
 
   await AuthManager.bootstrap();
@@ -239,7 +239,7 @@ test("bootstrap ignores IndexedDB backup when backendUrl does not match or JWT s
   await SessionBackupStore.save({
     accessToken: backupUserA,
     refreshToken: "refresh-a",
-    backendUrl: "https://primary.supabase.co"
+    backendUrl: "https://roostertv-api.nolanslab.cc"
   });
 
   await AuthManager.bootstrap();
@@ -295,7 +295,7 @@ test("in-flight save racing with clear or immediate signOut cannot resurrect cle
   const savePromise = SessionBackupStore.save({
     accessToken: jwt,
     refreshToken: "racing-refresh-1",
-    backendUrl: "https://primary.supabase.co"
+    backendUrl: "https://roostertv-api.nolanslab.cc"
   });
   const clearPromise = SessionBackupStore.clear();
   const [saveResult, clearResult] = await Promise.all([savePromise, clearPromise]);

@@ -309,7 +309,9 @@ test("non-animated track scroll events hydrate immediately without waiting for s
   incomingImg.left = 1400;
   screen.bindHomeViewportEvents();
   listeners.get("scroll")({ target: track });
-  await new Promise((r) => setTimeout(r, 15));
+  // Let the scroll event and its queued animation frame complete separately.
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
 
   assert.equal(hydrationRuns, 2);
   assert.equal(incomingImg.src, "https://art/incoming.jpg");

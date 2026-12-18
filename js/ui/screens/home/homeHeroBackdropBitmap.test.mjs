@@ -111,9 +111,13 @@ function setup(results) {
   return { swap: context.animateHeroBackdropSwap, wrap, image };
 }
 
-// The rAF steps are setTimeout callbacks in this harness, so give the queued
-// frames and the crossfade timer room to run under a loaded test runner.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+// Preload, two animation frames and finalization take distinct event-loop turns.
+// One wall-clock delay can finish before a nested timer on slower hosts.
+async function settle() {
+  for (let turn = 0; turn < 4; turn++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
 
 test("bitmap backdrops crossfade over the previous artwork and keep the <img> as anchor", async () => {
   const bitmapB = { width: 1920, height: 1080 };

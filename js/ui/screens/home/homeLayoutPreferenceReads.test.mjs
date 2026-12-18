@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { posterLabelsEnabledForLayout } from "../../../data/local/layoutPreferences.js";
 
 // Issue #1250: LayoutPreferences.get() clones the profile store and rewrites
 // root CSS variables, so Home render paths must read it once per pass, never
@@ -22,6 +23,8 @@ function cardStubs(onRead) {
     customPosterEnabledScreens: ["home", "continue_watching"]
   };
   return {
+    Platform: { isTizen: () => false, isWebOS: () => true },
+    posterLabelsEnabledForLayout,
     LayoutPreferences: {
       get() {
         onRead();
@@ -191,7 +194,7 @@ test("a modern pagination chunk reads layout preferences once per append", async
     layoutMode: "modern",
     container: { querySelectorAll: () => [track] },
     rows: [row],
-    layoutPrefs: { showPosterLabels: true, modernLandscapePostersEnabled: false },
+    layoutPrefs: { modernPosterLabelsEnabled: true, modernLandscapePostersEnabled: false },
     watchedTitleIds: null,
     navModel: { rows: [] },
     getRowItemLimit: () => 10,

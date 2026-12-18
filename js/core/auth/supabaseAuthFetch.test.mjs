@@ -14,8 +14,25 @@ globalThis.localStorage = {
 };
 
 const { fetchSupabaseAuth } = await import("./supabaseAuthFetch.js");
+const { ServerConfigurationStore } = await import("../../data/local/serverConfigurationStore.js");
 
-test("fetchSupabaseAuth skips response.clone() on 200 OK even when body mentions cloudflare, while falling back on 403", async () => {
+test("RoosterTV ignores foreign auth overrides even on a challenge response", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(String(url));
+    return new Response("cf-error-code cloudflare challenge", { status: 403 });
+  });
+  const result = await fetchSupabaseAuth("/auth/v1/user");
+  assert.equal(result.status, 403);
+  assert.deepEqual(calls, ["https://roostertv-api.nolanslab.cc/auth/v1/user"]);
+});
+
+test("fetchSupabaseAuth skips response.clone() on 200 OK even when body mentions cloudflare, while falling back on 403", async (t) => {
+  // Exercise upstream fallback logic without changing the production server.
+  t.mock.method(ServerConfigurationStore, "getActive", () => ({
+    backendUrl: "https://primary.supabase.co",
+    fallbackBackendUrl: "https://fallback.supabase.co"
+  }));
   const originalFetch = globalThis.fetch;
   const calls = [];
   try {

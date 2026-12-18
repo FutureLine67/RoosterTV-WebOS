@@ -78,7 +78,7 @@ test("supabaseProxy settles callback once on invalid redirects, oversized respon
   const handler = mod.exports.createSupabaseProxyHandler();
   const proxyPath = mod.exports.SUPABASE_PROXY_PATH || "/supabase-proxy";
 
-  const runReq = () =>
+  const runReq = (url = "https://roostertv-api.nolanslab.cc/rest/v1/profiles") =>
     new Promise((resolve, reject) => {
       callbackCount = 0;
       destroyedResponse = 0;
@@ -123,12 +123,16 @@ test("supabaseProxy settles callback once on invalid redirects, oversized respon
         req.emit(
           "data",
           Buffer.from(
-            JSON.stringify({ method: "GET", url: "https://demo.supabase.co/rest/v1/profiles" })
+            JSON.stringify({ method: "GET", url })
           )
         );
         req.emit("end");
       });
     });
+
+  await runReq("https://demo.supabase.co/rest/v1/profiles");
+  assert.equal(callbackCount, 1);
+  assert.equal(lastResult.statusCode, 403, "foreign project must be rejected before transport");
 
   mode = "bad-redirect";
   await runReq();

@@ -67,7 +67,7 @@ async function setup() {
           }));
           b.onLoad(
             {
-              filter: /(?:config|tmdbSettingsStore|pluginServiceClient)\.js$|platform\/index\.js$/
+              filter: /(?:config|tmdbSettingsStore|pluginServiceClient)\.js$|platform[\\/]index\.js$/
             },
             ({ path }) => {
               const contents = path.endsWith("config.js")

@@ -22,6 +22,10 @@ const { Platform } = await import("../js/platform/index.js");
 const { resetTizenCapabilitiesCache } = await import("../js/platform/tizen/tizenCapabilities.js");
 const { MediaServerRepository, buildServerDeviceProfile } =
   await import("../js/data/mediaserver/mediaServerRepository.js");
+const { createPlayerScreenMethods16 } =
+  await import("../js/ui/screens/player/playerScreenMethods-16-refresh-loading-overlay-presentation.js");
+const { createPlayerScreenMethods17 } =
+  await import("../js/ui/screens/player/playerScreenMethods-17-get-web-header-restricted-stream-message.js");
 const { createPlayerScreenMethods35 } =
   await import("../js/ui/screens/player/playerScreenMethods-35-play-stream-candidate.js");
 
@@ -210,6 +214,8 @@ for (const providerId of ["jellyfin", "emby"]) {
 
 function screen(candidate) {
   return {
+    ...createPlayerScreenMethods16(),
+    ...createPlayerScreenMethods17(),
     ...createPlayerScreenMethods35(),
     streamCandidates: [candidate],
     playerMountToken: 1,

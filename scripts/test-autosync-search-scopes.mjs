@@ -124,7 +124,9 @@ async function runScope(
   };
   screen.maybeRunAutomaticSubtitleSync(selected, { scope });
   const startState = screen.autoSyncStatus?.state || null;
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (let turn = 0; turn < 100 && screen.autoSyncStatus?.state === "in_progress" && !switched.length; turn++) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
   const option = (url, selectedOption = true) => ({
     selected: selectedOption,
     entry: { track: { url } }

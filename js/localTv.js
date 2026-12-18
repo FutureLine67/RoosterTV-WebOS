@@ -4,7 +4,7 @@ import { SessionStore } from "./core/storage/sessionStore.js";
 import { ProfileManager } from "./core/profile/profileManager.js";
 import { Router } from "./ui/navigation/router.js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
-import { parseM3u } from "./liveTvParsers.js";
+import { importM3u } from "./liveTvParsers.js";
 import { localStations } from "./localStations.js";
 
 const selected = () => Number(ProfileManager.getActiveProfileId() || 1);
@@ -18,6 +18,7 @@ export function localSettings(screen) {
       const mount = screen.settingsMountToken;
       const profile = selected();
       const token = SessionStore.accessToken;
+      let importController;
       const current = () =>
         screen.settingsMountToken === mount &&
         selected() === profile &&
@@ -36,6 +37,7 @@ export function localSettings(screen) {
         if (guest || !token || !current()) throw Error();
         const response = await fetch(url, {
           method,
+          signal: importController?.signal,
           cache: "no-store",
           credentials: "omit",
           redirect: "error",
@@ -69,9 +71,10 @@ export function localSettings(screen) {
           try {
             const list =
               source.type === "m3u"
-                ? parseM3u(
-                    (await (guest ? guest.catalog(source.id) : request(base + "&kind=m3u"))).text
-                  ).channels
+                ? (await importM3u(
+                    (await (guest ? guest.catalog(source.id, importController?.signal) : request(base + "&kind=m3u"))).text,
+                    current, true
+                  )).channels
                 : (await request(base + "&kind=live&action=get_live_streams")).map((c) => ({
                     name: c.name,
                     epgId: c.epg_channel_id,
@@ -86,7 +89,8 @@ export function localSettings(screen) {
                 groups.has(item.group)
               )
                 continue;
-              result.push({ ...item, source: source.id });
+              item.source = source.id;
+              result.push(item);
             }
           } catch {
             if (!current()) throw Error();
@@ -270,7 +274,31 @@ export function localSettings(screen) {
       }
 
       async function browse(source) {
-        const items = await channels(source);
+        if (screen.cancelIptvImport || !current()) return;
+        importController = typeof AbortController === "function" ? new AbortController() : null;
+        const loading = document.createElement("div");
+        loading.setAttribute("role", "status");
+        loading.textContent = "Loading IPTV channels…";
+        loading.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#101118eb;color:white;font-size:2rem;z-index:2147483600;pointer-events:none";
+        document.body.appendChild(loading);
+        const cancel = () => {
+          loading.remove();
+          importController?.abort();
+          if (screen.cancelIptvImport === cancel) screen.cancelIptvImport = null;
+        };
+        screen.cancelIptvImport = cancel;
+        const timeout = setTimeout(() => importController?.abort(), 90000);
+        let items;
+        try {
+          items = await channels(source);
+        } catch {
+          if (current()) alert("Check your connection and try loading channels again.");
+          return;
+        } finally {
+          clearTimeout(timeout);
+          cancel();
+          importController = null;
+        }
         if (!current()) return;
         if (!items.length)
           return alert("No live channels could be loaded. Check your playlist and connection.");

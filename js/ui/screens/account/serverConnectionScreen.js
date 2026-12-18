@@ -48,11 +48,11 @@ function errorMessage(error) {
     official_server: ServerConfigurationStore.getActive().isCustom
       ? text(
           "custom_server_error_official_available",
-          "api.nuvio.tv is the official server. Close this dialog and choose Use official server to switch back."
+          "roostertv-api.nolanslab.cc is the RoosterTV server. Close this dialog and choose Use official server to switch back."
         )
       : text(
           "custom_server_error_official_active",
-          "api.nuvio.tv is the official server and is already selected."
+          "roostertv-api.nolanslab.cc is the RoosterTV server and is already selected."
         ),
     connection_failed: text(
       "custom_server_error_connection",

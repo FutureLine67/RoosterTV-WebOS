@@ -65,10 +65,11 @@ export function guestIptv(profileId, storage = globalThis.localStorage) {
     hide(hiddenGroups) {
       write({ ...read(), hiddenGroups });
     },
-    async catalog(id) {
+    async catalog(id, signal) {
       const entry = read().playlists.find((item) => item.id === id);
       if (!entry) throw new Error("Playlist not found.");
       const response = await fetch(entry.url, {
+        signal,
         credentials: "omit",
         referrerPolicy: "no-referrer",
         cache: "no-store"

@@ -200,7 +200,15 @@
     // The RoosterTV video already owns the animation. Keep the branded
     // wordmark beneath it and respect disabled, reduced and static modes.
     if (document.getElementById("app-opening")) {
-      if (launchMode !== "animate" && window.NuvioOpening) window.NuvioOpening.skip();
+      if (window.NuvioOpening) {
+        if (launchMode === "animate") {
+          removeSplash();
+          window.NuvioOpening.play();
+        } else {
+          window.NuvioOpening.skip();
+          if (launchMode === "off") removeSplash();
+        }
+      }
       return;
     }
     if (launchMode === "plain") {
@@ -1066,6 +1074,13 @@
       "display:flex;align-items:center;justify-content:center;padding:64px;";
 
     var card = document.createElement("div");
+    var reaction = document.createElement("img");
+    reaction.alt = "";
+    var reason = String(message) + " " + String(details);
+    var emotion = /maintenance|503/i.test(reason) ? "sleepy" : /network|connect|offline|fetch/i.test(reason) ? "nervous" : "dizzy";
+    reaction.src = "assets/brand/rooster_" + emotion + ".png";
+    reaction.style.cssText = "width:14vh;height:14vh;object-fit:contain;margin-bottom:12px";
+    card.appendChild(reaction);
     card.style.cssText = "width:100%;max-width:1120px;text-align:center;";
 
     var title = document.createElement("div");

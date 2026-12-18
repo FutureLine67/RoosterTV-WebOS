@@ -252,85 +252,31 @@ export const ProfileSyncService = {
         return false;
       }
       const profiles = await ProfileManager.getProfiles();
-      try {
-        await SupabaseApi.rpc(
-          PUSH_RPC,
-          {
-            p_client_max_profiles: MAX_PROFILES,
-            p_profiles: profiles.map((profile) => {
-              const profileIndex = Number(profile.profileIndex || profile.id || 1);
-              const avatarUrl = String(profile.avatarUrl || "").trim() || null;
-              const profileBackgroundUrl =
-                String(profile.profileBackgroundUrl || "").trim() || null;
-              return {
-                profile_index:
-                  Number.isFinite(profileIndex) && profileIndex > 0 ? Math.trunc(profileIndex) : 1,
-                name: profile.name,
-                avatar_color_hex: profile.avatarColorHex || "#1E88E5",
-                avatar_id: avatarUrl ? null : profile.avatarId || null,
-                avatar_url: avatarUrl,
-                profile_background_id: String(profile.profileBackgroundId || "").trim() || null,
-                profile_background_url: profileBackgroundUrl,
-                uses_primary_addons: Boolean(profile.usesPrimaryAddons),
-                uses_primary_plugins: Boolean(profile.usesPrimaryPlugins)
-              };
-            })
-          },
-          true
-        );
-        return true;
-      } catch (rpcError) {
-        if (!shouldTryProfileTableFallback(rpcError)) {
-          throw rpcError;
-        }
-        console.warn("Profile sync push RPC is unavailable, falling back to table sync", rpcError);
-      }
-
-      const ownerId = await AuthManager.getEffectiveUserId();
-      const rows = profiles.map((profile) => {
-        const profileIndex = Number(profile.profileIndex || profile.id || 1);
-        const avatarUrl = String(profile.avatarUrl || "").trim() || null;
-        const profileBackgroundUrl = String(profile.profileBackgroundUrl || "").trim() || null;
-        return {
-          id: profile.id,
-          owner_id: ownerId,
-          profile_index:
-            Number.isFinite(profileIndex) && profileIndex > 0 ? Math.trunc(profileIndex) : 1,
-          name: profile.name,
-          avatar_color_hex: profile.avatarColorHex || "#1E88E5",
-          avatar_id: avatarUrl ? null : profile.avatarId || null,
-          avatar_url: avatarUrl,
-          profile_background_id: String(profile.profileBackgroundId || "").trim() || null,
-          profile_background_url: profileBackgroundUrl,
-          uses_primary_addons: Boolean(profile.usesPrimaryAddons),
-          uses_primary_plugins: Boolean(profile.usesPrimaryPlugins),
-          is_primary: Boolean(profile.isPrimary)
-        };
-      });
-
-      const fallbackRows = rows.map((row) => ({
-        user_id: ownerId,
-        profile_index: row.profile_index,
-        name: row.name,
-        avatar_color_hex: row.avatar_color_hex,
-        avatar_id: row.avatar_id || null,
-        avatar_url: row.avatar_url || null,
-        profile_background_id: row.profile_background_id || null,
-        profile_background_url: row.profile_background_url || null,
-        uses_primary_addons: Boolean(row.uses_primary_addons),
-        uses_primary_plugins: Boolean(row.uses_primary_plugins)
-      }));
-      try {
-        await SupabaseApi.delete(FALLBACK_TABLE, `user_id=eq.${encodeURIComponent(ownerId)}`, true);
-        if (fallbackRows.length) {
-          await SupabaseApi.upsert(FALLBACK_TABLE, fallbackRows, "user_id,profile_index", true);
-        }
-      } catch (primaryError) {
-        if (!shouldTryLegacyTable(primaryError)) {
-          throw primaryError;
-        }
-        await SupabaseApi.upsert(TABLE, rows, "id", true);
-      }
+      await SupabaseApi.rpc(
+        PUSH_RPC,
+        {
+          p_client_max_profiles: MAX_PROFILES,
+          p_profiles: profiles.map((profile) => {
+            const profileIndex = Number(profile.profileIndex || profile.id || 1);
+            const avatarUrl = String(profile.avatarUrl || "").trim() || null;
+            const profileBackgroundUrl =
+              String(profile.profileBackgroundUrl || "").trim() || null;
+            return {
+              profile_index:
+                Number.isFinite(profileIndex) && profileIndex > 0 ? Math.trunc(profileIndex) : 1,
+              name: profile.name,
+              avatar_color_hex: profile.avatarColorHex || "#1E88E5",
+              avatar_id: avatarUrl ? null : profile.avatarId || null,
+              avatar_url: avatarUrl,
+              profile_background_id: String(profile.profileBackgroundId || "").trim() || null,
+              profile_background_url: profileBackgroundUrl,
+              uses_primary_addons: Boolean(profile.usesPrimaryAddons),
+              uses_primary_plugins: Boolean(profile.usesPrimaryPlugins)
+            };
+          })
+        },
+        true
+      );
       return true;
     } catch (error) {
       console.warn("Profile sync push failed", error);

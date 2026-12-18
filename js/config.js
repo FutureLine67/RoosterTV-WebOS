@@ -18,7 +18,7 @@ export const MDBLIST_API_BASE_URL = String(
   runtimeEnv.MDBLIST_API_BASE_URL || "https://api.mdblist.com/"
 ).trim();
 export const MDBLIST_CLIENT_ID = String(runtimeEnv.MDBLIST_CLIENT_ID || "").trim();
-export const AVATAR_PUBLIC_BASE_URL = String(runtimeEnv.AVATAR_PUBLIC_BASE_URL || "").trim();
+export const AVATAR_PUBLIC_BASE_URL = SUPABASE_URL + "/storage/v1/object/public/avatars";
 export const UNIQUE_CONTRIBUTIONS_BASE_URL = String(
   runtimeEnv.UNIQUE_CONTRIBUTIONS_BASE_URL || ""
 ).trim();
@@ -27,7 +27,7 @@ export const CONTRIBUTIONS_URL = String(runtimeEnv.CONTRIBUTIONS_URL || "").trim
 export const SUPPORTERS_API_BASE_URL = String(
   runtimeEnv.SUPPORTERS_API_BASE_URL || "https://nuvio.tv/"
 ).trim();
-export const SUPPORT_URL = String(runtimeEnv.SUPPORT_URL || "https://nuvio.tv/support").trim();
+export const SUPPORT_URL = String(runtimeEnv.SUPPORT_URL || "https://roostertv.nolanslab.cc/about").trim();
 export const SPONSOR_NAMES = String(runtimeEnv.SPONSOR_NAMES || "").trim() || "ragmehos.";
 export const TMDB_API_KEY = String(runtimeEnv.TMDB_API_KEY || "").trim();
 export const TRAKT_CLIENT_ID = String(runtimeEnv.TRAKT_CLIENT_ID || "").trim();

@@ -131,9 +131,9 @@ export function createStreamScreenMethods09() {
       } else if (hasPendingForFilter || hasPendingForAllSources) {
         body = this.renderLoadingCards();
       } else if (this.error) {
-        body = `<div class="stream-route-empty stream-route-error"><span aria-hidden="true">⚠</span><p>${escapeHtml(this.error)}</p><div class="stream-route-card-row" data-stream-row="0"><button class="stream-route-retry focusable" data-card-action="play" data-action="refreshStreams" data-stream-row="0">${escapeHtml(t("stream_retry"))}</button></div></div>`;
+        body = `<div class="stream-route-empty stream-route-error"><img src="assets/brand/rooster_nervous.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block"><p>${escapeHtml(this.error)}</p><div class="stream-route-card-row" data-stream-row="0"><button class="stream-route-retry focusable" data-card-action="play" data-action="refreshStreams" data-stream-row="0">${escapeHtml(t("stream_retry"))}</button></div></div>`;
       } else if (!filtered.length) {
-        body = `<div class="stream-route-empty"><p>${escapeHtml(t("sources_no_streams", {}, "No streams found"))}</p><p>${escapeHtml(t("stream_no_streams_hint"))}</p></div>`;
+        body = `<div class="stream-route-empty"><img src="assets/brand/rooster_confused.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block"><p>${escapeHtml(t("sources_no_streams", {}, "No streams found"))}</p><p>${escapeHtml(t("stream_no_streams_hint"))}</p></div>`;
       }
 
       const routeContent = this.autoResumeUiActive

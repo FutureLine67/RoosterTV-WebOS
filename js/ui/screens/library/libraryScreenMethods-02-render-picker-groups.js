@@ -217,7 +217,7 @@ export function createLibraryScreenMethods02() {
         emptySubtitle = t("cloud_library_empty_message", {}, "No playable cloud files match the current filters.");
       }
       if (emptyTitle) {
-        return `<section class="library-empty-state">${bookmarkOutlineSvg()}<h3 class="library-empty-title">${escapeHtml(emptyTitle)}</h3><p class="library-empty-subtitle">${escapeHtml(emptySubtitle)}</p></section>`;
+        return `<section class="library-empty-state"><img src="assets/brand/rooster_sad.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block"><h3 class="library-empty-title">${escapeHtml(emptyTitle)}</h3><p class="library-empty-subtitle">${escapeHtml(emptySubtitle)}</p></section>`;
       }
       return `
           <section class="library-grid-wrap library-cloud-grid-wrap">

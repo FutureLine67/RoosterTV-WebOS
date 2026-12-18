@@ -262,8 +262,7 @@ export function createSearchScreenMethods02() {
       if (!Array.isArray(this.rows) || !this.rows.length) {
         if (this.mode === "search") {
           return `
-              <div class="search-empty-state search-empty-state-results">
-                <span class="search-empty-icon material-icons" aria-hidden="true">search</span>
+              <div class="search-empty-state search-empty-state-results"><img src="assets/brand/rooster_confused.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block">
                 <h2>${escapeHtml(t("search_no_results_title", {}, "No Results"))}</h2>
                 <p>${escapeHtml(t("search_no_results_subtitle", {}, "Try searching with different keywords"))}</p>
               </div>

@@ -300,7 +300,7 @@ export function createPartyRepository({
       sharing: false,
       inviteLink: isCustomServer()
         ? `nuvio://party/${info.code}`
-        : `https://nuvio.tv/party/${info.code}`
+        : `https://roostertv-app.nolanslab.cc/?party=${encodeURIComponent(info.code)}`
     };
     return withMedia(party, info.media);
   }

@@ -185,7 +185,7 @@ export function createLibraryScreenMethods03() {
     renderEmptyState() {
       return `
           <section class="library-empty-state library-empty-state-items">
-            ${bookmarkOutlineSvg()}
+            <img src="assets/brand/rooster_sad.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block">
             <h3 class="library-empty-title">${escapeHtml(this.controller.getEmptyStateTitle())}</h3>
             <p class="library-empty-subtitle">${escapeHtml(this.controller.getEmptyStateSubtitle())}</p>
           </section>

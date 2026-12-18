@@ -7,6 +7,7 @@ export function createSettingsScreenMethods15() {
 
   return {
     cleanup() {
+      this.cancelIptvImport?.();
       stopMdbListAuthorization.call(this);
       this.closeCustomPosterPhoneConfig?.();
       this.closeCustomPosterPhoneConfig = null;

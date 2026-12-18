@@ -24,6 +24,25 @@ function parseExtinfAttributes(line) {
 }
 
 export function parseM3u(text) {
+  const parser = readEntries(text);
+  let step;
+  do { step = parser.next(); } while (!step.done);
+  return step.value;
+}
+
+// Let the loading screen paint and Back cancel expensive imports on TV CPUs.
+export async function importM3u(text, current, liveOnly = false) {
+  const parser = readEntries(text, liveOnly);
+  while (current()) {
+    const step = parser.next();
+    if (step.done) return step.value;
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  throw new Error("Playlist import cancelled");
+}
+
+function* readEntries(text, liveOnly = false) {
+  let lines = 0;
   const channels = [];
   const movies = [];
   const source = String(text || "");
@@ -31,6 +50,7 @@ export function parseM3u(text) {
   // Read one line at a time. Splitting first kept every line of a large
   // playlist in memory next to the channel objects built from them.
   for (let start = 0; start < source.length; ) {
+    if (++lines % 800 === 0) yield;
     const newline = source.indexOf("\n", start);
     const end = newline < 0 ? source.length : newline;
     const line = source.slice(start, end).trim();
@@ -71,6 +91,7 @@ export function parseM3u(text) {
       groupId: group,
       url: line
     };
+    if (looksVod && liveOnly) continue;
     if (looksVod) movies.push({ ...item, kind: "movie" });
     else channels.push({ ...item, kind: "live" });
     pending = null;

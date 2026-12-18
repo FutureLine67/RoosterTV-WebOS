@@ -1,3 +1,4 @@
+import { openProfileSettings } from "../../../core/profile/activeProfileSettings.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
@@ -40,6 +41,11 @@ export function createSettingsScreenMethods04() {
     renderAccountSection(model) {
       const signedIn = model.authState === "authenticated";
       const loading = model.authState === "loading";
+      this.actionMap.set("account:profileSettings", () => openProfileSettings(() => {
+        this.accountSyncOverviewLoaded = false;
+        this.accountSyncOverview = null;
+        void this.render();
+      }));
       this.actionMap.set("account:signin", () => Router.navigate("authQrSignIn"));
       this.actionMap.set("account:signout", () => {
         this.openOptionDialog({
@@ -70,6 +76,15 @@ export function createSettingsScreenMethods04() {
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "account"))}
           <div class="settings-group-card settings-group-card-fill settings-account-card">
             <div class="settings-account-list">
+            ${signedIn ? `
+              <h3>Profile &amp; Sync</h3>
+              ${this.renderAccountActionButton({
+                focusKey: "account:profileSettings",
+                icon: "key",
+                title: "Profile Settings",
+                subtitle: "Edit your name, PIN and profile icon"
+              })}` : ""}
+
               ${
                 loading
                   ? `

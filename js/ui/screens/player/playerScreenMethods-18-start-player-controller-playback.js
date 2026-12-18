@@ -163,7 +163,7 @@ export function createPlayerScreenMethods18() {
       const message = String(this.startupErrorMessage || "").trim() || t("player_error_playback_fallback", {}, "Playback error");
       const detailLines = Array.isArray(this.startupErrorDetails) ? this.startupErrorDetails.filter(Boolean) : [];
       overlay.innerHTML = `
-          <div class="player-startup-error-shell">
+          <div class="player-startup-error-shell"><img src="assets/brand/rooster_shocked.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block">
             <div class="player-startup-error-title">${escapeHtml(t("player_error_title", {}, "Playback Error"))}</div>
             <div class="player-startup-error-message" role="status" aria-live="polite">${escapeHtml(message)}</div>
             ${

@@ -401,6 +401,12 @@
     return isLegacyBundleRuntime() ? "app.bundle.legacy.js" : "app.bundle.js";
   }
 
+  function resolveConnectBundle() {
+    return isLegacyBundleRuntime()
+      ? "connect/receiver.bundle.legacy.js"
+      : "connect/receiver.bundle.js";
+  }
+
   function resolveCoreJsBundle() {
     return isLegacyBundleRuntime() ? "core-js.legacy.bundle.js" : "core-js.bundle.js";
   }
@@ -1198,6 +1204,8 @@
     runCompatibilityGate: runCompatibilityGate,
 
     resolveAppBundle: resolveAppBundle,
+
+    resolveConnectBundle: resolveConnectBundle,
 
     resolveCoreJsBundle: resolveCoreJsBundle,
 

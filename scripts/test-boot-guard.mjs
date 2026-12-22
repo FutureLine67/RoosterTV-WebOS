@@ -226,6 +226,11 @@ test("bundle selection stays on the ES5 build below Chromium 56", () => {
     });
     assert.equal(guard.resolveAppBundle(), appBundle, engine || "unknown engine");
     assert.equal(guard.resolveCoreJsBundle(), coreJsBundle, engine || "unknown engine");
+    assert.equal(
+      guard.resolveConnectBundle(),
+      appBundle === "app.bundle.legacy.js" ? "connect/receiver.bundle.legacy.js" : "connect/receiver.bundle.js",
+      engine || "unknown engine"
+    );
   }
 });
 

@@ -625,7 +625,7 @@ async function buildCSS() {
   const orderedFiles = ["base.css", "layout.css", ...componentFiles];
   const orderedSet = new Set([...orderedFiles, "components.css", BUNDLED_CSS_FILE]);
   const extraFiles = files
-    .filter((file) => file.endsWith(".css") && !orderedSet.has(file) && file !== "themes.css")
+    .filter((file) => file.endsWith(".css") && !orderedSet.has(file) && file !== "themes.css" && file !== "connect.css")
     .sort();
   const finalOrder = [...orderedFiles, ...extraFiles, "themes.css"].filter((file) =>
     files.includes(file)
@@ -1072,6 +1072,84 @@ async function buildLegacyBundle() {
   });
   console.log("legacy bundle build complete");
 }
+// The standalone Connect receiver may import only its own graph. Runtime
+// libraries such as HLS.js are loaded lazily as classic scripts, never
+// bundled from the full app.
+export function assertConnectReceiverInputs(metafile, baseDir = rootDir) {
+  const allowedPrefixes = ["js/connect/", "node_modules/@babel/runtime/"];
+  const inputs = Object.keys((metafile && metafile.inputs) || {});
+  if (!inputs.length) throw new Error("Connect receiver build has no inputs.");
+  for (const input of inputs) {
+    const normalized = String(input).replace(/\\/g, "/");
+    let relative = normalized;
+    if (path.isAbsolute(normalized)) {
+      relative = path.relative(baseDir, normalized).replace(/\\/g, "/");
+    }
+    relative = relative.replace(/^\.\//, "");
+    if (!allowedPrefixes.some((prefix) => relative.startsWith(prefix))) {
+      throw new Error(
+        `Connect receiver must stay independent of the full app graph. Unexpected input: ${relative}`
+      );
+    }
+  }
+  return inputs.length;
+}
+
+async function buildConnectReceiver() {
+  console.log("building standalone Connect receiver bundles...");
+  await mkdir(path.join(distDir, "connect"), { recursive: true });
+  const modern = await build({
+    entryPoints: [path.join(rootDir, "js", "connect", "main.js")],
+    outfile: path.join(distDir, "connect", "receiver.bundle.js"),
+    bundle: true,
+    minify: !debugBundle,
+    format: "iife",
+    sourcemap: debugBundle,
+    target: [`chrome${compatibilityPolicy.chromiumVersion}`],
+    metafile: true,
+    legalComments: "none",
+    define: { "process.env.NODE_ENV": '"production"' }
+  });
+  assertConnectReceiverInputs(modern.metafile, rootDir);
+
+  const legacy = await build({
+    entryPoints: [path.join(rootDir, "js", "connect", "main.js")],
+    outfile: path.join(distDir, "connect", "receiver.bundle.legacy.js"),
+    bundle: true,
+    minify: !debugBundle,
+    format: "iife",
+    sourcemap: debugBundle,
+    target: ["es5"],
+    supported: {
+      arrow: false,
+      "const-and-let": false,
+      "template-literal": false,
+      "object-extensions": false
+    },
+    plugins: [legacyBabelPlugin()],
+    metafile: true,
+    legalComments: "none",
+    define: { "process.env.NODE_ENV": '"production"' }
+  });
+  assertConnectReceiverInputs(legacy.metafile, rootDir);
+
+  const fullBoot = await build({
+    entryPoints: [path.join(rootDir, "js", "connect", "full-boot.js")],
+    outfile: path.join(distDir, "connect", "full-boot.js"),
+    bundle: true,
+    minify: !debugBundle,
+    format: "iife",
+    target: ["es5"],
+    plugins: [legacyBabelPlugin()],
+    metafile: true,
+    legalComments: "none",
+    define: { "process.env.NODE_ENV": '"production"' }
+  });
+  assertConnectReceiverInputs(fullBoot.metafile, rootDir);
+  await cp(path.join(rootDir, "css", "connect.css"), path.join(distDir, "css", "connect.css"));
+  console.log("standalone Connect receiver bundles complete");
+}
+
 async function runBuild() {
   try {
     console.log("cleaning dist directory...");
@@ -1138,6 +1216,7 @@ async function runBuild() {
     // js bundle processing (final step to ensure all transformations are applied correctly and we end up with a single, minified bundle file)
     await buildBundle();
     await buildLegacyBundle();
+    await buildConnectReceiver();
 
     const sourceIndex = await readFile(path.join(rootDir, "index.html"), "utf8");
     // The build ships a single concatenated stylesheet. Rewrite any legacy
@@ -1145,7 +1224,7 @@ async function runBuild() {
     // always points at the one file, even if the source still lists several.
     let injectedBundledCss = false;
     const bundledIndex = sourceIndex.replace(
-      /[ \t]*<link\s+rel="stylesheet"\s+href="css\/[^"]*"(?:\s*\/?)>[ \t]*\r?\n?/gi,
+      /[ \t]*<link\s+rel="stylesheet"\s+href="css\/(?!connect\.css)[^"]*"(?:\s*\/?)>[ \t]*\r?\n?/gi,
       () => {
         if (!injectedBundledCss) {
           injectedBundledCss = true;

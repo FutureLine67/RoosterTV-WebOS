@@ -1,4 +1,4 @@
-import { access, cp, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,19 +7,25 @@ import { readAppMetadata, syncVersionFiles } from "./appMetadata.mjs";
 import { compatibilityPolicy } from "./compatibilityPolicy.mjs";
 import { runWebOsToolsBinary } from "./aresCli.mjs";
 import { pruneCssFileForPlatform } from "./pruneCssForPlatform.mjs";
+import {
+  PRODUCT_CONNECT, PRODUCT_FULL, assertConnectOnlyPackage, buildWebOsConnectIndexHtml,
+  connectArtifactName, normalizeRelativePath, readConnectProductArgs, shouldCopyDistDir,
+  shouldCopyDistFile, webOsAppIdentity
+} from "./connectProducts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
+const { product, explicit: explicitProduct } = readConnectProductArgs(process.argv.slice(2), process.env);
+const appId = webOsAppIdentity(product).appId;
 
 const cacheDir = path.join(rootDir, ".cache");
-const appId = "cc.nolanslab.roostertv.webos";
-const stagingDir = path.join(cacheDir, "webos-package");
+const stagingDir = path.join(cacheDir, `webos-package-${product}`);
 const appStageDir = path.join(stagingDir, "app");
 const serviceStageDir = path.join(stagingDir, "cc.nolanslab.roostertv.webos.service");
 const pluginServiceStageDir = path.join(stagingDir, "cc.nolanslab.roostertv.webos.plugin.service");
 
-const appName = "Rooster TV";
+const appName = webOsAppIdentity(product).title;
 // LG recommends uploading two packages: 1920x1080 for UHD models and 1280x720
 // for Full HD models, whose graphics canvas stops at 1280x720.
 const DEFAULT_RESOLUTION = "1920x1080";
@@ -32,13 +38,31 @@ const webOsRuntimeScriptPath = "assets/libs/webOSTV.js";
 
 async function assertDistExists() {
   try {
-    await access(path.join(distDir, "app.bundle.js"), fsConstants.R_OK);
-    await access(path.join(distDir, "app.bundle.legacy.js"), fsConstants.R_OK);
-    await access(path.join(distDir, "core-js.legacy.bundle.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "connect", "receiver.bundle.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "connect", "receiver.bundle.legacy.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "connect", "full-boot.js"), fsConstants.R_OK);
+    await access(path.join(distDir, "css", "connect.css"), fsConstants.R_OK);
     await access(path.join(distDir, "appinfo.json"), fsConstants.R_OK);
+    if (product !== PRODUCT_CONNECT) {
+      await access(path.join(distDir, "app.bundle.js"), fsConstants.R_OK);
+      await access(path.join(distDir, "app.bundle.legacy.js"), fsConstants.R_OK);
+      await access(path.join(distDir, "core-js.legacy.bundle.js"), fsConstants.R_OK);
+    }
   } catch {
     throw new Error(`Build output not found at ${distDir}. Run "npm run build" first.`);
   }
+}
+
+async function listFiles(dir, baseDir = dir) {
+  const files = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await listFiles(fullPath, baseDir)));
+    else if (entry.isFile() && entry.name !== ".DS_Store") {
+      files.push(normalizeRelativePath(path.relative(baseDir, fullPath)));
+    }
+  }
+  return files.sort();
 }
 
 async function pathExists(filePath) {
@@ -150,61 +174,34 @@ async function resolveWebOsScriptPath(targetDir) {
   return webOsRuntimeScriptPath;
 }
 
-function buildWebOsIndexHtml({ webOsScriptPath = "", opening } = {}) {
-  const webOsScriptTag = webOsScriptPath ? `  <script src="${webOsScriptPath}"></script>\n` : "";
-  const compatibilityOptions = JSON.stringify({
-    platform: "webos",
-    minVersion: Number.parseInt(compatibilityPolicy.webOsRequiredVersion, 10),
-    minChrome: compatibilityPolicy.legacyChromiumVersion,
-    requiredLabel: `LG webOS ${compatibilityPolicy.webOsRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.webOsSupportYear}+)`
-  });
-
-  return `<!DOCTYPE html>
-<html lang="en" class="no-flex-gap no-css-grid no-css-math no-backdrop-filter no-aspect-ratio">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>${appName}</title>
-  <link rel="preload" as="image" href="assets/brand/app_logo_wordmark.png" />
-  <script src="assets/runtime/webos-timezone-shim.js"></script>
-  <script src="assets/runtime/legacy-features.js"></script>
-  <link rel="stylesheet" href="css/bundle.css" />
-</head>
-<body>
-${opening}
-  <script src="boot-guard.js"></script>
-  <script>window.NuvioBootGuard.writeCoreJsScript(false);</script>
-  <script>window.__NUVIO_PLATFORM__ = "webos";</script>
-  <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${webOsPluginServiceId}";</script>
-  <script src="nuvio.env.js"></script>
-${webOsScriptTag}  <script>
-    window.NuvioBootGuard.runCompatibilityGate(${compatibilityOptions}, function startNuvioApp() {
-      window.NuvioBootGuard.loadScript(window.NuvioBootGuard.resolveAppBundle());
-    });
-  </script>
-</body>
-</html>
-`;
-}
-
 async function stageApp(resolution) {
   const { version } = await readAppMetadata();
-  await cp(distDir, appStageDir, { recursive: true });
-  await pruneCssFileForPlatform(path.join(appStageDir, "css", "bundle.css"), "webos");
+  await cp(distDir, appStageDir, {
+    recursive: true,
+    filter: (sourcePath) => {
+      const relative = normalizeRelativePath(path.relative(distDir, sourcePath));
+      if (!relative) return true;
+      return shouldCopyDistDir(relative, product) || shouldCopyDistFile(relative, product);
+    }
+  });
+  if (product !== PRODUCT_CONNECT) {
+    await pruneCssFileForPlatform(path.join(appStageDir, "css", "bundle.css"), "webos");
+  }
 
+  const identity = webOsAppIdentity(product);
   const appInfoPath = path.join(appStageDir, "appinfo.json");
   const appInfo = JSON.parse(await readFile(appInfoPath, "utf8"));
-  appInfo.id = appId;
+  appInfo.id = identity.appId;
   appInfo.vendor = "Nolan's Lab";
-  appInfo.title = appName;
-  appInfo.appDescription = "Live channels, VOD and your sources in one TV library.";
+  appInfo.title = identity.title;
+  appInfo.appDescription = identity.description;
   appInfo.iconColor = "#0B0D10";
   appInfo.version = version;
   appInfo.resolution = resolution;
   appInfo.icon = "icon.png";
   appInfo.largeIcon = "largeIcon.png";
-  appInfo.services = [webOsServiceId, webOsPluginServiceId];
+  if (product === PRODUCT_CONNECT) delete appInfo.services;
+  else appInfo.services = identity.services.slice();
   validateWebOsAppInfo(appInfo);
   await writeFile(appInfoPath, `${JSON.stringify(appInfo, null, 2)}\n`, "utf8");
 
@@ -237,18 +234,27 @@ async function stageApp(resolution) {
     cp(path.join(rootDir, "assets", "images", "splash.png"), path.join(appStageDir, "splash.png"))
   ]);
 
-  const webOsScriptPath = await resolveWebOsScriptPath(appStageDir);
-  // Packaging generates a separate entry page. Keep the same RoosterTV
-  // opening and timeout behavior as the browser entry point.
-  const source = await readFile(path.join(rootDir, "index.html"), "utf8");
-  const opening = source.match(/<div id="app-opening"[\s\S]*?<\/script>/)?.[0];
-  if (!opening) throw new Error("RoosterTV startup markup is missing");
-  await access(path.join(appStageDir, "assets/brand/rooster-tv-opening.mp4"), fsConstants.R_OK);
+  const webOsScriptPath = product === PRODUCT_CONNECT ? "" : await resolveWebOsScriptPath(appStageDir);
+  // Both products cold-launch the Connect receiver. Combined packages defer
+  // the full app scripts and CSS until an explicit "Open full Rooster TV".
   await writeFile(
     path.join(appStageDir, "index.html"),
-    buildWebOsIndexHtml({ webOsScriptPath, opening }),
+    buildWebOsConnectIndexHtml({
+      product,
+      appTitle: identity.title,
+      webOsScriptPath,
+      pluginServiceId: product === PRODUCT_CONNECT ? "" : webOsPluginServiceId
+    }),
     "utf8"
   );
+  await writeFile(
+    path.join(appStageDir, "product.json"),
+    `${JSON.stringify({ product, edition: product === PRODUCT_CONNECT ? "connect" : "full", platform: "webos", title: identity.title }, null, 2)}\n`,
+    "utf8"
+  );
+  if (product === PRODUCT_CONNECT) {
+    assertConnectOnlyPackage(await listFiles(appStageDir));
+  }
 }
 
 async function stageService() {
@@ -352,30 +358,35 @@ async function packageWebOs(resolution) {
   await syncVersionFiles();
   await assertDistExists();
 
-  console.log(`staging webOS package files (${resolution})...`);
+  console.log(`staging webOS package files (${resolution}) for product ${product}...`);
   await rm(stagingDir, { recursive: true, force: true });
   await mkdir(stagingDir, { recursive: true });
-  await Promise.all([stageApp(resolution), stageService(), stagePluginService()]);
+  const stageTasks = product === PRODUCT_CONNECT
+    ? [stageApp(resolution)]
+    : [stageApp(resolution), stageService(), stagePluginService()];
+  await Promise.all(stageTasks);
 
   console.log("creating webOS IPK...");
   const { version } = await readAppMetadata();
+  const targetName = connectArtifactName({
+    platform: "webos", product, version, resolution, explicitProduct, packageId: appId
+  });
   // Non-default resolutions pack into a scratch directory and then move out,
   // so neither build can overwrite the other's IPK.
   const outputDir =
-    resolution === DEFAULT_RESOLUTION ? rootDir : path.join(cacheDir, "webos-package-out");
+    resolution === DEFAULT_RESOLUTION ? rootDir : path.join(cacheDir, `webos-package-out-${product}`);
   if (outputDir !== rootDir) {
     await rm(outputDir, { recursive: true, force: true });
     await mkdir(outputDir, { recursive: true });
   }
-  const packagedIpk = path.join(outputDir, `cc.nolanslab.roostertv.webos_${version}_all.ipk`);
+  const packagedIpk = path.join(outputDir, `${appId}_${version}_all.ipk`);
+  const packageArgs = [appStageDir];
+  if (product !== PRODUCT_CONNECT) {
+    packageArgs.push(serviceStageDir, pluginServiceStageDir);
+  }
+  packageArgs.push("--outdir", outputDir);
   try {
-    await runWebOsToolsBinary("ares-package", [
-      appStageDir,
-      serviceStageDir,
-      pluginServiceStageDir,
-      "--outdir",
-      outputDir
-    ]);
+    await runWebOsToolsBinary("ares-package", packageArgs);
   } catch (error) {
     if (await pathExists(packagedIpk)) {
       console.warn(
@@ -386,12 +397,12 @@ async function packageWebOs(resolution) {
     }
   }
 
-  if (outputDir === rootDir) {
-    return;
+  const targetPath = path.join(rootDir, targetName);
+  await rm(targetPath, { force: true });
+  if (path.resolve(packagedIpk) !== path.resolve(targetPath)) {
+    await rename(packagedIpk, targetPath);
   }
-  const resolutionIpk = path.join(rootDir, `cc.nolanslab.roostertv.webos_${version}_${resolution}_all.ipk`);
-  await rename(packagedIpk, resolutionIpk);
-  console.log(`webOS ${resolution} package: ${resolutionIpk}`);
+  console.log(`webOS ${resolution} package (${product}): ${targetPath}`);
 }
 
 try {

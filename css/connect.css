@@ -1,0 +1,519 @@
+/* Rooster TV Connect receiver styles.
+   Standalone: no dependency on the full app bundle or design tokens. */
+
+html.nv-connect-active,
+body.nv-connect-active {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0d10;
+  color: #f5f5f5;
+  overflow: hidden;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+.nv-connect-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147482000;
+  background: #0b0d10;
+  color: #f5f5f5;
+  font-size: 28px;
+  line-height: 1.35;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.nv-connect-root *,
+.nv-connect-root *::before,
+.nv-connect-root *::after {
+  box-sizing: border-box;
+}
+
+.nv-connect-video-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #000;
+  z-index: 1;
+}
+
+.nv-connect-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+}
+
+.nv-connect-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.nv-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 72px 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background: #0b0d10;
+}
+
+.nv-screen-player {
+  justify-content: flex-start;
+  padding: 48px 72px;
+  background: transparent;
+}
+
+.nv-screen-player::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  z-index: -1;
+}
+
+.nv-brand {
+  font-size: 24px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ffb15c;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.nv-title {
+  margin: 0 0 14px 0;
+  font-size: 66px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #ffffff;
+  max-width: 1500px;
+  overflow-wrap: break-word;
+}
+
+.nv-ready-title,
+.nv-guest-title {
+  font-size: 92px;
+}
+
+.nv-subtitle {
+  margin: 0 0 16px 0;
+  font-size: 30px;
+  color: #d7dbe0;
+  max-width: 1400px;
+}
+
+.nv-tv-name {
+  margin: 0 0 14px 0;
+  font-size: 38px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.nv-status {
+  margin: 0 0 12px 0;
+  font-size: 28px;
+  color: #e6e8eb;
+  max-width: 1400px;
+}
+
+.nv-status-warn {
+  color: #ffd08a;
+}
+
+.nv-muted {
+  margin: 0 0 10px 0;
+  font-size: 24px;
+  color: #aeb4bc;
+  max-width: 1400px;
+}
+
+.nv-hint {
+  margin: 28px 0 0 0;
+  font-size: 22px;
+  color: #9aa1aa;
+  max-width: 1400px;
+}
+
+.nv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 34px;
+}
+
+.nv-btn {
+  display: inline-block;
+  min-width: 220px;
+  min-height: 76px;
+  margin: 0 22px 20px 0;
+  padding: 16px 34px;
+  border: 3px solid #4a515b;
+  border-radius: 12px;
+  background: #191d23;
+  color: #f5f5f5;
+  font-size: 30px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  text-align: center;
+}
+
+.nv-btn-primary {
+  background: #24303e;
+  border-color: #6f8aa8;
+}
+
+.nv-btn-danger {
+  border-color: #8a4a4a;
+  background: #2a1a1a;
+}
+
+.nv-btn.nv-focus,
+.nv-btn:focus {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0d10;
+  box-shadow: 0 0 0 5px #ffb15c;
+  transform: scale(1.04);
+}
+
+.nv-btn-danger.nv-focus,
+.nv-btn-danger:focus {
+  background: #ffdada;
+  border-color: #ffffff;
+  color: #3a0b0b;
+}
+
+.nv-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Pairing */
+.nv-screen-pairing {
+  align-items: center;
+  text-align: center;
+}
+
+.nv-pair-code {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 22px 0 14px 0;
+}
+
+.nv-pair-group {
+  display: inline-block;
+  margin: 0 16px;
+  padding: 18px 30px;
+  border-radius: 16px;
+  background: #161b22;
+  border: 3px solid #3a4654;
+  font-size: 110px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: 8px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.nv-countdown {
+  margin: 6px 0 12px 0;
+  font-size: 26px;
+  color: #ffcf8f;
+}
+
+.nv-qr-box {
+  margin: 8px 0 6px 0;
+  min-height: 40px;
+}
+
+.nv-qr {
+  display: inline-block;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 10px;
+  line-height: 0;
+}
+
+.nv-qr svg {
+  width: 220px;
+  height: 220px;
+  display: block;
+}
+
+/* Player */
+.nv-player-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.nv-player-titlebox {
+  max-width: 1300px;
+}
+
+.nv-player-title {
+  font-size: 48px;
+  margin-bottom: 6px;
+}
+
+.nv-badge {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(15, 20, 26, 0.82);
+  border: 2px solid #4a5868;
+  color: #dbe4ee;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.nv-player-state {
+  margin-top: 18px;
+  font-size: 28px;
+  color: #e9eef5;
+  font-weight: 600;
+}
+
+.nv-progress {
+  width: 100%;
+  height: 14px;
+  margin-top: 18px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.nv-progress-bar {
+  height: 14px;
+  width: 0;
+  background: #ffb15c;
+}
+
+.nv-time-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1680px;
+  margin-top: 8px;
+  font-size: 24px;
+  color: #e9eef5;
+  font-variant-numeric: tabular-nums;
+}
+
+.nv-upnext-title {
+  margin: 20px 0 4px 0;
+  font-size: 30px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.nv-player-actions {
+  margin-top: 24px;
+}
+
+.nv-info-panel {
+  margin-top: 16px;
+  padding: 22px 28px;
+  max-width: 920px;
+  border-radius: 14px;
+  background: rgba(12, 16, 22, 0.94);
+  border: 2px solid #3c4856;
+}
+
+.nv-info-heading {
+  margin: 0 0 12px 0;
+  font-size: 28px;
+  color: #ffffff;
+}
+
+.nv-info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 23px;
+}
+
+.nv-info-label {
+  color: #aeb4bc;
+  margin-right: 24px;
+}
+
+.nv-info-value {
+  color: #ffffff;
+  text-align: right;
+}
+
+/* Prompts and confirmations */
+.nv-prompt-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 6, 9, 0.86);
+}
+
+.nv-prompt-dialog {
+  width: 1120px;
+  max-width: 88%;
+  padding: 46px 56px;
+  border-radius: 18px;
+  background: #12171e;
+  border: 3px solid #4c5b6d;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+  z-index: 11;
+}
+
+.nv-prompt-heading {
+  margin: 0 0 18px 0;
+  font-size: 44px;
+  color: #ffffff;
+}
+
+.nv-prompt-line {
+  margin: 0 0 12px 0;
+  font-size: 30px;
+  color: #e3e8ee;
+}
+
+.nv-prompt-note {
+  margin: 12px 0 0 0;
+  font-size: 24px;
+  color: #ffcf8f;
+}
+
+.nv-prompt-actions {
+  margin-top: 26px;
+}
+
+/* Account sign-in, profiles and local PIN entry */
+.nv-screen-signin,
+.nv-screen-profiles {
+  overflow-y: auto;
+}
+
+.nv-signin-code {
+  margin: 12px 0 10px 0;
+  padding: 14px 34px;
+  border-radius: 14px;
+  background: #161b22;
+  border: 3px solid #3a4654;
+  font-size: 76px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: 10px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.nv-profile-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 18px;
+  width: 100%;
+}
+
+.nv-profile-list .nv-btn {
+  min-width: 560px;
+  text-align: left;
+}
+
+.nv-pin-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 14px 0 8px 0;
+}
+
+.nv-pin-box {
+  width: 52px;
+  height: 66px;
+  margin-right: 14px;
+  border-radius: 10px;
+  border: 3px solid #4a5868;
+  background: #161b22;
+  color: #ffffff;
+  font-size: 40px;
+  line-height: 58px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.nv-pin-box.is-filled {
+  border-color: #ffb15c;
+}
+
+.nv-pin-error {
+  margin-top: 6px;
+}
+
+.nv-pin-pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.nv-pin-pad .nv-btn {
+  min-width: 128px;
+  min-height: 64px;
+  margin: 0 14px 14px 0;
+  padding: 10px 20px;
+  font-size: 32px;
+}
+
+@media (max-width: 1400px) {
+  .nv-screen {
+    padding: 48px 64px;
+  }
+  .nv-title {
+    font-size: 52px;
+  }
+  .nv-ready-title,
+  .nv-guest-title {
+    font-size: 72px;
+  }
+  .nv-pair-group {
+    font-size: 84px;
+    padding: 14px 24px;
+  }
+  .nv-btn {
+    min-width: 180px;
+    min-height: 64px;
+    font-size: 26px;
+    padding: 12px 26px;
+  }
+}

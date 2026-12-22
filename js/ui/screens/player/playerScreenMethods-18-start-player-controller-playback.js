@@ -1,4 +1,5 @@
 import { saveReusableStreamLink } from "../../../core/streams/streamLinkReuse.js";
+import { registerConnectPlaybackMapping } from "../../../integrations/connectFullBridge.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
 
@@ -42,6 +43,16 @@ export function createPlayerScreenMethods18() {
         ...(Object.keys(requestHeaders).length ? { requestHeaders } : {})
       };
       saveReusableStreamLink(this, sourceCandidate || this.getCurrentStreamCandidate(), { url: playbackUrl, headers: requestHeaders });
+      // Register one exact-lookup mapping for Connect when the full app resolves
+      // a real source. The helper validates HTTPS and bounds stored data.
+      try {
+        registerConnectPlaybackMapping({
+          params: this.params || {},
+          url: playbackUrl,
+          headers: requestHeaders,
+          win: globalThis
+        });
+      } catch (_) {}
       PlayerController.setStartupPresentationAudioMuted?.(true);
       return Promise.resolve(PlayerController.play(playbackUrl, playbackContext)).catch((error) => {
         if (!this.isActiveMountToken(mountToken) || this.isExternalFrameMode()) {

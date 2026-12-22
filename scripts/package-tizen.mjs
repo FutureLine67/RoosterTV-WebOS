@@ -11,6 +11,11 @@ import { readAppMetadata, syncVersionFiles } from "./appMetadata.mjs";
 import { compatibilityPolicy } from "./compatibilityPolicy.mjs";
 import { writeRuntimeEnvScriptFile } from "./envProperties.mjs";
 import { pruneCssFileForPlatform } from "./pruneCssForPlatform.mjs";
+import {
+  PRODUCT_CONNECT, PRODUCT_FULL, assertConnectOnlyPackage, buildTizenConnectIndexHtml,
+  buildTizenConnectMainJs, connectArtifactName, normalizeConnectProduct, normalizeRelativePath,
+  readConnectProductArgs, shouldCopyDistDir, shouldCopyDistFile, tizenAppIdentity
+} from "./connectProducts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -96,8 +101,10 @@ function buildConfigXml({
   includeEngineFsService,
   includePluginService,
   selfUpdate = false,
-  serviceMetadataXml = ""
+  serviceMetadataXml = "",
+  product = PRODUCT_FULL
 }) {
+  const widgetName = product === PRODUCT_CONNECT ? "Rooster TV Connect" : appName;
   const engineFsServiceId = `${packageId}.EngineFsService`;
   const pluginServiceId = `${packageId}.PluginService`;
   const hasLocalService = includeEngineFsService || includePluginService;
@@ -141,7 +148,7 @@ function buildConfigXml({
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.all"/>
 ${serviceFeature}  <icon src="icon.png"/>
-  <name>${appName}</name>
+  <name>${widgetName}</name>
   <tizen:privilege name="http://tizen.org/privilege/internet"/>
   <tizen:privilege name="http://tizen.org/privilege/unlimitedstorage"/>
 ${filesystemPrivileges}${applicationLaunchPrivilege}  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
@@ -164,16 +171,21 @@ function validateStoreServiceOptions({
   includeEngineFsService,
   includePluginService,
   storeBuild,
-  serviceMetadataXml
+  serviceMetadataXml,
+  product = PRODUCT_FULL
 }) {
-  if (storeBuild && !includeEngineFsService) {
+  if (product === PRODUCT_CONNECT) {
+    if (includeEngineFsService || includePluginService) {
+      throw new Error("Connect only Tizen packaging must not include EngineFS or Plugin services.");
+    }
+  } else if (storeBuild && !includeEngineFsService) {
     throw new Error(
       "Tizen Store packaging must include the local EngineFS service so supported TVs retain torrent/P2P playback. " +
         "Remove --no-enginefs-service and do not set TIZEN_INCLUDE_ENGINEFS_SERVICE=false."
     );
   }
 
-  if (storeBuild && !includePluginService) {
+  if (product !== PRODUCT_CONNECT && storeBuild && !includePluginService) {
     throw new Error(
       "Tizen Store packaging must include the local Plugin Network service so JS plugins fail closed only on unsupported TVs. " +
         "Remove --no-plugin-service and do not set TIZEN_INCLUDE_PLUGIN_SERVICE=false."
@@ -422,26 +434,28 @@ async function stagePackage({
   includeEngineFsService,
   includePluginService,
   storeBuild,
-  serviceMetadataXml
+  serviceMetadataXml,
+  product
 }) {
-  // Store builds are updated by the Samsung store only.
-  const selfUpdate = !storeBuild;
+  // Store builds are updated by the Samsung store only. Connect only does
+  // not carry the full app self-update shell.
+  const selfUpdate = !storeBuild && product !== PRODUCT_CONNECT;
   await rm(stagingDir, { recursive: true, force: true });
   await mkdir(stagingDir, { recursive: true });
 
+  await cp(distDir, stagingDir, {
+    recursive: true,
+    filter: (sourcePath) => {
+      const relative = normalizeRelativePath(path.relative(distDir, sourcePath));
+      if (!relative) return true;
+      if (product === PRODUCT_CONNECT) {
+        return shouldCopyDistDir(relative, product) || shouldCopyDistFile(relative, product);
+      }
+      return !["index.html", "appinfo.json", "nuvio.env.js"].includes(relative);
+    }
+  });
+
   await Promise.all([
-    copyDistFolder("assets"),
-    copyDistFolder("css"),
-    copyDistFolder("res"),
-    cp(path.join(distDir, "app.bundle.js"), path.join(stagingDir, "app.bundle.js")),
-    cp(path.join(distDir, "app.bundle.legacy.js"), path.join(stagingDir, "app.bundle.legacy.js")),
-    cp(path.join(distDir, "core-js.bundle.js"), path.join(stagingDir, "core-js.bundle.js")),
-    cp(
-      path.join(distDir, "core-js.legacy.bundle.js"),
-      path.join(stagingDir, "core-js.legacy.bundle.js")
-    ),
-    cp(path.join(distDir, "boot-guard.js"), path.join(stagingDir, "boot-guard.js")),
-    cp(path.join(distDir, "youtube-proxy.html"), path.join(stagingDir, "youtube-proxy.html")),
     cp(path.join(rootDir, "assets", "images", "tizenIcon.png"), path.join(stagingDir, "icon.png")),
     writeFile(
       path.join(stagingDir, "config.xml"),
@@ -452,26 +466,36 @@ async function stagePackage({
         includeEngineFsService,
         includePluginService,
         selfUpdate,
-        serviceMetadataXml
+        serviceMetadataXml,
+        product
       }),
       "utf8"
     ),
     writeFile(
       path.join(stagingDir, "index.html"),
-      buildIndexHtml({ includeEngineFsService, includePluginService, selfUpdate }),
+      buildTizenConnectIndexHtml({
+        product,
+        appTitle: product === PRODUCT_CONNECT ? "Rooster TV Connect" : appName,
+        includeEngineFsService,
+        includePluginService,
+        selfUpdate
+      }),
       "utf8"
     ),
     writeFile(
       path.join(stagingDir, "main.js"),
-      buildMainJs({
-        packageId,
-        includeEngineFsService,
-        includePluginService
-      }),
+      buildTizenConnectMainJs({ product, packageId, includeEngineFsService, includePluginService }),
+      "utf8"
+    ),
+    writeFile(
+      path.join(stagingDir, "product.json"),
+      `${JSON.stringify({ product, edition: product === PRODUCT_CONNECT ? "connect" : "full", platform: "tizen" }, null, 2)}\n`,
       "utf8"
     )
   ]);
-  await pruneCssFileForPlatform(path.join(stagingDir, "css", "bundle.css"), "tizen");
+  if (product !== PRODUCT_CONNECT) {
+    await pruneCssFileForPlatform(path.join(stagingDir, "css", "bundle.css"), "tizen");
+  }
   // webOS-only library; nothing in the Tizen package references it.
   await rm(path.join(stagingDir, "assets", "libs", "webOSTV.js"), { force: true });
   if (includeEngineFsService) {
@@ -522,14 +546,18 @@ async function stagePackage({
     );
   }
 
-  if (await pathExists(path.join(distDir, "app.bundle.js.map"))) {
-    await cp(path.join(distDir, "app.bundle.js.map"), path.join(stagingDir, "app.bundle.js.map"));
-  }
-  if (await pathExists(path.join(distDir, "app.bundle.legacy.js.map"))) {
-    await cp(
-      path.join(distDir, "app.bundle.legacy.js.map"),
-      path.join(stagingDir, "app.bundle.legacy.js.map")
-    );
+  if (product !== PRODUCT_CONNECT) {
+    if (await pathExists(path.join(distDir, "app.bundle.js.map"))) {
+      await cp(path.join(distDir, "app.bundle.js.map"), path.join(stagingDir, "app.bundle.js.map"));
+    }
+    if (await pathExists(path.join(distDir, "app.bundle.legacy.js.map"))) {
+      await cp(
+        path.join(distDir, "app.bundle.legacy.js.map"),
+        path.join(stagingDir, "app.bundle.legacy.js.map")
+      );
+    }
+  } else {
+    assertConnectOnlyPackage(await listFiles(stagingDir));
   }
 }
 
@@ -609,19 +637,30 @@ async function addDirectoryToZip(zip, dir, baseDir = dir) {
 }
 
 function parseArgs(argv) {
+  const productInfo = readConnectProductArgs(argv, process.env, PRODUCT_FULL);
+  const identity = tizenAppIdentity(productInfo.product, {
+    appId: process.env.TIZEN_APP_ID || "",
+    packageId: process.env.TIZEN_PACKAGE_ID || ""
+  });
+  const explicitAppId = Boolean(process.env.TIZEN_APP_ID);
+  const explicitPackageId = Boolean(process.env.TIZEN_PACKAGE_ID);
   const storeBuild = isTruthy(process.env.TIZEN_STORE_BUILD);
   const configuredIncludeService = process.env.TIZEN_INCLUDE_ENGINEFS_SERVICE;
   const configuredIncludePluginService = process.env.TIZEN_INCLUDE_PLUGIN_SERVICE;
   const options = {
+    product: productInfo.product,
+    explicitProduct: productInfo.explicit,
     outDir: rootDir,
-    appId: process.env.TIZEN_APP_ID || defaultTizenAppId,
-    packageId: process.env.TIZEN_PACKAGE_ID || defaultTizenPackageId,
+    appId: identity.appId,
+    packageId: identity.packageId,
+    appIdExplicit: explicitAppId,
+    packageIdExplicit: explicitPackageId,
     envSourcePath: process.env.TIZEN_ENV_SOURCE || "",
     storeBuild,
-    includeEngineFsService:
-      configuredIncludeService == null ? true : isTruthy(configuredIncludeService),
-    includePluginService:
-      configuredIncludePluginService == null ? true : isTruthy(configuredIncludePluginService),
+    includeEngineFsService: productInfo.product === PRODUCT_CONNECT
+      ? false : (configuredIncludeService == null ? true : isTruthy(configuredIncludeService)),
+    includePluginService: productInfo.product === PRODUCT_CONNECT
+      ? false : (configuredIncludePluginService == null ? true : isTruthy(configuredIncludePluginService)),
     signingProfile: process.env.TIZEN_SECURITY_PROFILE || "",
     tizenCli: process.env.TIZEN_CLI || "tizen",
     serviceMetadataXml: String(process.env.TIZEN_SERVICE_METADATA_XML || "").trim()
@@ -629,14 +668,23 @@ function parseArgs(argv) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
-    if (arg === "--outdir") {
+    if (arg === "--product") {
+      options.product = normalizeConnectProduct(argv[index + 1] || "", PRODUCT_FULL);
+      options.explicitProduct = true;
+      index += 1;
+    } else if (arg.startsWith("--product=")) {
+      options.product = normalizeConnectProduct(arg.slice("--product=".length), PRODUCT_FULL);
+      options.explicitProduct = true;
+    } else if (arg === "--outdir") {
       options.outDir = path.resolve(argv[index + 1] || "");
       index += 1;
     } else if (arg === "--app-id") {
       options.appId = argv[index + 1] || "";
+      options.appIdExplicit = true;
       index += 1;
     } else if (arg === "--package-id") {
       options.packageId = argv[index + 1] || "";
+      options.packageIdExplicit = true;
       index += 1;
     } else if (arg === "--env-source") {
       options.envSourcePath = path.resolve(argv[index + 1] || "");
@@ -665,6 +713,15 @@ function parseArgs(argv) {
     }
   }
 
+  const productIdentity = tizenAppIdentity(options.product);
+  if (!options.appIdExplicit) options.appId = productIdentity.appId;
+  if (!options.packageIdExplicit) options.packageId = productIdentity.packageId;
+  if (options.product === PRODUCT_CONNECT) {
+    // Connect only never includes the full app services, regardless of legacy
+    // environment defaults or flags.
+    options.includeEngineFsService = false;
+    options.includePluginService = false;
+  }
   if (!options.appId || !options.packageId) {
     throw new Error("Tizen app id and package id are required.");
   }
@@ -1097,21 +1154,26 @@ async function packageTizen() {
   const { version: rawVersion } = await readAppMetadata();
   const version = normalizeVersion(rawVersion);
   await stagePackage({ ...options, version });
-  if (!options.storeBuild) {
+  if (!options.storeBuild && options.product !== PRODUCT_CONNECT) {
     await writeSelfUpdateManifest(stagingDir, version);
   }
 
   await mkdir(options.outDir, { recursive: true });
-  const outputPath = path.join(options.outDir, `${options.packageId}_${version}.wgt`);
+  const outputName = connectArtifactName({
+    platform: "tizen", product: options.product, version,
+    explicitProduct: options.explicitProduct, packageId: options.packageId
+  });
+  const outputPath = path.join(options.outDir, outputName);
   await rm(outputPath, { force: true });
+  const storeServices = options.storeBuild && options.product !== PRODUCT_CONNECT;
 
   if (options.storeBuild) {
     await packageWithOfficialTizenCli({
       outputPath,
       signingProfile: options.signingProfile,
       tizenCli: options.tizenCli,
-      requireEngineFsService: options.storeBuild,
-      requirePluginService: options.storeBuild
+      requireEngineFsService: storeServices,
+      requirePluginService: storeServices
     });
   } else {
     const zip = new JSZip();
@@ -1127,7 +1189,7 @@ async function packageTizen() {
     });
   }
 
-  console.log(`Tizen WGT created: ${outputPath}`);
+  console.log(`Tizen WGT created (${options.product}): ${outputPath}`);
   console.log(`Tizen application id: ${options.appId}`);
   console.log(`Tizen package id: ${options.packageId}`);
   console.log(

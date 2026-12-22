@@ -32,6 +32,7 @@
         }
 
         root.__NUVIO_PLATFORM__ = "tizen";
+        root.__NUVIO_CONNECT_PRODUCT__ = "full";
         var viewport = document.querySelector("meta[name='viewport']");
         if (!viewport) {
           viewport = document.createElement("meta");
@@ -46,70 +47,68 @@
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Rooster TV</title>
-
-    <link rel="stylesheet" href="css/base.css?v=20260509s" />
-    <link rel="stylesheet" href="css/layout.css?v=20260509s" />
-    <link rel="stylesheet" href="css/components.css?v=20260531supporters2" />
-    <link rel="stylesheet" href="css/themes.css?v=20260509s" />
+    <link rel="stylesheet" href="css/connect.css" />
   </head>
   <body>
-    <div id="app-opening" role="status" aria-label="Loading RoosterTV"
-         style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:2147483000;background:#0b0d10;display:flex;align-items:center;justify-content:center">
-      <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture
-             style="display:block;width:68%;height:68%;object-fit:contain"></video>
+    <div id="nv-connect-boot" role="status" aria-live="polite"
+         style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">
+      Rooster TV Connect
     </div>
-    <script>
-      (function () {
-        var overlay = document.getElementById("app-opening");
-        var video = overlay.firstElementChild;
-        var ready = false;
-        var ended = false;
-        var timer = window.setTimeout(skip, 6000);
-
-        function skip() {
-          if (!overlay.parentNode) return;
-          window.clearTimeout(timer);
-          document.removeEventListener("visibilitychange", visibility);
-          overlay.parentNode.removeChild(overlay);
-          video.onerror = video.onended = overlay.onclick = null;
-          video.pause();
-          video.removeAttribute("src");
-          video.load();
-          window.NuvioOpening = null;
-        }
-        function visibility() {
-          if (document.hidden) skip();
-        }
-        function play() {
-          try {
-            var attempt = video.play();
-            if (attempt && attempt.catch) attempt.catch(skip);
-          } catch (error) { skip(); }
-        }
-        window.NuvioOpening = {
-          finish: function () { ready = true; if (ended) skip(); },
-          skip: skip,
-          play: play
-        };
-        overlay.onclick = video.onerror = skip;
-        video.onended = function () { ended = true; if (ready) skip(); };
-        document.addEventListener("visibilitychange", visibility);
-        video.muted = true;
-        // The boot guard checks deep links, reduced motion and TV capability first.
-        video.src = "assets/brand/rooster-tv-opening.mp4";
-      })();
-    </script>
     <script src="boot-guard.js"></script>
-    <!-- Tizen fast path: deferred scripts keep document order but no longer
-         parser-block first paint / focus-engine init on single-core TVs.
-         The guard picks the ES5 bundles on Chromium below 56. -->
     <script>
-      window.NuvioBootGuard.writeCoreJsScript(true);
-    </script>
-    <script defer src="nuvio.env.js"></script>
+      (function bootRoosterConnect() {
+        var root = window;
+        var search = String((root.location && root.location.search) || "");
+        var requestedFull = /[?&]mode=full(?:&|$)/.test(search);
+        root.__NUVIO_CONNECT_PRODUCT__ = root.__NUVIO_CONNECT_PRODUCT__ === "connect" ? "connect" : "full";
+        root.__NUVIO_PLATFORM__ = root.__NUVIO_PLATFORM__ || (/tizen/i.test(String((root.navigator && root.navigator.userAgent) || "")) ? "tizen" : "webos");
 
-    <script>
-      window.NuvioBootGuard.writeAppBundleScript(true);
+        function loadScript(src, callback) {
+          var script = root.document.createElement("script");
+          script.src = src;
+          script.async = false;
+          script.onload = callback || null;
+          script.onerror = function () {
+            if (root.NuvioBootGuard && root.NuvioBootGuard.scriptFailed) {
+              root.NuvioBootGuard.scriptFailed(src);
+            }
+          };
+          (root.document.body || root.document.documentElement).appendChild(script);
+        }
+
+        function startConnect() {
+          var boot = root.document.getElementById("nv-connect-boot");
+          if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+          loadScript(root.NuvioBootGuard.resolveConnectBundle());
+        }
+
+        function startFull() {
+          loadScript("connect/full-boot.js", function () {
+            if (root.NuvioConnectFullBoot) root.NuvioConnectFullBoot.start();
+          });
+        }
+
+        // Retained for old engines and bundle parity checks; the live path
+        // loads the selected bundle names dynamically.
+        root.__NuvioConnectLegacyFullScripts = function () {
+          root.NuvioBootGuard.writeCoreJsScript(false);
+          root.NuvioBootGuard.writeAppBundleScript(false);
+        };
+
+        var targetPlatform = root.__NUVIO_PLATFORM__ === "tizen" ? "tizen" : "webos";
+        var options = targetPlatform === "tizen"
+          ? { platform: "tizen", minVersion: 3, minChrome: 47, requiredLabel: "Samsung Tizen 3.0+ / Chromium 47+" }
+          : { platform: "webos", minVersion: 3, minChrome: 38, requiredLabel: "LG webOS 3.0+ / Chromium 38+" };
+        var begin = function () {
+          if (requestedFull && root.__NUVIO_CONNECT_PRODUCT__ === "full") startFull();
+          else startConnect();
+        };
+        if (root.NuvioBootGuard && typeof root.NuvioBootGuard.runCompatibilityGate === "function") {
+          root.NuvioBootGuard.runCompatibilityGate(options, begin);
+        } else {
+          begin();
+        }
+      })();
     </script>
   </body>
 </html>

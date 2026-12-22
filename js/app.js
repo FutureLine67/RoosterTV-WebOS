@@ -70,6 +70,7 @@ import { savedLibraryRepository } from "./data/repository/savedLibraryRepository
 import { resolveExperienceRoute } from "./core/profile/experienceModeRouting.js";
 import { PluginRuntime } from "./core/player/pluginRuntime.js";
 import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
+import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
 import {
   hasPendingLaunchDeepLink,
   openPendingLaunchDeepLink,
@@ -546,6 +547,15 @@ function enforceLateProfileLock(lockStatePull, profileId) {
     .catch(() => {});
 }
 
+function launchRequestsProfileSelection() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("profile") === "select";
+  } catch (_) {
+    return false;
+  }
+}
+
 async function shouldShowProfileSelection() {
   const profiles = await ProfileManager.getProfiles();
   const activeProfileId = ProfileManager.getActiveProfileId();
@@ -570,6 +580,12 @@ async function shouldShowProfileSelection() {
     }
   }
   const activeProfileHasPin = hasProfilePin(pinStates, activeProfileId);
+
+  // The Connect guest gate opens the picker explicitly. Show it even when the
+  // TV remembers a last profile or only has one profile.
+  if (launchRequestsProfileSelection()) {
+    return { show: true, pinStates, liveStateKnown };
+  }
 
   if (hasSelectedProfileThisSession) {
     return { show: false, pinStates, liveStateKnown };
@@ -955,6 +971,7 @@ function setupPluginServiceLifecycle() {
 }
 
 async function bootstrapApp() {
+  installConnectFullBridge(globalThis);
   markBootStage("Rendering application shell");
   renderAppShell();
   appShellRendered = true;

@@ -66,6 +66,7 @@ export function createCalendarScreenMethods01() {
       this.hasRefreshed = false;
       this.isRefreshing = true;
       this.snapshot = null;
+      this.liveAirings = [];
       this.targets = null;
       this.daysByDate = new Map();
       this.agendaDays = [];
@@ -475,6 +476,7 @@ export function createCalendarScreenMethods01() {
 
     cleanup() {
       this.destroyed = true;
+      CalendarRepository.cancelRefresh();
       resetDpadRepeat(this);
       if (this.calendarRenderFrame) {
         cancelAnimationFrame(this.calendarRenderFrame);

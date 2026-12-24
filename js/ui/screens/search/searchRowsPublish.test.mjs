@@ -145,6 +145,39 @@ async function tick() {
   await new Promise((resolve) => setImmediate(resolve));
 }
 
+test("leaving Discover cancels the current batch and skips the remaining catalogs", async () => {
+  const catalogs = ["a", "b", "c", "d"].map((id) => makeCatalog(id, id));
+  const pending = deferred();
+  const signals = [];
+  const internals = {
+    ...makeInternals(catalogs, {}),
+    catalogRepository: {
+      getCatalog({ signal }) {
+        signals.push(signal);
+        return pending.promise;
+      }
+    },
+    getSearchDiscoverResultsPerRow: () => 10,
+    getSearchCatalogBatchSize: () => 2,
+    isSearchableCatalogType: () => true,
+    catalogSupportsExtra: () => false,
+    catalogSkipStep: () => 100
+  };
+  const harness = loadMethods02(internals);
+  const screen = { loadToken: 1 };
+  const result = harness.methods.loadDiscoverRows.call(screen);
+  await tick();
+  assert.equal(signals.length, 2);
+  screen.loadToken++;
+  harness.methods.cancelActiveSearchRequests.call(screen);
+  assert.ok(signals.every((signal) => signal.aborted));
+  pending.resolve(success([]));
+  await tick();
+  harness.flushTimers();
+  assert.equal((await result).length, 0);
+  assert.equal(signals.length, 2);
+});
+
 test("searchRows publishes the first row immediately and later rows as they arrive", async () => {
   const catalogs = [makeCatalog("a", "A"), makeCatalog("b", "B"), makeCatalog("c", "C")];
   const requests = { a: deferred(), b: deferred(), c: deferred() };

@@ -726,3 +726,112 @@ body.performance-constrained .calendar-grid-slide-prev,
 body.legacy-tizen .calendar-grid-slide-prev {
   animation: none;
 }
+
+/* Live TV Calendar: Android's hero, tabs and bounded release cards. */
+.calendar-parity { background:#343438; color:#f7f7f7; }
+.calendar-parity .calendar-main { position:relative; isolation:isolate; }
+.calendar-live-backdrop { position:absolute; z-index:-3; right:0; top:0; width:85%; height:100%; object-fit:cover; object-position:top center; }
+.calendar-live-shade { position:absolute; z-index:-2; inset:0; background:linear-gradient(90deg,#343438 0%,rgba(52,52,56,.82) 24%,rgba(52,52,56,.12) 65%),linear-gradient(0deg,#343438 0%,rgba(52,52,56,.94) 20%,transparent 75%); }
+.calendar-live-hero { height:min(21.9vw,420px); padding:min(2.5vw,48px) min(4.8vw,92px) 0; flex:0 0 auto; box-sizing:border-box; }
+.calendar-live-badges { height:min(2.1vw,40px); font-size:min(1.04vw,20px); font-weight:800; white-space:pre; }
+.calendar-live-hero h1 { margin:0 0 min(.7vw,14px); font-size:min(2.92vw,56px); line-height:1.1; max-width:85%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 2px 5px #0008; }
+.calendar-live-hero h2 { margin:0 0 min(.6vw,12px); font-size:min(1.67vw,32px); line-height:1.3; }
+.calendar-live-meta,.calendar-live-summary { margin:min(.5vw,10px) 0; font-size:min(1.46vw,28px); color:#c5c5c8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:75%; }
+.calendar-parity .calendar-live-header { display:flex; flex-wrap:wrap; gap:min(.65vw,12px); padding:0 min(3.3vw,64px) min(1.1vw,22px) min(4.8vw,92px); height:min(7.3vw,140px); box-sizing:border-box; }
+.calendar-live-tabs,.calendar-live-kinds { display:flex; align-items:center; gap:min(1.2vw,24px); }
+.calendar-live-tabs { flex:1; }
+.calendar-live-kinds { width:100%; gap:min(.6vw,12px); }
+.calendar-live-control { height:min(2.7vw,52px); padding:0 min(1.2vw,24px); color:#c5c5c8; font:inherit; font-size:min(1.46vw,28px); font-weight:700; border:2px solid transparent; border-radius:999px; background:#191919; white-space:nowrap; }
+.calendar-live-tabs .calendar-live-control { padding:0 min(.4vw,8px); background:transparent; border-radius:0; height:min(3.1vw,60px); }
+.calendar-live-tabs .is-selected { color:white; border-bottom-color:white; }
+.calendar-live-kinds .is-selected { background:#727272; color:white; }
+.calendar-parity .calendar-view-switcher { gap:0; border-radius:999px; background:#191919; margin-left:auto; }
+.calendar-parity .calendar-view-mode { padding:0 min(1.1vw,22px); height:min(2.7vw,52px); font-size:min(1.36vw,26px); background:transparent; }
+.calendar-parity .calendar-view-mode.is-selected { background:white; color:#181818; }
+.calendar-parity .calendar-live-control.focused { border-color:white; color:white; transform:none; }
+.calendar-parity .calendar-view-mode.is-selected.focused { color:#181818; }
+.calendar-live-control:disabled { opacity:.4; }
+.calendar-parity .calendar-content { z-index:0; }
+.calendar-parity .calendar-agenda { padding-top:min(.5vw,10px); gap:min(2.5vw,48px); }
+.calendar-parity .calendar-date-badge { margin-left:min(3.7vw,72px); width:min(5.4vw,104px); flex-basis:min(5.4vw,104px); }
+.calendar-parity .calendar-agenda-row { padding-left:min(1.04vw,20px); }
+.calendar-live-card { border:0; padding:0; margin:0; width:min(21.67vw,416px); flex:0 0 min(21.67vw,416px); height:auto; overflow:visible; border-radius:0; background:transparent; color:white; font:inherit; text-align:left; box-shadow:none; transform:none; }
+.calendar-live-picture { display:block; width:100%; height:min(12.19vw,234px); border-radius:min(1.25vw,24px); overflow:hidden; position:relative; background:linear-gradient(#232323,#030303); box-sizing:border-box; border:3px solid transparent; }
+.calendar-live-picture>img { width:100%; height:100%; object-fit:cover; }
+.calendar-live-picture>strong { position:absolute; bottom:10px; left:12px; right:12px; font-size:min(1.36vw,26px); line-height:1.2; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-shadow:0 2px 4px black; }
+.calendar-live-picture>i { position:absolute; bottom:10px; right:12px; background:#eee; color:#151515; border-radius:8px; font-size:min(1.04vw,20px); font-style:normal; padding:2px 10px; }
+.calendar-live-card-badges { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; font-size:min(1.04vw,20px); }
+.calendar-live-card-badges b { background:#050505; padding:3px 12px; border-radius:8px; }
+.calendar-live-card-badges b+b { background:#e53935; }
+.calendar-live-episode { display:block; margin-top:min(.6vw,12px); font-size:min(1.25vw,24px); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.calendar-live-card.focused { transform:none; box-shadow:none; background:transparent; }
+.calendar-live-card.focused .calendar-live-picture { border-color:white; }
+.calendar-live-empty { padding:20px min(4.8vw,92px); color:#c5c5c8; font-size:min(1.46vw,28px); }
+.calendar-live-pages,.calendar-live-week-nav { display:flex; align-items:center; gap:24px; padding:8px min(4.8vw,92px); font-size:min(1.25vw,24px); }
+.calendar-attribution { display:block; padding:4px min(4.8vw,92px); font-size:min(.73vw,14px); opacity:.65; }
+.calendar-attribution a { color:inherit; }
+.calendar-live-following { grid-auto-rows:max-content; align-content:start; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px; padding:12px min(4.8vw,92px); height:100%; overflow:auto; box-sizing:border-box; }
+.calendar-live-follow { min-height:min(6.7vw,128px); box-sizing:border-box; display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:20px; border:3px solid transparent; background:#202127; color:white; font:inherit; font-size:min(1.25vw,24px); }
+.calendar-live-follow img { height:min(10vw,192px); width:100%; object-fit:contain; }
+.calendar-live-follow small { color:#b9b7c3; }
+.calendar-live-follow.focused { border-color:white; }
+.calendar-live-week { height:100%; display:flex; flex-direction:column; }
+.calendar-live-columns { display:flex; gap:12px; padding:0 min(3.3vw,64px); flex:1; min-height:0; }
+.calendar-live-column { flex:1; min-width:0; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:4px; scrollbar-width:none; }
+.calendar-live-column h3 { margin:0; font-size:min(1.15vw,22px); }
+.calendar-live-column .calendar-live-card { width:100%; flex:0 0 auto; }
+.calendar-live-column .calendar-live-picture { height:min(6vw,116px); border-radius:12px; }
+.calendar-live-column .calendar-live-card-badges { display:none; }
+.calendar-live-column .calendar-live-picture>strong { font-size:min(.83vw,16px); }
+.calendar-live-column .calendar-live-episode { font-size:min(.83vw,16px); }
+.calendar-live-column .calendar-live-control { font-size:min(.83vw,16px); white-space:normal; padding:6px; min-height:40px; height:auto; }
+.calendar-live-error { margin:0 4.8vw; color:#ffab54; font-size:min(1.25vw,24px); }
+.calendar-live-badges span { display:inline-block; padding:2px 12px; border-radius:10px; margin-right:12px; background:#e53935; }
+.calendar-live-badges span+span { background:#707070; }
+.calendar-parity .calendar-agenda-day { align-items:flex-start; }
+.calendar-parity .calendar-date-badge { padding-top:min(1.67vw,32px); }
+.calendar-parity .calendar-date-weekday { font-size:min(1.25vw,24px); color:#f2f2f2; letter-spacing:0; }
+.calendar-parity .calendar-date-day { font-size:min(2.92vw,56px); }
+.calendar-parity .calendar-date-month { font-size:min(1.15vw,22px); color:#bdbdbf; letter-spacing:0; }
+.calendar-parity .calendar-agenda-row { padding-left:min(1.67vw,32px); }
+.calendar-parity .calendar-agenda-row .calendar-live-card { width:min(21.67vw,416px); min-width:min(21.67vw,416px); flex-basis:min(21.67vw,416px); }
+.calendar-parity {
+  --legacy-sidebar-rail-width:min(7.5vw,144px);
+  --legacy-sidebar-open-width:min(20.42vw,392px);
+  --legacy-sidebar-item-width:min(5vw,96px);
+  --legacy-sidebar-item-expanded-width:min(15.42vw,296px);
+  --legacy-sidebar-item-height:min(5.42vw,104px);
+  --legacy-sidebar-item-radius:min(3.33vw,64px);
+  --legacy-sidebar-padding:min(1.25vw,24px);
+  --legacy-sidebar-item-gap:min(1.04vw,20px);
+  --legacy-sidebar-leading-offset:min(1.35vw,26px);
+  --legacy-sidebar-label-start:min(5.63vw,108px);
+  --legacy-sidebar-label-end:min(1.46vw,28px);
+  --legacy-sidebar-profile-top-gap:min(3.13vw,60px);
+  --legacy-sidebar-profile-bottom-gap:min(1.04vw,20px);
+  --sidebar-leading-visual-size:min(3.54vw,68px);
+  --sidebar-icon-size:min(2.29vw,44px);
+}
+.calendar-parity .home-nav-item { font-size:min(1.67vw,32px); line-height:min(2.5vw,48px); }
+
+.calendar-parity { position:fixed; inset:0; height:100vh; }
+.tizen-tv .calendar-parity { height:100vh; }
+
+
+.calendar-parity .calendar-live-game-league {display:block;box-sizing:border-box;height:18%;padding:min(.52vw,10px) min(.84vw,16px);font-size:min(1.15vw,22px);color:#c0c3cd;background:#20222b}
+.calendar-parity .calendar-live-game-side {display:flex;box-sizing:border-box;align-items:center;gap:min(.84vw,16px);height:41%;padding:min(.73vw,14px) min(.94vw,18px)}
+.calendar-parity .calendar-live-game-side img {position:static;width:min(2.7vw,52px);height:min(2.7vw,52px);object-fit:contain}
+.calendar-parity .calendar-live-game-side strong {position:static;flex:1;font-size:min(1.36vw,26px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-parity .calendar-live-game-side b {font-size:min(1.46vw,28px)}
+.calendar-parity .calendar-live-week .calendar-live-game-side {gap:6px;padding:4px 8px}
+.calendar-parity .calendar-live-week .calendar-live-game-side img {width:24px;height:24px}
+.calendar-parity .calendar-live-week .calendar-live-game-side strong {font-size:min(.9vw,17px)}
+.calendar-parity .calendar-live-week .calendar-live-game-league {padding:2px 8px;font-size:min(.84vw,16px)}
+
+.calendar-preference-overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; background:#000b; }
+.calendar-preference-dialog { width:46vw; max-height:78vh; padding:2vw; border:1px solid #666; border-radius:1.2vw; background:#202023; color:white; overflow-y:auto; box-sizing:border-box; }
+.calendar-preference-dialog h2 { margin:0 0 1vw; font-size:2vw; }
+.calendar-preference-dialog p { font-size:1.4vw; line-height:1.4; }
+.calendar-preference-action { display:block; width:100%; margin:.45vw 0; padding:.65vw 1vw; border:2px solid transparent; border-radius:.6vw; background:#303036; color:white; text-align:left; font-size:1.4vw; }
+.calendar-preference-action.focused { border-color:white; background:white; color:#17171a; }
+.calendar-preference-action:disabled { opacity:.45; }

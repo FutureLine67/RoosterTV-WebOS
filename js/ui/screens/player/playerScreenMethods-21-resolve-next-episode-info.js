@@ -306,7 +306,8 @@ export function createPlayerScreenMethods21() {
               !isSeriesItemType(normalizeItemType(this.params?.itemType || "movie"))));
         const shouldReturnToStream =
           !shouldReturnToLibrary && !shouldReturnToHome && !forceDetail && (shouldReturnToSourceList || this.shouldReturnToStreamOnBack());
-        const targetRoute = shouldReturnToHome
+        const liveReturnRoute=this.params?.itemType==="live"&&["local","sports","live"].includes(this.params?.liveReturnRoute)?this.params.liveReturnRoute:null;
+        const targetRoute = liveReturnRoute|| (shouldReturnToHome
           ? "home"
           : shouldReturnToLibrary
             ? "library"
@@ -314,7 +315,7 @@ export function createPlayerScreenMethods21() {
               ? "stream"
               : this.params?.itemId
                 ? "detail"
-                : "home";
+                : "home");
         const targetParams =
           targetRoute === "library"
             ? {}

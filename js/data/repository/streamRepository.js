@@ -1,3 +1,4 @@
+import { findIptvVodStreams } from "../../core/streams/iptvVodSource.js";
 import { requestStreamResult, streamFailure, streamOutcomes } from "./streamFailures.js";
 import { MediaServerRepository, isMediaServerBase } from "../mediaserver/mediaServerRepository.js";
 import { safeApiCall } from "../../core/network/safeApiCall.js";
@@ -661,6 +662,14 @@ class StreamRepository {
     });
     const pluginStreamsPromise = Promise.race([pluginTask, pluginTimeout]);
 
+    const episodeParts = String(videoId || "").match(/:(\d+):(\d+)$/);
+    const providerVodTask = options.preferredPluginOnly === true ? Promise.resolve([]) :
+      findIptvVodStreams({
+        type, title: options.title, year: options.year,
+        season: options.season ?? episodeParts?.[1],
+        episode: options.episode ?? episodeParts?.[2],
+        signal: options.signal
+      }, notifyChunk).catch(() => []);
     const [addonsWithStreams, pluginStreams, usenetGroups] = await Promise.all([
       addonResultsPromise,
       pluginStreamsPromise,
@@ -674,7 +683,7 @@ class StreamRepository {
     // returns groups without calling notifyChunk. Current add-on and plugin
     // paths both notify at completion, so this normally preserves the exact
     // Android-like completion order above.
-    [...addonsWithStreams, ...pluginStreams, ...(Array.isArray(usenetGroups) ? usenetGroups : [])].forEach(recordEmittedGroup);
+    [...addonsWithStreams, ...pluginStreams, ...(Array.isArray(usenetGroups) ? usenetGroups : []), ...await providerVodTask].forEach(recordEmittedGroup);
     return outcomes.finish(emittedGroups);
   }
 

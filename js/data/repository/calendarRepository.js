@@ -9,10 +9,15 @@ import {
   withCalendarResults
 } from "../../core/calendar/calendarSnapshots.js";
 import { calendarTargets } from "../../core/calendar/calendarTargets.js";
+import { TvCalendarSources } from "../../core/calendar/tvCalendarSources.js";
+import { CalendarPreferences } from "../../core/calendar/calendarPreferences.js";
+import {calendarSeenMap} from "./calendarSeen.js";
 import { parseEpisodeReleaseInstant } from "../../core/util/episodeReleaseDate.js";
 import { mapWithConcurrency } from "../../core/network/mapWithConcurrency.js";
 import { ProfileManager } from "../../core/profile/profileManager.js";
 import {
+  isFollowedLibraryEntry,
+  isPausedOrDroppedEntry,
   isSeriesLikeContentType,
   normalizeSiblingKey,
   validSiblingIds,
@@ -31,7 +36,7 @@ import { watchedItemsRepository } from "./watchedItemsRepository.js";
 import { watchProgressRepository } from "./watchProgressRepository.js";
 
 const FETCH_BATCH_SIZE = 6;
-const FETCH_CONCURRENCY = 3;
+const FETCH_CONCURRENCY = 2;
 const TARGETS_CACHE_MS = 5_000;
 // localStorage writes are synchronous. Android persists after every batch on
 // an IO thread; on a TV a 1 MB calendar write per batch would stall focus, so
@@ -149,6 +154,29 @@ export function buildCalendarTargetData({
   return mergePremiereTargets(followed, premieres, siblings);
 }
 
+export function withCalendarBells(targets=[],follows=[]) {
+  const result=[],seen=new Set();
+  for(const row of follows){
+    const contentId=String(row.imdb||row.id||"").trim();
+    if(!contentId || !["series","movie"].includes(row.type) || seen.has(contentId))continue;
+    seen.add(contentId);result.push({contentId,contentType:row.type,name:String(row.name||contentId),
+      tmdbId:Number(row.tmdb)||null,poster:row.poster||null,background:row.background||null,reason:"bell"});
+  }
+  for(const target of targets){if(!seen.has(target.contentId)){seen.add(target.contentId);result.push(target)}}
+  return result.slice(0,150);
+}
+
+export function calendarLibraryMovies(library=[]) {
+  return library.filter(row=>String(row.contentType||row.type||row.itemType||row.kind)==="movie"&&isFollowedLibraryEntry(row)&&!isPausedOrDroppedEntry(row))
+    .map(row=>({contentId:contentIdOf(row),contentType:"movie",name:String(row.name||row.title||contentIdOf(row)),
+      imdb:row.imdbId||row.imdb||null,tmdbId:Number(row.tmdbId)||null,poster:row.poster||null,background:row.background||row.backdrop||null,reason:"library"}));
+}
+
+export function calendarEpisodeDatesDue(target,entry,retryAt,now) {
+  if(Number(retryAt)>now)return false;
+  return (/^tt\d+$/.test(String(target.contentId)) && entry?.source!=="TVmaze") || isCalendarDue(entry,retryAt,now);
+}
+
 async function loadLibraryEntries() {
   try {
     const items = await libraryRepository.getItems({ hydrate: false });
@@ -235,11 +263,15 @@ const state = {
   targets: null,
   targetsAt: 0,
   watchedEpisodes: {},
+  seenEpisodes: null,
   siblings: {},
-  refreshPromise: null
+  refreshPromise: null,
+  refreshAbort: null
 };
 
 function ensureSnapshot(scope = calendarScopeKey()) {
+  if(state.scope!==scope)state.seenEpisodes=null;
+  if(state.scope!==scope){state.refreshAbort?.abort();state.refreshAbort=null;state.refreshPromise=null}
   const revision = LocalStore.revision(CALENDAR_STORE_KEY);
   if (state.scope !== scope || !state.snapshot || state.storeRevision !== revision) {
     state.scope = scope;
@@ -292,6 +324,10 @@ function saveSnapshot(scope, snapshot, { defer = false } = {}) {
 }
 
 export const CalendarRepository = {
+  getSeenEpisodeMap() {
+    ensureSnapshot();
+    return state.seenEpisodes;
+  },
   getCachedSnapshot() {
     return ensureSnapshot();
   },
@@ -313,18 +349,21 @@ export const CalendarRepository = {
       return state.targets;
     }
     const now = Date.now();
-    const [library, progress, watched] = await Promise.all([
+    const [library, progress, watched, preferences,localProgress] = await Promise.all([
       loadLibraryEntries(),
       loadProgressEntries(),
-      loadWatchedEntries()
+      loadWatchedEntries(),
+      CalendarPreferences.load(),
+      watchProgressRepository.getAll().catch(()=>[])
     ]);
     const source = selectedProgressSource();
     const siblings = await loadSiblings(source);
+    if(scope!==calendarScopeKey())return [];
     const watchedEpisodes = calendarWatchedEpisodeMap(watched);
     const snapshot = ensureSnapshot(scope);
     const upcomingIds = snapshotUpcomingIds(snapshot, now);
     homeUpcomingIds().forEach((id) => upcomingIds.add(id));
-    const targets = buildCalendarTargetData({
+    const targets = withCalendarBells([...buildCalendarTargetData({
       library,
       progress,
       watched,
@@ -332,11 +371,13 @@ export const CalendarRepository = {
       isDropped: droppedResolver(source),
       now,
       upcomingIds
-    });
+    }),...calendarLibraryMovies(library)],preferences.follows)
+      .filter(target=>!preferences.hidden.some(row=>row.id===target.contentId));
     if (state.scope === scope) {
       state.targets = targets;
       state.targetsAt = Date.now();
       state.watchedEpisodes = watchedEpisodes;
+      state.seenEpisodes = calendarSeenMap([...localProgress,...progress],watched);
       state.siblings = siblings;
     }
     return targets;
@@ -344,9 +385,12 @@ export const CalendarRepository = {
 
   async refresh({ targets = null, onSnapshot = null } = {}) {
     const scope = calendarScopeKey();
+    ensureSnapshot(scope);
     if (state.refreshPromise && state.scope === scope) {
       return state.refreshPromise;
     }
+    const controller=new AbortController();
+    state.refreshAbort=controller;
     const run = async () => {
       let snapshot = ensureSnapshot(scope);
       const resolvedTargets = Array.isArray(targets)
@@ -355,7 +399,7 @@ export const CalendarRepository = {
             console.warn("Calendar target lookup failed", error);
             return [];
           });
-      const stillCurrent = () => calendarScopeKey() === scope;
+      const stillCurrent = () => !controller.signal.aborted && calendarScopeKey() === scope;
 
       try {
         if (AuthManager.isAuthenticated) {
@@ -374,7 +418,7 @@ export const CalendarRepository = {
         const startedAt = Date.now();
         const byId = new Map(snapshot.series.map((series) => [series.contentId, series]));
         const due = resolvedTargets.filter((target) =>
-          isCalendarDue(
+          target.contentType!=="movie" && calendarEpisodeDatesDue(target,
             byId.get(target.contentId),
             snapshot.retries?.[target.contentId]?.retryAt,
             startedAt
@@ -386,7 +430,7 @@ export const CalendarRepository = {
           const batch = due.slice(index, index + FETCH_BATCH_SIZE);
           const results = await mapWithConcurrency(batch, FETCH_CONCURRENCY, async (target) => ({
             target,
-            result: await metaRepository
+            result: await TvCalendarSources.episodeSchedule(target,{signal:controller.signal}) ?? await metaRepository
               .getEpisodeSchedule(target.contentType, target.contentId)
               .catch(() => ({ status: "failed" }))
           }));
@@ -425,9 +469,14 @@ export const CalendarRepository = {
     };
     const promise = run().finally(() => {
       if (state.refreshPromise === promise) state.refreshPromise = null;
+      if (state.refreshAbort === controller) state.refreshAbort=null;
     });
     state.refreshPromise = promise;
     return promise;
+  },
+
+  cancelRefresh() {
+    state.refreshAbort?.abort();state.refreshAbort=null;state.refreshPromise=null;
   },
 
   expireAll() {

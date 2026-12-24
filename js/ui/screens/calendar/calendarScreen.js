@@ -61,6 +61,7 @@ import { createCalendarScreenMethods01 } from "./calendarScreenMethods-01-lifecy
 import { createCalendarScreenMethods02 } from "./calendarScreenMethods-02-data.js";
 import { createCalendarScreenMethods03 } from "./calendarScreenMethods-03-render.js";
 import { createCalendarScreenMethods04 } from "./calendarScreenMethods-04-navigation.js";
+import { createLiveCalendarMethods } from "./calendarLiveParity.js";
 
 function t(key, params = {}, fallback = key) {
   return I18n.t(key, params, { fallback });
@@ -70,7 +71,7 @@ function monthKeyOf(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export const CalendarScreen = {
+const calendarMethods = {
   ...createCalendarScreenMethods01(),
   ...createCalendarScreenMethods02(),
   ...createCalendarScreenMethods03(),
@@ -78,6 +79,7 @@ export const CalendarScreen = {
   t,
   monthKeyOf
 };
+export const CalendarScreen = {...calendarMethods,...createLiveCalendarMethods(calendarMethods)};
 
 export {
   Router,

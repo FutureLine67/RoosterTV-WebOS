@@ -180,7 +180,7 @@ export function localSettings(screen) {
         function choose() {
           screen.openOptionDialog({
             title: "Local TV · " + market.zip,
-            message: market.area || "",
+            message: (market.area || "") + (rows.length ? "" : " — No starred channels. Star channels on the account dashboard."),
             options,
             returnFocusKey,
             optionRenderer: "single-choice",

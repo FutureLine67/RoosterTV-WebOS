@@ -65,7 +65,7 @@ export function guestIptv(profileId, storage = globalThis.localStorage) {
     hide(hiddenGroups) {
       write({ ...read(), hiddenGroups });
     },
-    async catalog(id, signal) {
+    async catalog(id, signal, raw = false) {
       const entry = read().playlists.find((item) => item.id === id);
       if (!entry) throw new Error("Playlist not found.");
       const response = await fetch(entry.url, {
@@ -75,7 +75,7 @@ export function guestIptv(profileId, storage = globalThis.localStorage) {
         cache: "no-store"
       });
       if (!response.ok) throw new Error("The playlist could not be loaded on this device.");
-      return { text: await response.text() };
+      return raw ? response : { text: await response.text() };
     }
   };
 }

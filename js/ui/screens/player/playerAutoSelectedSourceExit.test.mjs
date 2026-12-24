@@ -243,3 +243,19 @@ test("a failed auto-selected Continue Watching movie still reopens the source li
   assert.equal(navigationCalls[0].route, "stream");
   assert.equal(navigationCalls[0].params.manualSelection, true);
 });
+
+test("live playback returns to its bounded broadcast destination",()=>{
+  for(const route of ["local","sports","live"]){
+    const navigationCalls=[],screen=createPlayerScreen({navigationCalls,itemType:"live",autoPlayNav:false});
+    delete screen.params.itemId;screen.params.liveReturnRoute=route;
+    assert.equal(screen.navigateBackToStreamScreen(),true);assert.equal(navigationCalls[0].route,route);
+  }
+});
+
+test("unsupported live destinations and movie playback keep the existing Back behavior",()=>{
+  const navigationCalls=[],screen=createPlayerScreen({navigationCalls,itemType:"live",autoPlayNav:false});
+  delete screen.params.itemId;screen.params.liveReturnRoute="account";
+  screen.navigateBackToStreamScreen();assert.equal(navigationCalls[0].route,"home");
+  const movieCalls=[],movie=createPlayerScreen({navigationCalls:movieCalls});movie.params.liveReturnRoute="sports";
+  movie.navigateBackToStreamScreen();assert.equal(movieCalls[0].route,"detail");
+});

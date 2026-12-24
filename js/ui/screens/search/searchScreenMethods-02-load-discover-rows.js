@@ -32,7 +32,9 @@ export function createSearchScreenMethods02() {
 
   return {
     async loadDiscoverRows() {
+      const token = this.loadToken;
       const addons = await addonRepository.getInstalledAddons({ includeMediaServers: true });
+      if (token !== this.loadToken) return [];
       const sections = [];
       const itemLimit = getSearchDiscoverResultsPerRow();
       addons.forEach((addon) => {
@@ -64,6 +66,9 @@ export function createSearchScreenMethods02() {
       const batchSize = getSearchCatalogBatchSize();
       const resolved = [];
       const loadSection = async (section) => {
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const controllers = (this.activeSearchControllers ||= new Set());
+        if (controller) controllers.add(controller);
         try {
           const result = await withTimeout(
             catalogRepository.getCatalog({
@@ -75,10 +80,12 @@ export function createSearchScreenMethods02() {
               type: section.type,
               skip: 0,
               skipStep: section.skipStep,
-              supportsSkip: section.supportsSkip !== false
+              supportsSkip: section.supportsSkip !== false,
+              signal: controller?.signal || null
             }),
             getSearchCatalogTimeoutMs(),
-            { status: "error", message: "timeout" }
+            { status: "error", message: "timeout" },
+            () => controller?.abort()
           );
           return { ...section, result };
         } catch (err) {
@@ -87,11 +94,14 @@ export function createSearchScreenMethods02() {
             ...section,
             result: { status: "error", message: "fetch_failed" }
           };
+        } finally {
+          if (controller) controllers.delete(controller);
         }
       };
 
       if (batchSize > 0 && picked.length > batchSize) {
         for (let index = 0; index < picked.length; index += batchSize) {
+          if (token !== this.loadToken) return [];
           const batch = picked.slice(index, index + batchSize);
           resolved.push(...(await Promise.all(batch.map(loadSection))));
           if (index + batchSize < picked.length) {

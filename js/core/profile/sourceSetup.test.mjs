@@ -58,3 +58,18 @@ test("guest links stay on this device, scoped to the profile and omitted from di
   guest.remove(playlist.id);
   assert.equal(guest.list().playlists.length, 0);
 });
+
+test("guest raw playlist reads forward cancellation and never attach account credentials", async t => {
+  const map = new Map(), storage = {getItem:key=>map.get(key),setItem:(key,value)=>map.set(key,value)};
+  const guest = guestIptv(1,storage), {playlist} = guest.add({name:"TV",type:"m3u",url:"https://provider.test/playlist"});
+  const previous = globalThis.fetch, controller = new AbortController();
+  t.after(()=>{globalThis.fetch=previous;});
+  globalThis.fetch = async (url,options) => {
+    assert.equal(url,"https://provider.test/playlist");assert.equal(options.signal,controller.signal);
+    assert.equal(options.credentials,"omit");assert.equal(options.referrerPolicy,"no-referrer");assert.equal(options.headers,undefined);
+    return new Response('#EXTM3U');
+  };
+  const response = await guest.catalog(playlist.id,controller.signal,true);
+  assert.ok(response instanceof Response);assert.equal(response.bodyUsed,false);
+  assert.deepEqual(await guest.catalog(playlist.id,controller.signal),{text:'#EXTM3U'});
+});

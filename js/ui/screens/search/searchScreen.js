@@ -132,7 +132,7 @@ const SEARCH_RESULTS_PER_ROW_DEFAULT = 18;
 const SEARCH_RESULTS_PER_ROW_CONSTRAINED = 12;
 const SEARCH_DISCOVER_RESULTS_PER_ROW_DEFAULT = 14;
 const SEARCH_DISCOVER_RESULTS_PER_ROW_CONSTRAINED = 10;
-const SEARCH_CATALOG_BATCH_SIZE_CONSTRAINED = 3;
+const SEARCH_CATALOG_BATCH_SIZE_CONSTRAINED = 2;
 const SEARCH_CATALOG_TIMEOUT_MS_DEFAULT = 3500;
 const SEARCH_CATALOG_TIMEOUT_MS_CONSTRAINED = 6500;
 // Android folds catalog-row updates into one paint while responses are still
@@ -242,7 +242,7 @@ function getSearchDiscoverResultsPerRow() {
 }
 
 function getSearchCatalogBatchSize() {
-  return isPerformanceConstrainedRuntime() ? SEARCH_CATALOG_BATCH_SIZE_CONSTRAINED : 0;
+  return isPerformanceConstrainedRuntime() ? SEARCH_CATALOG_BATCH_SIZE_CONSTRAINED : 4;
 }
 
 function getSearchCatalogTimeoutMs() {

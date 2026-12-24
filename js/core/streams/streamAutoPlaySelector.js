@@ -1,3 +1,4 @@
+import { canAutoPlayIptvVod } from "./iptvVodLanguage.js";
 import { filenameMatches } from "./filenameEpisodeMatcher.js";
 import { indexOfPluginBingeMatch } from "./pluginBingeGroup.js";
 import { canResolveMediaServerStream } from "../../data/mediaserver/mediaServerRepository.js";
@@ -216,7 +217,7 @@ function buildExcludeRegex(pattern) {
 }
 
 export function selectAutoPlayStream(streams, options = {}) {
-  const rawList = Array.isArray(streams) ? streams.filter(Boolean) : [];
+  const rawList = Array.isArray(streams) ? streams.filter((stream) => stream && canAutoPlayIptvVod(stream)) : [];
   if (!rawList.length) {
     return null;
   }

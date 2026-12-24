@@ -28,6 +28,8 @@ function withResultRow(target, fields) {
     poster: fields.poster || null,
     background: fields.background || null,
     logo: fields.logo || null,
+    source: fields.source || null,
+    sourceUrl: fields.sourceUrl || null,
     episodes: fields.episodes || [],
     fetchedAt: fields.fetchedAt,
     nextRefreshAt: fields.nextRefreshAt
@@ -59,6 +61,8 @@ export function withCalendarResults(snapshot, results = [], nowMs = Date.now()) 
           poster: schedule.poster || target.poster,
           background: schedule.background || target.background,
           logo: schedule.logo || target.logo,
+          source: schedule.source,
+          sourceUrl: schedule.sourceUrl,
           episodes,
           fetchedAt: now,
           nextRefreshAt: nextCalendarRefreshAt(
@@ -84,6 +88,8 @@ export function withCalendarResults(snapshot, results = [], nowMs = Date.now()) 
           poster: existing?.poster || target.poster,
           background: existing?.background || target.background,
           logo: existing?.logo || target.logo,
+          source: result.source || existing?.source,
+          sourceUrl: existing?.sourceUrl,
           episodes: trimCalendarEpisodes(existing?.episodes || [], now),
           fetchedAt: now,
           nextRefreshAt: now + CALENDAR_MISSING_RECHECK_MS
@@ -116,6 +122,8 @@ function remoteRowToSeries(row = {}) {
     poster: row.poster || null,
     background: row.background || null,
     logo: row.logo || null,
+    source: row.source || null,
+    sourceUrl: row.sourceUrl || null,
     episodes: Array.isArray(row.episodes) ? row.episodes : [],
     fetchedAt: Number(row.fetchedAt ?? row.fetched_at ?? 0) || 0,
     nextRefreshAt: Number(row.nextRefreshAt ?? row.next_refresh_at ?? 0) || 0

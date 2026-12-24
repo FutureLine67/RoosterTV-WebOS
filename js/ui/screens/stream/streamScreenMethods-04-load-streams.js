@@ -231,6 +231,8 @@ export function createStreamScreenMethods04() {
 
       const options = {
         itemId: String(this.params?.itemId || ""),
+        title: this.params?.itemTitle || this.params?.playerTitle || "",
+        year: this.params?.year,
         season: this.params?.season ?? null,
         episode: this.params?.episode ?? null,
         forceRefresh: Boolean(forceRefresh),

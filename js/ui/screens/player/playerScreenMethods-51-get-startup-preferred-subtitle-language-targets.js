@@ -112,7 +112,8 @@ export function createPlayerScreenMethods51() {
     },
     getStartupPreferredAudioLanguageTargets() {
       const settings = PlayerSettingsStore.get();
-      const primary = String(settings.preferredAudioLanguage || "system")
+      const current = this.streamCandidates?.[this.currentStreamIndex];
+      const primary = String(current?.streamOrigin?.iptvVod ? "system" : settings.preferredAudioLanguage || "system")
         .trim()
         .toLowerCase();
       const secondary = String(settings.secondaryPreferredAudioLanguage || "none")
@@ -140,6 +141,7 @@ export function createPlayerScreenMethods51() {
       return normalizeTrackLanguageCode(locale);
     },
     collectAudioOptionItems() {
+      const system = this.getStartupSystemAudioLanguageTarget?.();
       return this.getAudioEntries().map((entry, index) => {
         const track = entry?.track || {};
         const languageKey = inferAudioTrackLanguageKey(track, entry);
@@ -155,6 +157,10 @@ export function createPlayerScreenMethods51() {
           entry,
           entryIndex: index
         };
+      }).sort((a, b) => {
+        const isSystem = (item) => system &&
+          item.languageKey?.split("-")[0] === system.split("-")[0];
+        return Number(Boolean(isSystem(b))) - Number(Boolean(isSystem(a)));
       });
     },
     matchesStartupAudioTarget(option, target) {

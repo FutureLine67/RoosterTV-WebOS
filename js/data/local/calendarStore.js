@@ -20,7 +20,12 @@ function normalizeEpisode(episode = {}) {
     episode: number,
     title: episode.title == null ? null : String(episode.title),
     released,
-    thumbnail: episode.thumbnail || null
+    thumbnail: episode.thumbnail || null,
+    network: String(episode.network||""),
+    streaming: Boolean(episode.streaming),
+    runtime: Number(episode.runtime)||null,
+    tags: Array.isArray(episode.tags)?episode.tags.slice(0,4).map(String):[],
+    summary: String(episode.summary||"").slice(0,1500)
   };
 }
 
@@ -38,6 +43,8 @@ export function normalizeCalendarSnapshot(raw = {}) {
         poster: entry?.poster || null,
         background: entry?.background || null,
         logo: entry?.logo || null,
+        source: entry?.source || null,
+        sourceUrl: entry?.sourceUrl || null,
         episodes: (Array.isArray(entry?.episodes) ? entry.episodes : [])
           .map(normalizeEpisode)
           .filter(Boolean),

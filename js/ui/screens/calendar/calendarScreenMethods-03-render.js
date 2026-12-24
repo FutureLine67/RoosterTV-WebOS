@@ -45,6 +45,7 @@ export function createCalendarScreenMethods03() {
             <div class="calendar-content">
               ${this.viewMode === "agenda" ? this.renderAgendaView() : this.renderMonthView()}
             </div>
+            <small class="calendar-attribution">Episode dates: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a></small>
           </main>
         </div>
       `;

@@ -191,7 +191,10 @@ export function createPlayerScreenMethods49() {
         selected: selectedLanguageKey === SUBTITLE_LANGUAGE_OFF_KEY,
         count: 0
       });
-      const preferredTargets = this.getStartupPreferredSubtitleLanguageTargets();
+      const preferredTargets = [
+        this.getStartupSystemAudioLanguageTarget?.(),
+        ...this.getStartupPreferredSubtitleLanguageTargets()
+      ].filter(Boolean);
       const preferredRankCache = new Map();
       const getPreferredRank = (entry) => {
         const key = String(entry?.key || "");

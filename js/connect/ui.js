@@ -555,6 +555,7 @@ export function createConnectUI(options = {}) {
         : "No phone is controlling this TV right now."));
     wrap.appendChild(el(doc, "p", { className: "nv-muted" },
       "Closing the remote on a phone releases control after a short lease. Playback continues on the TV."));
+    if (current.notice) wrap.appendChild(el(doc, "p", { className: "nv-status nv-status-warn" }, current.notice.message));
     if (current.remoteSnapshot && current.remoteSnapshot.pendingCount > 0) {
       wrap.appendChild(el(doc, "p", { className: "nv-muted" }, `${current.remoteSnapshot.pendingCount} request waiting for a local decision.`));
     }

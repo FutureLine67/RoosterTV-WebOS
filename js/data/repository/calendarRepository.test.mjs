@@ -12,8 +12,30 @@ globalThis.localStorage = {
   }
 };
 
-const { buildCalendarTargetData, calendarWatchedEpisodeMap, mergePremiereTargets } =
+const { buildCalendarTargetData, calendarWatchedEpisodeMap, mergePremiereTargets, withCalendarBells, calendarEpisodeDatesDue,calendarLibraryMovies } =
   await import("./calendarRepository.js");
+
+test("Existing addon calendar snapshots migrate once to episode dates without bypassing failure backoff",()=>{
+ const now=Date.now(),target={contentId:"tt123"},entry={fetchedAt:now,nextRefreshAt:now+86_400_000,episodes:[]};
+ assert.equal(calendarEpisodeDatesDue(target,entry,0,now),true);
+ assert.equal(calendarEpisodeDatesDue(target,{...entry,source:"TVmaze"},0,now),false);
+ assert.equal(calendarEpisodeDatesDue(target,entry,now+1000,now),false);
+});
+
+test("Android Calendar bells lead automatic follows and never turn saved airings into shows",()=>{
+ const rows=withCalendarBells([{contentId:"tt123",name:"Automatic"},{contentId:"tt456",name:"Library"}],
+  [{id:"custom",imdb:"tt123",type:"series",name:"Bell",poster:"poster"},{id:"tt123",type:"series"},
+   {id:"airing",type:"airing"},{id:"movie",type:"movie"}]);
+ assert.deepEqual(rows.map(row=>row.contentId),["tt123","movie","tt456"]);
+ assert.equal(rows[0].reason,"bell");assert.equal(rows[0].poster,"poster");
+ assert.equal(rows[1].contentType,"movie");
+});
+
+test("Movie library follows exclude readonly and paused entries",()=>{
+ const rows=calendarLibraryMovies([{id:"tt-movie",type:"movie",name:"Owned"},{id:"tt-show",type:"series"},
+  {id:"paused",type:"movie",listKeys:["local:status:hold"]}]);
+ assert.deepEqual(rows.map(row=>row.contentId),["tt-movie"]);
+});
 
 const libraryEntry = (id, overrides = {}) => ({
   id,

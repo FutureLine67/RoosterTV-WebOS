@@ -51,6 +51,11 @@ export function createSettingsScreenMethods07() {
       this.actionMap.set("contentDiscovery:addons", async () => {
         await Router.navigate("plugin");
       });
+      if (this.addSource) {
+        this.actionMap.set("contentDiscovery:skip", () =>
+          Router.navigate("home", {}, { replaceHistory: true, skipStackPush: true })
+        );
+      }
       if (arePluginsSupported()) {
         this.actionMap.set("contentDiscovery:plugins", async () => {
           await Router.navigate("plugins");
@@ -70,7 +75,8 @@ export function createSettingsScreenMethods07() {
       return `
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "contentDiscovery"))}
           <div class="settings-group-card">
-            <div class="settings-group-heading"><div class="settings-group-title">${this.addSource ? "Add a source" : escapeHtml(t("settings_content_discovery_section_sources", {}, "Sources"))}</div></div>
+            <div class="settings-group-heading"><div class="settings-group-title">${this.addSource ? "Add Source" : escapeHtml(t("settings_content_discovery_section_sources", {}, "Sources"))}</div></div>
+            ${this.addSource ? '<p class="settings-row-subtitle">Choose a source to start watching.</p>' : ""}
             <div class="settings-stack">
               ${this.renderActionRow({
                 focusKey: "contentDiscovery:iptv",
@@ -91,6 +97,7 @@ export function createSettingsScreenMethods07() {
                 leadingIcon: "extension"
               })}
               ${this.renderActionRow({ focusKey: "contentDiscovery:servers", title: t("settings_media_servers"), subtitle: t("settings_media_servers_subtitle"), leadingIcon: "dns" })}
+              ${this.addSource ? this.renderActionRow({ focusKey: "contentDiscovery:skip", title: "Skip for now", icon: "chevron" }) : ""}
               ${
                 !advanced || !arePluginsSupported()
                   ? ""

@@ -1,5 +1,6 @@
 // Shared by the Live TV and Sports screens. Kept out of liveTvScreen.js so
 // Sports can read a playlist without importing the router that owns it.
+import {createChannelIdentityTail} from "./core/calendar/liveChannelIdentity.js";
 
 export function mediaMimeType(ext, url = "") {
   const value =
@@ -31,8 +32,8 @@ export function parseM3u(text) {
 }
 
 // Let the loading screen paint and Back cancel expensive imports on TV CPUs.
-export async function importM3u(text, current, liveOnly = false) {
-  const parser = readEntries(text, liveOnly);
+export async function importM3u(text, current, liveOnly = false, onBatch = null) {
+  const parser = readEntries(text, liveOnly, onBatch);
   while (current()) {
     const step = parser.next();
     if (step.done) return step.value;
@@ -41,10 +42,12 @@ export async function importM3u(text, current, liveOnly = false) {
   throw new Error("Playlist import cancelled");
 }
 
-function* readEntries(text, liveOnly = false) {
+function* readEntries(text, liveOnly = false, onBatch = null) {
+  const identity = createChannelIdentityTail();
   let lines = 0;
   const channels = [];
   const movies = [];
+  let batch = [];
   const source = String(text || "");
   let pending = null;
   // Read one line at a time. Splitting first kept every line of a large
@@ -91,10 +94,20 @@ function* readEntries(text, liveOnly = false) {
       groupId: group,
       url: line
     };
-    if (looksVod && liveOnly) continue;
-    if (looksVod) movies.push({ ...item, kind: "movie" });
-    else channels.push({ ...item, kind: "live" });
     pending = null;
+    if (looksVod && liveOnly) continue;
+    const entry = { ...item, kind: looksVod ? "movie" : "live" };
+    if (!looksVod) entry.canonicalTail = identity(entry);
+    if (onBatch) {
+      batch.push(entry);
+      if (batch.length === 128) {
+        if (onBatch(batch) === false) return {channels, movies};
+        batch = [];
+        yield;
+      }
+    } else if (looksVod) movies.push(entry);
+    else channels.push(entry);
   }
+  if (onBatch && batch.length) onBatch(batch);
   return { channels, movies };
 }

@@ -243,6 +243,33 @@ export const TmdbService = {
     }
   },
 
+  async findExactTitle(title, type, year, normalize, signal) {
+    const apiKey = String(TMDB_API_KEY || "").trim();
+    const wanted = normalize(title);
+    if (!apiKey || !wanted) return null;
+    const kind = getContentType(type);
+    const params = new URLSearchParams({ api_key: apiKey, query: wanted, include_adult: "false" });
+    if (/^[0-9]{4}$/.test(year)) params.set(kind === "tv" ? "first_air_date_year" : "year", year);
+    const data = await fetchTmdbJson(`${TMDB_BASE_URL}/search/${kind}?${params}`, { signal });
+    const results = data?.results;
+    const matches = (Array.isArray(results) ? results : []).filter((entry) =>
+      [entry.title, entry.name, entry.original_title, entry.original_name].some((value) =>
+        value && normalize(value) === wanted
+      )
+    );
+    return matches.length === 1 ? String(matches[0].id) : null;
+  },
+
+  async externalIds(tmdbId, type = "movie", { signal } = {}) {
+    const apiKey = String(TMDB_API_KEY || "").trim();
+    const id = String(tmdbId || "").trim();
+    if (!apiKey || !/^[0-9]+$/.test(id)) return null;
+    const kind = getContentType(type);
+    const url = `${TMDB_BASE_URL}/${kind}/${id}/external_ids?api_key=${encodeURIComponent(apiKey)}`;
+    const data = await fetchTmdbJson(url, { signal });
+    return data ? { imdbId: String(data.imdb_id || "").trim() } : null;
+  },
+
   async tmdbToImdb(tmdbId, type = "movie") {
     const apiKey = String(TMDB_API_KEY || "").trim();
     const numericId = String(tmdbId || "").trim();

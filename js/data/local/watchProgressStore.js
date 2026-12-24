@@ -215,11 +215,14 @@ export const WatchProgressStore = {
 
   listForProfile(profileId) {
     const pid = String(profileId || "1");
+    // The backup/sync layer can replace storage while a profile memo exists.
+    // Check the raw-value memo before returning that profile's cached rows.
+    const all = this.listAll();
     const cached = profileListCache.get(pid);
     if (cached) {
       return cached;
     }
-    const items = this.listAll().filter((item) => String(item.profileId || "1") === pid);
+    const items = all.filter((item) => String(item.profileId || "1") === pid);
     profileListCache.set(pid, items);
     return items;
   },

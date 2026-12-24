@@ -5,13 +5,13 @@ export const HERO_ROTATE_INTERVAL_MS = 10000;
 export const HOME_LAYOUT_SEQUENCE = ["modern", "grid", "classic"];
 
 export const CW_MAX_NEXT_UP_LOOKUPS = 32;
-export const CW_MAX_NEXT_UP_CONCURRENCY = 4;
+export const CW_MAX_NEXT_UP_CONCURRENCY = 2;
 // Android resolves the seeds outside the recent lookups in a background pass
 // instead of dropping them. Smart TV waits for the first paint and focus to
 // settle before starting that pass, then works through the seeds one batch at a
 // time so the row stays responsive on low-end hardware.
 export const CW_OLDER_NEXT_UP_START_DELAY_MS = 2000;
-export const CW_MAX_ENRICHMENT_CONCURRENCY = 4;
+export const CW_MAX_ENRICHMENT_CONCURRENCY = 2;
 export const CW_MAX_VISIBLE_ITEMS = 300;
 export const CW_DISPLAY_SNAPSHOT_MAX_ITEMS = 50;
 export const CW_RENDER_BATCH_ITEMS_DEFAULT = 30;

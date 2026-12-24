@@ -8,6 +8,8 @@ import { SyncCodeScreen } from "../screens/account/syncCodeScreen.js";
 import { ProfileSelectionScreen } from "../../core/profile/profileSelectionScreen.js";
 import { MetaDetailsScreen } from "../screens/detail/metaDetailsScreen.js";
 import { LibraryScreen } from "../screens/library/libraryScreen.js";
+import { LiveTvScreen } from "../screens/live/liveTvScreen.js";
+import { SportsScreen } from "../screens/sports/sportsScreen.js";
 import { CalendarScreen } from "../screens/calendar/calendarScreen.js";
 import { SearchScreen } from "../screens/search/searchScreen.js";
 import { DiscoverScreen } from "../screens/search/discoverScreen.js";
@@ -190,6 +192,9 @@ Object.assign(Router, {
     essentialAddonSetup: EssentialAddonSetupScreen,
     detail: MetaDetailsScreen,
     library: LibraryScreen,
+    live: LiveTvScreen,
+    local: SportsScreen,
+    sports: SportsScreen,
     calendar: CalendarScreen,
     search: SearchScreen,
     discover: DiscoverScreen,

@@ -1,4 +1,5 @@
 import * as internals from "./calendarScreen.js";
+import { calendarAirings } from "../../../core/calendar/guideAirings.js";
 
 export function createCalendarScreenMethods02() {
   const {
@@ -48,6 +49,22 @@ export function createCalendarScreenMethods02() {
         to,
         formatAirDate: (date) => formatAirDateLabel(date, locale, today)
       });
+      const days = new Map(allDays.map(day => [localDateKey(day.date), day]));
+      for (const row of this.liveAirings || []) {
+        const date = new Date(Number(row.start));
+        const key = localDateKey(date);
+        if (key < localDateKey(from) || key > localDateKey(to)) continue;
+        if (!days.has(key)) {
+          const day = { date: localDateFromKey(key), items: [] };
+          days.set(key, day);
+          allDays.push(day);
+        }
+        days.get(key).items.push({ contentId: row.id, videoId: row.id, contentType: "airing", name: row.name,
+          title: row.name, date, releaseDate: date, sortTimestamp: Number(row.start), releaseTimestamp: Number(row.start),
+          hasAired: date <= this.now, channelKey: row.ch, episodeTitle: row.chName, poster: row.poster || null });
+      }
+      allDays.sort((a,b) => a.date - b.date);
+      for (const day of allDays) day.items.sort((a,b) => a.sortTimestamp - b.sortTimestamp);
       this.allDays = allDays;
       this.daysByDate = new Map(allDays.map((day) => [localDateKey(day.date), day]));
       const agendaFrom = addLocalDays(today, -CALENDAR_PAST_DAYS);
@@ -105,7 +122,14 @@ export function createCalendarScreenMethods02() {
 
     async loadCalendarData() {
       const mountToken = this.calendarMountToken;
-      const stillMounted = () => mountToken === this.calendarMountToken && this.isCalendarMounted();
+      const generation = this.calendarLoadGeneration = (this.calendarLoadGeneration || 0) + 1;
+      const stillMounted = () => generation === this.calendarLoadGeneration && mountToken === this.calendarMountToken && this.isCalendarMounted();
+      calendarAirings().then(rows => {
+        if (stillMounted()) {
+          this.liveAirings = rows;
+          this.scheduleCalendarRender();
+        }
+      }).catch(() => {});
       const targets = await CalendarRepository.getTargets({ force: true }).catch((error) => {
         console.warn("Calendar targets failed", error);
         return null;
@@ -118,6 +142,7 @@ export function createCalendarScreenMethods02() {
         this.pendingFocus = this.autoFocusPending ? null : this.captureFocusDescriptor();
         this.computeCalendarModel();
         this.render();
+        void this.loadMovieCalendar?.(this.forceMovieRefresh === true);
       }
 
       this.isRefreshing = true;
@@ -363,6 +388,10 @@ export function createCalendarScreenMethods02() {
       this.lastEpisodeKey = key;
       this.selectedDate = item.date || this.selectedDate;
       const contentType = String(item.contentType || item.type || "series");
+      if (contentType === "airing") {
+        Router.navigate("live", { calendarChannel: item.channelKey, calendarTime: item.sortTimestamp });
+        return true;
+      }
       Router.navigate("detail", {
         itemId: item.contentId,
         itemType: contentType,

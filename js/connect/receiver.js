@@ -21,6 +21,9 @@ import {
 } from "./protocol.js";
 import { resolveExactTvItem } from "./media.js";
 
+// sessions/end accepts only these states for the final playback sample.
+const CONNECT_FINAL_STATES = new Set(["playing", "paused", "buffering", "ended", "recovering"]);
+
 export function createConnectReceiver(options = {}) {
   const client = options.client;
   const storage = options.storage;
@@ -306,12 +309,18 @@ export function createConnectReceiver(options = {}) {
     running = false;
     clearTimer(heartbeatTimer);
     heartbeatTimer = 0;
-    abortActiveRequests();
     const current = state.session && state.media ? media.snapshot() : null;
     if (current && progress.isConfirmed()) {
       const payload = progress.checkpoint(current);
       if (payload) queueProgressEvent(payload);
     }
+    // Tell the service the TV app is hidden so phones see it as unavailable.
+    if (client.getSession()) {
+      try {
+        await client.heartbeat({ foreground: false, timeoutMs: 4000 });
+      } catch (_) {}
+    }
+    abortActiveRequests();
     emit();
   }
 
@@ -620,12 +629,16 @@ export function createConnectReceiver(options = {}) {
     const endReason = options.reason || (reason === "ended" ? "ended" : (guestSession ? "guestExited" : "stopped"));
     const payload = { sessionId: session.sessionId, itemId: session.itemId, reason: endReason };
     if (sample) {
+      const rawState = String(sample.state || "ended");
+      const observed = Math.round(Number(sample.observedAtMs) || Number(now()) || 1);
       const final = {
         positionMs: Math.max(0, Math.round(Number(sample.positionMs) || 0)),
-        observedAtMs: sample.observedAtMs || now(),
-        state: sample.state || "ended"
+        observedAtMs: observed > 0 ? observed : 1,
+        state: CONNECT_FINAL_STATES.has(rawState) ? rawState : "ended"
       };
-      if (sample.durationMs !== undefined && sample.durationMs !== null) final.durationMs = sample.durationMs;
+      if (sample.durationMs !== undefined && sample.durationMs !== null) {
+        final.durationMs = Math.max(0, Math.round(Number(sample.durationMs) || 0));
+      }
       payload.final = final;
     }
     state.session = null;
@@ -641,12 +654,22 @@ export function createConnectReceiver(options = {}) {
     }
     progress.reset();
     let result = null;
-    try {
-      result = await client.endSession(payload);
-    } catch (error) {
-      if (!error || (error.code !== "STALE_STATE" && error.code !== "AUTH_REQUIRED" && error.code !== "EXPIRED")) {
-        state.notice = { kind: "error", message: "Could not save the final playback state." };
+    let endError = null;
+    for (let attempt = 0; attempt <= 2; attempt += 1) {
+      try {
+        result = await client.endSession(payload);
+        endError = null;
+        break;
+      } catch (error) {
+        endError = error;
+        if (error && (error.code === "STALE_STATE" || error.code === "AUTH_REQUIRED" || error.code === "EXPIRED")) break;
+        const retryable = !error || error.retryable !== false;
+        if (!retryable || attempt >= 2) break;
+        await sleep(backoffDelayMs(attempt, { random, retryAfterMs: error.retryAfterMs }));
       }
+    }
+    if (endError && !(endError.code === "STALE_STATE" || endError.code === "AUTH_REQUIRED" || endError.code === "EXPIRED")) {
+      state.notice = { kind: "error", message: "Could not save the final playback state." };
     }
     if (result && typeof result.guestGate === "boolean") {
       updateGuestGate(result.guestGate);
@@ -1764,7 +1787,13 @@ export function createConnectReceiver(options = {}) {
   async function removeDevice() {
     try {
       await client.revokeAccess("receiver");
-    } catch (_) {}
+    } catch (error) {
+      if (!error || (error.code !== "AUTH_REQUIRED" && error.code !== "EXPIRED")) {
+        state.notice = { kind: "error", message: "Could not remove this TV. Check the connection and try again." };
+        emit();
+        return failedReceipt(error && error.code ? error.code : "UNAVAILABLE", "Could not remove this TV.");
+      }
+    }
     clearSessionTimers();
     media.release();
     state.session = null;

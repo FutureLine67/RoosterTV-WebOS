@@ -163,6 +163,7 @@ export function calendarChipText(item = {}, today = new Date()) {
 }
 
 export function calendarEpisodeLine(item = {}) {
+  if (item.contentType === "airing") return item.episodeTitle || "Live TV";
   const code = t(
     "season_episode_format",
     [Number(item.season), Number(item.episode)],

@@ -1,6 +1,6 @@
 {
   "id": "space.nuvio.webos",
-  "version": "1.6.27",
+  "version": "1.6.28",
   "vendor": "Nolan's Lab",
   "type": "web",
   "main": "index.html",

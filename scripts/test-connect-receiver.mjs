@@ -463,6 +463,40 @@ test("local prompt gates block remote commands and only local decisions approve"
   assert.equal(media.calls.length, mediaCallsBeforePrompt);
 });
 
+test("profileUnlock prompt approves only after local PIN verification", async () => {
+  const client = fakeClient();
+  const auth = {
+    getAccessToken: async () => null,
+    verifyProfilePin: async (profileId, pin) => ({ unlocked: profileId === 2 && pin === "2345", retryAfterSeconds: 0 })
+  };
+  const { receiver } = makeReceiver({ client, receiverOptions: { auth } });
+  await receiver.start();
+  const prompt = {
+    promptId: "pnd-pin:profileUnlock", pendingId: "pnd-pin", purpose: "profileUnlock",
+    promptNonce: "prn_pin", expiresAtMs: 9_999_999_999_999, occupancyRevision: 7,
+    requester: { kind: "member", label: "Alice" }, profileId: 2
+  };
+  await receiver.handleInboxPayload({ commands: [], prompts: [prompt], stateRevision: 1 });
+  assert.equal(receiver.getState().prompts.length, 1);
+
+  const direct = await receiver.decidePrompt(prompt.promptId, "approve");
+  assert.equal(direct.status, "rejected");
+  assert.equal(direct.error.code, "NOT_ALLOWED");
+  assert.equal(client.calls.filter((call) => call[0] === "decide").length, 0);
+
+  const wrong = await receiver.approveProfileUnlock(prompt.promptId, "0000");
+  assert.equal(wrong.status, "rejected");
+  assert.equal(wrong.error.code, "NOT_ALLOWED");
+  assert.equal(client.calls.filter((call) => call[0] === "decide").length, 0);
+  assert.equal(receiver.getState().prompts.length, 1);
+
+  const approved = await receiver.approveProfileUnlock(prompt.promptId, "2345");
+  assert.equal(approved.status, "applied");
+  const decision = client.calls.find((call) => call[0] === "decide");
+  assert.deepEqual(decision.slice(1), ["pnd-pin", "profileUnlock", "approve", 7, "prn_pin"]);
+  assert.equal(receiver.getState().prompts.length, 0);
+});
+
 test("guest gate persists neutral screen and blocks member playback until local profile selection", async () => {
   const localStorage = createMemoryStorage({ "nuvio.connect.guestGate.v1": "1" });
   const storage = createConnectStorage({ localStorage });
@@ -491,6 +525,45 @@ test("guest gate persists neutral screen and blocks member playback until local 
   assert.equal(receiver.getState().guestGate, false);
   assert.equal(receiver.getState().screen, "ready");
   assert.equal(storage.getGuestGate(), false);
+});
+
+test("guest handoff opens at the guest gate while member playback stays blocked", async () => {
+  const localStorage = createMemoryStorage({ "nuvio.connect.guestGate.v1": "1" });
+  const storage = createConnectStorage({ localStorage });
+  const { receiver, client, media } = makeReceiver({
+    storage,
+    client: fakeClient({ openReceiver: async () => ({ receiverId: "rcv-1", generation: "gen-1", guestGate: true, accountSignedIn: false }) })
+  });
+  await receiver.start();
+  assert.equal(receiver.getState().screen, "guest_gate");
+
+  const openCommand = (seq, ownerKind) => ({
+    commands: [{
+      seq, commandId: `open-${ownerKind}`, action: "openItem", args: {
+        sessionId: `s-${ownerKind}`, itemId: `itm-${ownerKind}`, mode: "handoff", sourceMode: "phone", ownerKind,
+        ...(ownerKind === "member" ? { profileId: 1 } : { transferRef: "tr-guest" }),
+        content: { kind: "live", catalogId: "fixture:live", videoId: "fixture:live" }, positionMs: 0
+      },
+      expectedSessionId: `s-${ownerKind}`, expectedItemId: `itm-${ownerKind}`, expiresAtMs: 9_999_999_999_999
+    }], prompts: [], stateRevision: seq + 1
+  });
+
+  // A member openItem is still refused while the TV shows the guest gate.
+  await receiver.handleInboxPayload(openCommand(1, "member"));
+  let ack = client.calls.filter((call) => call[0] === "ack").pop();
+  assert.equal(ack[2][0].status, "rejected");
+  assert.equal(ack[2][0].error.code, "NOT_ALLOWED");
+  assert.equal(media.calls.some((call) => call[0] === "open"), false);
+  assert.equal(receiver.getState().guestOwned, false);
+
+  // The paired guest's first handoff must open the player and own the session.
+  await receiver.handleInboxPayload(openCommand(2, "guest"));
+  ack = client.calls.filter((call) => call[0] === "ack").pop();
+  assert.equal(ack[2][0].status, "applied");
+  assert.equal(receiver.getState().guestOwned, true);
+  assert.equal(receiver.getState().screen, "player");
+  assert.equal(receiver.getState().session.itemId, "itm-guest");
+  assert.equal(media.calls.some((call) => call[0] === "open" && call[1] === "itm-guest"), true);
 });
 
 test("handoff profile is staged until first frame and failed opens close the server session", async () => {
@@ -622,6 +695,136 @@ test("pairing issues grouped code, refreshes and cancels without logging secrets
   assert.equal(receiver.getState().pairing, null);
   assert.equal(receiver.getState().screen, "ready");
   assert.ok(client.calls.some((call) => call[0] === "cancelChallenge"));
+});
+
+test("retry after an offline start leaves the offline screen and reconnects", async () => {
+  const client = fakeClient();
+  const realOpen = client.openReceiver;
+  let attempts = 0;
+  client.openReceiver = async (...args) => {
+    attempts += 1;
+    if (attempts <= 2) throw Object.assign(new Error("offline"), { code: "UNAVAILABLE" });
+    client.calls.push(["open"]);
+    client.setSession({ receiverId: "rcv-1", generation: "gen-2", receiverToken: "rcv_tok", accountSignedIn: true });
+    return { receiverId: "rcv-1", generation: "gen-2", guestGate: false, requestId: "open-1" };
+  };
+  const { receiver } = makeReceiver({ client });
+  await receiver.start();
+  assert.equal(receiver.getState().screen, "offline");
+  assert.equal(receiver.getState().connection, "offline");
+  assert.equal(receiver.getState().phase, "offline");
+
+  // pageshow after the failed start must not resume with the old stored
+  // session. With the network still down the TV stays on the offline screen.
+  client.setSession({ receiverId: "rcv-old", generation: "gen-old", receiverToken: "rcv_old", accountSignedIn: true });
+  await receiver.resume();
+  assert.equal(attempts, 2);
+  assert.equal(receiver.getState().screen, "offline");
+  assert.equal(receiver.getState().connection, "offline");
+
+  // Try again after the network returns opens a fresh receiver and leaves offline.
+  await receiver.retryStart();
+  assert.equal(attempts, 3);
+  assert.equal(receiver.getState().connection, "online");
+  assert.equal(receiver.getState().screen, "ready");
+  assert.equal(receiver.getState().phase, "ready");
+  assert.equal(receiver.getState().error, null);
+  assert.equal(receiver.getState().generation, "gen-2");
+});
+
+test("auth loss during polling reopens the receiver and clears stale playback", async () => {
+  const client = fakeClient();
+  let waits = 0;
+  client.inboxWait = async () => {
+    waits += 1;
+    if (waits === 1) throw new ConnectApiError("AUTH_REQUIRED", "expired", { status: 401 });
+    return { commands: [], prompts: [], cursor: 0, stateRevision: 0 };
+  };
+  const { receiver, media } = makeReceiver({ client });
+  await receiver.start();
+  const result = await receiver.pollOnce();
+  assert.equal(result.ok, true);
+  assert.equal(result.recovered, true);
+  assert.equal(client.calls.filter((call) => call[0] === "open").length, 2);
+  assert.equal(receiver.getState().connection, "online");
+  assert.equal(receiver.getState().screen, "ready");
+  assert.equal(receiver.getState().notice.message, "Reconnected to the TV service.");
+  assert.equal(media.calls.filter((call) => call[0] === "release").length, 1);
+});
+
+test("ending guest access keeps an active member session on screen and on the service", async () => {
+  const client = fakeClient({
+    revokeAccess: async (scope) => {
+      client.calls.push(["revoke", scope]);
+      return { revoked: "guest", guestGate: false };
+    }
+  });
+  const { receiver, media } = makeReceiver({ client });
+  await receiver.start();
+  await receiver.handleInboxPayload({
+    commands: [{
+      seq: 1, commandId: "open-member", action: "openItem", args: {
+        sessionId: "s-member", itemId: "itm-member", mode: "handoff", sourceMode: "phone", ownerKind: "member",
+        content: { kind: "movie", catalogId: "fixture:m", videoId: "fixture:m" }, transferRef: "tr-member"
+      },
+      expectedSessionId: "s-member", expectedItemId: "itm-member", expiresAtMs: 9_999_999_999_999
+    }], prompts: [], stateRevision: 1
+  });
+  receiver._internal.handleMediaEvent({ type: "firstFrame", sessionId: "s-member", itemId: "itm-member" });
+  await Promise.resolve();
+  await Promise.resolve();
+  const releasesBefore = media.calls.filter((call) => call[0] === "release").length;
+  const ended = await receiver.endGuestSession();
+  assert.equal(ended.status, "applied");
+  const state = receiver.getState();
+  assert.equal(state.session.sessionId, "s-member");
+  assert.equal(state.screen, "player");
+  assert.equal(state.guestGate, false);
+  assert.equal(state.phase, "playing");
+  assert.equal(state.notice.message, "Guest access ended. Playback continues.");
+  assert.equal(media.calls.filter((call) => call[0] === "release").length, releasesBefore);
+  assert.equal(media.calls.some((call) => call[0] === "stop"), false);
+  assert.equal(client.calls.some((call) => call[0] === "endSession"), false);
+  assert.ok(media.snapshot() && media.snapshot().itemId === "itm-member");
+});
+
+test("removing the TV clears local account access so the next open is guest only", async () => {
+  const storage = createConnectStorage({ localStorage: createMemoryStorage() });
+  storage.saveAccountSession({ accessToken: "acct-token", refreshToken: "refresh", expiresAtMs: 9_999_999_999_999, userId: "user-1", label: "alice@example.test" });
+  storage.saveAccountProfiles([{ profileId: 1, name: "Main", pinEnabled: false }]);
+  storage.saveActiveProfile({ profileId: 1, name: "Main", userId: "user-1" });
+  storage.saveSession({ receiverId: "rcv-1", generation: "gen-1", receiverToken: "rcv_tok" });
+  let signedOut = 0;
+  const auth = {
+    signOut: async () => {
+      signedOut += 1;
+      storage.clearAccountSession();
+      storage.clearActiveProfile();
+      storage.clearAccountToken();
+      return { signedOut: true };
+    }
+  };
+  const client = fakeClient({
+    revokeAccess: async (scope) => {
+      client.calls.push(["revoke", scope]);
+      return { revoked: "receiver", removed: true, guestGate: true };
+    }
+  });
+  const { receiver } = makeReceiver({ storage, client, receiverOptions: { auth } });
+  await receiver.start();
+  assert.equal(receiver.getState().accountSignedIn, true);
+  const removed = await receiver.removeDevice();
+  assert.equal(removed.status, "applied");
+  assert.deepEqual(client.calls.find((call) => call[0] === "revoke"), ["revoke", "receiver"]);
+  assert.equal(signedOut, 1);
+  const state = receiver.getState();
+  assert.equal(state.screen, "removed");
+  assert.equal(state.accountSignedIn, false);
+  assert.equal(state.session, null);
+  assert.equal(storage.getSession(), null);
+  assert.equal(storage.getAccountSession(), null);
+  assert.equal(storage.getAccountToken(), null);
+  assert.equal(storage.getActiveProfile(), null);
 });
 
 test("poll failures back off and recover without reloading media", async () => {
@@ -838,12 +1041,16 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
   assert.equal(connectOnlyDistFileAllowed("css/bundle.css"), false);
   assert.equal(connectOnlyDistFileAllowed("app.bundle.js"), false);
   assert.equal(connectOnlyDistFileAllowed("assets/libs/hls.min.js"), true);
+  assert.equal(connectOnlyDistFileAllowed("assets/brand/rooster-tv-opening.mp4"), true);
+  assert.equal(connectOnlyDistFileAllowed("assets/brand/splash.webp"), false);
   assert.equal(connectOnlyDistFileAllowed("assets/libs/webOSTV.js"), false);
   assert.equal(shouldCopyDistFile("app.bundle.js", PRODUCT_CONNECT), false);
   assert.equal(shouldCopyDistFile("app.bundle.legacy.js", PRODUCT_FULL), true);
   assert.equal(shouldCopyDistFile("js/app.js", PRODUCT_CONNECT), false);
   assert.equal(shouldCopyDistDir("assets/libs", PRODUCT_CONNECT), true);
-  assert.equal(shouldCopyDistDir("assets/brand", PRODUCT_CONNECT), false);
+  assert.equal(shouldCopyDistDir("assets/brand", PRODUCT_CONNECT), true);
+  assert.equal(shouldCopyDistFile("assets/brand/rooster-tv-opening.mp4", PRODUCT_CONNECT), true);
+  assert.equal(shouldCopyDistFile("assets/brand/app_icon_original.png", PRODUCT_CONNECT), false);
 
   assert.doesNotThrow(() => assertConnectOnlyPackage([
     "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "css/connect.css", "index.html"
@@ -859,7 +1066,7 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
   assert.equal(webOsAppIdentity(PRODUCT_CONNECT).title, "Rooster TV Connect");
   assert.deepEqual(webOsAppIdentity(PRODUCT_CONNECT).services, []);
   assert.equal(webOsAppIdentity(PRODUCT_FULL).appId, "cc.nolanslab.roostertv.webos");
-  assert.deepEqual(tizenAppIdentity(PRODUCT_CONNECT), { appId: "NuvioTVConnect.Connect", packageId: "NuvioTVConnect" });
+  assert.deepEqual(tizenAppIdentity(PRODUCT_CONNECT), { appId: "NuvioTVC01.Connect", packageId: "NuvioTVC01" });
   assert.deepEqual(tizenAppIdentity(PRODUCT_FULL), { appId: "NuvioTV001.NuvioTV", packageId: "NuvioTV001" });
   const names = new Set([
     connectArtifactName({ platform: "webos", product: PRODUCT_CONNECT, version: "1.2.3", resolution: "1920x1080", explicitProduct: true }),
@@ -878,6 +1085,9 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   assert.match(connectWebOs, /__NUVIO_CONNECT_PRODUCT__ = "connect"/);
   assert.match(connectWebOs, /resolveConnectBundle\(\)/);
   assert.match(connectWebOs, /css\/connect\.css/);
+  assert.match(connectWebOs, /id="app-opening"/);
+  assert.match(connectWebOs, /assets\/brand\/rooster-tv-opening\.mp4/);
+  assert.match(connectWebOs, /window\.NuvioOpening = \{/);
   assert.doesNotMatch(connectWebOs, /full-boot|app\.bundle|bundle\.css|resolveAppBundle|writeAppBundleScript|webOSTV/);
 
   const fullWebOs = buildWebOsConnectIndexHtml({ product: PRODUCT_FULL, appTitle: "Rooster TV", webOsScriptPath: "assets/libs/webOSTV.js", pluginServiceId: "cc.nolanslab.roostertv.webos.plugin.service" });
@@ -885,13 +1095,17 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   assert.match(fullWebOs, /resolveConnectBundle\(\)/);
   assert.match(fullWebOs, /connect\/full-boot\.js/);
   assert.match(fullWebOs, /mode=full/);
+  assert.doesNotMatch(fullWebOs, /id="app-opening"/);
   assert.doesNotMatch(fullWebOs, /<link rel="stylesheet" href="css\/bundle\.css"/);
   assert.doesNotMatch(fullWebOs, /<script src="app\.bundle/);
 
   const connectIndex = buildTizenConnectIndexHtml({ product: PRODUCT_CONNECT, appTitle: "Rooster TV Connect" });
   assert.doesNotMatch(connectIndex, /wrt:service|app\.bundle|full-boot|update-loader/);
   assert.match(connectIndex, /css\/connect\.css/);
-  const connectMain = buildTizenConnectMainJs({ product: PRODUCT_CONNECT, packageId: "NuvioTVConnect" });
+  assert.match(connectIndex, /id="app-opening"/);
+  assert.match(connectIndex, /assets\/brand\/rooster-tv-opening\.mp4/);
+  assert.match(connectIndex, /window\.NuvioOpening = \{/);
+  const connectMain = buildTizenConnectMainJs({ product: PRODUCT_CONNECT, packageId: "NuvioTVC01" });
   assert.match(connectMain, /__NUVIO_CONNECT_PRODUCT__ = "connect"/);
   assert.match(connectMain, /resolveConnectBundle\(\)/);
   assert.doesNotMatch(connectMain, /full-boot|app\.bundle|startFullNuvioApp|__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true/);
@@ -900,6 +1114,7 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   assert.match(fullIndex, /wrt:service/);
   assert.match(fullIndex, /update-loader\.js/);
   assert.match(fullIndex, /css\/connect\.css/);
+  assert.doesNotMatch(fullIndex, /id="app-opening"/);
   const fullMain = buildTizenConnectMainJs({ product: PRODUCT_FULL, packageId: "NuvioTV001", includeEngineFsService: true, includePluginService: true });
   assert.match(fullMain, /__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true/);
   assert.match(fullMain, /connect\/full-boot\.js/);

@@ -592,7 +592,9 @@ export function createConnectAuth(options = {}) {
     const current = getSession();
     if (current && current.accessToken) {
       try {
-        await requestJson("/auth/v1/logout", {
+        // scope=local ends only this TV session. The default global scope
+        // would sign the same account out on every phone and TV.
+        await requestJson("/auth/v1/logout?scope=local", {
           headers: { Authorization: `Bearer ${current.accessToken}` },
           body: {}
         });

@@ -7,8 +7,9 @@ import { formatTimeMs, groupPairCode } from "./protocol.js";
 const KEY_ACTIONS = {
   38: "up", 40: "down", 37: "left", 39: "right", 13: "enter",
   461: "back", 10009: "back", 8: "back", 27: "back",
-  415: "play", 19: "pause", 179: "playpause", 178: "stop", 413: "stop",
-  412: "rewind", 417: "forward"
+  415: "play", 19: "pause", 179: "playpause", 10252: "playpause",
+  178: "stop", 413: "stop", 412: "rewind", 417: "forward",
+  457: "info"
 };
 
 function clearNode(node) {
@@ -1067,6 +1068,14 @@ export function createConnectUI(options = {}) {
     if (action === "stop") {
       if (state.session) {
         receiver.stopPlayback();
+        event.preventDefault();
+      }
+      return;
+    }
+    if (action === "info") {
+      if (state.session && lastRenderedScreen === "player" && !confirmDialog &&
+          !(state.prompts && state.prompts.length)) {
+        receiver.toggleInfo();
         event.preventDefault();
       }
       return;

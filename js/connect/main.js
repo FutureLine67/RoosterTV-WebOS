@@ -32,7 +32,7 @@ function registerTizenRemoteKeys(win) {
   win.__NUVIO_CONNECT_KEYS_REGISTERED__ = true;
   for (const key of [
     "Back", "Return", "Info", "MediaPlay", "MediaPause", "MediaPlayPause",
-    "MediaStop", "MediaFastForward", "MediaRewind"
+    "MediaStop", "MediaFastForward", "MediaRewind", "MediaTrackPrevious", "MediaTrackNext"
   ]) {
     try { win.tizen.tvinputdevice.registerKey(key); } catch (_) {}
   }
@@ -49,11 +49,6 @@ export async function bootConnect(options = {}) {
   const apiBase = options.apiBase || resolveConnectApiBase(win);
   const tvName = options.tvName || win.__NUVIO_CONNECT_TV_NAME__ || "Rooster TV";
 
-  if (win.NuvioOpening && typeof win.NuvioOpening.skip === "function") {
-    try { win.NuvioOpening.skip(); } catch (_) {}
-  }
-  const opening = doc.getElementById && doc.getElementById("app-opening");
-  if (opening && opening.parentNode) opening.parentNode.removeChild(opening);
   if (win.NuvioBootGuard && typeof win.NuvioBootGuard.ready === "function") {
     try { win.NuvioBootGuard.ready(false); } catch (_) {}
   }

@@ -13,6 +13,7 @@ export const CONNECT_ONLY_FILES = [
   "boot-guard.js",
   "nuvio.env.js",
   "css/connect.css",
+  "assets/brand/rooster-tv-opening.mp4",
   "assets/runtime/legacy-features.js",
   "assets/runtime/webos-timezone-shim.js",
   "assets/libs/hls.min.js",
@@ -35,7 +36,6 @@ export const CONNECT_ONLY_FORBIDDEN_PATTERNS = [
   /^youtube-proxy\.html$/,
   /^update-loader\.js$/,
   /^update\.json$/,
-  /^assets\/brand\/rooster-tv-opening\.mp4$/,
   /^assets\/runtime\/plugin-worker\.js$/,
   /^assets\/libs\/quickjs/,
   /^assets\/libs\/webOSTV\.js$/,
@@ -141,7 +141,7 @@ export function webOsAppIdentity(product) {
 
 export function tizenAppIdentity(product, explicit = {}) {
   const defaults = product === PRODUCT_CONNECT
-    ? { appId: "NuvioTVConnect.Connect", packageId: "NuvioTVConnect" }
+    ? { appId: "NuvioTVC01.Connect", packageId: "NuvioTVC01" }
     : { appId: "NuvioTV001.NuvioTV", packageId: "NuvioTV001" };
   return {
     appId: explicit.appId || defaults.appId,
@@ -159,6 +159,64 @@ export function connectArtifactName({ platform, product, version, resolution, ex
   if (product === PRODUCT_CONNECT) return `RoosterTV-Connect-Tizen_${version}.wgt`;
   if (explicitProduct) return `RoosterTV-ConnectFull-Tizen_${version}.wgt`;
   return `${packageId || "NuvioTV001"}_${version}.wgt`;
+}
+
+export function buildConnectOpeningHtml() {
+  // Shared RoosterTV opening video for the Connect-only entry pages. Written in ES5 so
+  // older TV Chromium engines (webOS 3, Tizen 3) can run it without the full app bundle.
+  return `  <div id="app-opening" role="status" aria-label="Loading RoosterTV"
+       style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:2147483000;background:#0b0d10;display:flex;align-items:center;justify-content:center">
+    <video muted playsinline webkit-playsinline preload="auto" disablepictureinpicture
+           style="display:block;width:68%;height:68%;object-fit:contain"></video>
+  </div>
+  <script>
+    (function () {
+      var overlay = document.getElementById("app-opening");
+      var video = overlay.firstElementChild;
+      var ready = false;
+      var ended = false;
+      var timer = window.setTimeout(skip, 6000);
+
+      function skip() {
+        if (!overlay.parentNode) return;
+        window.clearTimeout(timer);
+        document.removeEventListener("visibilitychange", visibility);
+        overlay.parentNode.removeChild(overlay);
+        video.onerror = video.onended = overlay.onclick = null;
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        window.NuvioOpening = null;
+      }
+      function visibility() {
+        if (document.hidden) skip();
+      }
+      function play() {
+        try {
+          var attempt = video.play();
+          if (attempt && attempt.catch) attempt.catch(skip);
+        } catch (error) { skip(); }
+      }
+      window.NuvioOpening = {
+        play: play,
+        finish: function () { ready = true; if (ended) skip(); },
+        skip: skip
+      };
+      overlay.onclick = video.onerror = skip;
+      video.onended = function () { ended = true; if (ready) skip(); };
+      document.addEventListener("visibilitychange", visibility);
+      var disabled = false;
+      try { disabled = window.localStorage.getItem("startupSplashEnabled") === "false"; } catch (ignored) {}
+      if (disabled || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+        skip();
+        return;
+      }
+      video.muted = true;
+      video.src = "assets/brand/rooster-tv-opening.mp4";
+      play();
+    })();
+  </script>
+`;
 }
 
 export function buildWebOsConnectIndexHtml({
@@ -192,6 +250,7 @@ export function buildWebOsConnectIndexHtml({
   const selection = connectOnly
     ? "startConnect();"
     : "(/[?&]mode=full(?:&|$)/.test(String(window.location.search || \"\")) ? startFull() : startConnect());";
+  const opening = connectOnly ? buildConnectOpeningHtml() : "";
   return `<!DOCTYPE html>
 <html lang="en" class="no-flex-gap no-css-grid no-css-math no-backdrop-filter no-aspect-ratio">
 <head>
@@ -204,7 +263,7 @@ export function buildWebOsConnectIndexHtml({
   <link rel="stylesheet" href="css/connect.css" />
 </head>
 <body>
-  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
+${opening}  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
 ${webOsScriptTag}  <script src="boot-guard.js"></script>
   <script>window.__NUVIO_PLATFORM__ = "webos"; window.__NUVIO_CONNECT_PRODUCT__ = "${product}";</script>
 ${pluginFlags}  <script src="nuvio.env.js"></script>
@@ -261,6 +320,7 @@ export function buildTizenConnectIndexHtml({
   const bridge = connectOnly ? "" : buildTizenServiceBridgeMarkup(includeEngineFsService || includePluginService);
   const updateLoader = !connectOnly && selfUpdate
     ? '  <script src="update-loader.js"></script>\n' : "";
+  const opening = connectOnly ? buildConnectOpeningHtml() : "";
   return `<!DOCTYPE html>
 <html lang="en" class="no-flex-gap no-css-grid no-css-math no-backdrop-filter no-aspect-ratio">
 <head>
@@ -273,7 +333,7 @@ ${updateLoader}  <script src="assets/runtime/legacy-features.js"></script>
 ${bridge}  <link rel="stylesheet" href="css/connect.css" />
 </head>
 <body>
-  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
+${opening}  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
   <script src="boot-guard.js"></script>
   <script defer src="main.js" onerror="window.NuvioBootGuard &amp;&amp; window.NuvioBootGuard.scriptFailed(this.src)"></script>
 </body>

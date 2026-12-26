@@ -112,7 +112,7 @@ test("account device sign-in, profile pull, PIN verification, refresh and sign-o
         refreshCalls += 1;
         return ok({ access_token: refreshedToken, refresh_token: "account-refresh-2", expires_in: 3600 });
       }
-      if (req.url.endsWith("/auth/v1/logout")) {
+      if (req.url.endsWith("/auth/v1/logout?scope=local")) {
         assert.equal(req.headers.Authorization, `Bearer ${refreshedToken}`);
         logoutCalls += 1;
         return ok({});

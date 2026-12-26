@@ -165,7 +165,13 @@ export function createCommandLedger(options = {}) {
       return { action: "reject", receipt: rejectedReceipt("NOT_ALLOWED", "Unsupported action.") };
     }
     if (context.guestGate === true && context.memberSession === true) {
-      return { action: "reject", receipt: rejectedReceipt("NOT_ALLOWED", "Choose a profile on the TV first.") };
+      // A guest handoff at the guest gate arrives as a guest-owned openItem.
+      // The service already authorized it; opening it is what starts the guest
+      // session, so it must pass the gate that blocks member playback.
+      const guestOpen = isSystemOpen && command.args && command.args.ownerKind === "guest";
+      if (!guestOpen) {
+        return { action: "reject", receipt: rejectedReceipt("NOT_ALLOWED", "Choose a profile on the TV first.") };
+      }
     }
     const seq = Number(command.seq);
     if (!Number.isSafeInteger(seq) || seq < 1) {

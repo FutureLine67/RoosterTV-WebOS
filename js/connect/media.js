@@ -712,23 +712,52 @@ export function createMediaEngine(options = {}) {
       throw error;
     }
     const current = active;
-    const wasPlaying = current.state === "playing";
+    const video = current.video;
+    const wasPlaying = current.state === "playing" || current.state === "buffering";
     const positionMs = sampleOf(current).positionMs;
     current.descriptor = descriptor;
     current.mediaExpiresAtMs = descriptor.expiresAtMs || current.mediaExpiresAtMs;
+    current.startApplied = false;
+    current.startPositionMs = positionMs;
+    current.state = wasPlaying ? "opening" : "paused";
+    const restore = () => {
+      if (current.released || current !== active || !current.video) return;
+      updateSeekable(current);
+      refreshTracks(current);
+      current.startApplied = false;
+      current.startPositionMs = positionMs;
+      applyStartPosition(current);
+      if (wasPlaying) {
+        const attempt = current.video.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch(() => {
+            if (current.released) return;
+            current.state = "paused";
+            emitSafe("paused", sampleOf(current));
+          });
+        }
+      } else {
+        try { current.video.pause(); } catch (_) {}
+      }
+      emitSafe("ready", {
+        state: current.state,
+        durationMs: sampleOf(current).durationMs,
+        seekable: current.seekable,
+        tracks: current.tracks,
+        trackRevision: current.trackRevision,
+        audioTrackId: current.audioTrackId,
+        subtitleTrackId: current.subtitleTrackId,
+        info: infoOf(current)
+      });
+    };
+    if (video) video.addEventListener("loadedmetadata", restore, { once: true });
     if (current.hls) {
       current.hls.loadSource(valid.url);
-      current.startApplied = false;
-      current.startPositionMs = positionMs;
-      if (wasPlaying) current.video.play().catch(() => {});
       return { refreshed: true };
     }
-    if (current.video) {
-      current.video.src = valid.url;
-      current.startApplied = false;
-      current.startPositionMs = positionMs;
-      try { current.video.load(); } catch (_) {}
-      if (wasPlaying) current.video.play().catch(() => {});
+    if (video) {
+      video.src = valid.url;
+      try { video.load(); } catch (_) {}
     }
     return { refreshed: true };
   }

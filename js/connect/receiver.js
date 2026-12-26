@@ -48,6 +48,8 @@ export function createConnectReceiver(options = {}) {
 
   let running = false;
   let started = false;
+  let starting = false;
+  let recoverInFlight = null;
   let loopPromise = null;
   let failureCount = 0;
   let heartbeatTimer = 0;
@@ -159,8 +161,12 @@ export function createConnectReceiver(options = {}) {
   }
 
   function setScreenForCurrentState() {
-    if (state.screen === "pairing" && state.pairing) return;
-    if (state.screen === "removed" || state.screen === "offline") return;
+    if (state.screen === "pairing" && state.pairing && !state.session) return;
+    if (state.screen === "removed") return;
+    if (state.screen === "offline") {
+      if (state.connection !== "online") return;
+      state.screen = "idle";
+    }
     if ((state.screen === "sign_in" || state.screen === "profiles") && !state.session) return;
     if (state.prompts.length > 0 && state.session) {
       state.screen = "player";
@@ -222,6 +228,8 @@ export function createConnectReceiver(options = {}) {
     updateGuestGate(result.guestGate === true);
     state.connection = "online";
     state.error = null;
+    // A successful retry must leave the offline screen, never stay on it.
+    if (state.screen === "offline") state.screen = "idle";
     ledger.reset();
     state.lastCursor = 0;
     state.lastRevision = 0;
@@ -233,9 +241,15 @@ export function createConnectReceiver(options = {}) {
     return result;
   }
 
+  function ensurePollLoop() {
+    if (options.autoPoll === false || !running || loopPromise) return;
+    loopPromise = pollLoop().catch(() => {}).finally(() => { loopPromise = null; });
+  }
+
   async function start() {
     if (started) return startPromise;
     started = true;
+    starting = true;
     startPromise = (async () => {
       try {
         await openReceiver();
@@ -246,11 +260,13 @@ export function createConnectReceiver(options = {}) {
         state.error = { code: error.code || "UNAVAILABLE", message: "Cannot reach Rooster TV Connect. Check the network and retry." };
         emit();
         return;
+      } finally {
+        starting = false;
       }
       running = true;
       emit();
       startHeartbeat();
-      if (options.autoPoll !== false) loopPromise = pollLoop();
+      ensurePollLoop();
     })();
     return startPromise;
   }
@@ -271,21 +287,32 @@ export function createConnectReceiver(options = {}) {
   }
 
   async function recoverAuth() {
-    clearSessionTimers();
-    media.release();
-    state.session = null;
-    state.media = null;
-    state.upNext = null;
-    progress.reset();
+    if (recoverInFlight) return recoverInFlight;
+    recoverInFlight = (async () => {
+      clearSessionTimers();
+      media.release();
+      state.session = null;
+      state.media = null;
+      state.upNext = null;
+      progress.reset();
+      let recovered = false;
+      try {
+        await openReceiver();
+        state.notice = { kind: "info", message: "Reconnected to the TV service." };
+        recovered = true;
+      } catch (_) {
+        state.connection = "offline";
+        state.error = { code: "AUTH_REQUIRED", message: "The TV session ended. Trying again." };
+      }
+      setScreenForCurrentState();
+      emit();
+      return recovered;
+    })();
     try {
-      await openReceiver();
-      state.notice = { kind: "info", message: "Reconnected to the TV service." };
-    } catch (_) {
-      state.connection = "offline";
-      state.error = { code: "AUTH_REQUIRED", message: "The TV session ended. Trying again." };
+      return await recoverInFlight;
+    } finally {
+      recoverInFlight = null;
     }
-    setScreenForCurrentState();
-    emit();
   }
 
   async function stop(options = {}) {
@@ -325,10 +352,16 @@ export function createConnectReceiver(options = {}) {
   }
 
   async function resume() {
+    // pageshow fires during the initial load while start() is still opening
+    // the receiver. Reuse that start instead of opening a second generation.
+    if (starting) return startPromise;
+    // A failed start must not resume an old stored session from the offline
+    // screen. Retry the start instead.
+    if (state.screen === "offline") return retryStart();
     if (!client.getSession()) {
       started = false;
-      await start();
-      return;
+      startPromise = null;
+      return start();
     }
     running = true;
     state.connection = "online";
@@ -339,7 +372,7 @@ export function createConnectReceiver(options = {}) {
     }
     await reconcileState();
     startHeartbeat();
-    if (options.autoPoll !== false && !loopPromise) loopPromise = pollLoop();
+    ensurePollLoop();
     emit();
   }
 
@@ -462,11 +495,10 @@ export function createConnectReceiver(options = {}) {
         break;
       }
       case "paused": {
-        const wasPlaying = state.phase === "playing" || state.phase === "buffering";
         state.phase = "paused";
         const payload = progress.observe(sampleForProgress(latest, { event: "paused", state: "paused" }));
         if (payload) queueProgressEvent(payload);
-        if (wasPlaying) emit();
+        emit();
         break;
       }
       case "firstFrame": {
@@ -859,6 +891,11 @@ export function createConnectReceiver(options = {}) {
     };
     state.session = openedSession;
     state.media = media.snapshot();
+    if (state.pairing) {
+      clearTimer(pairingTimer);
+      pairingTimer = 0;
+      state.pairing = null;
+    }
     const openedResult = result && result.result ? result.result : result;
     state.phase = openedResult && openedResult.state ? openedResult.state : (playWhenReady ? "opening" : "paused");
     state.guestOwned = guest;
@@ -927,7 +964,11 @@ export function createConnectReceiver(options = {}) {
       try {
         const result = await media.setPlaying(session.sessionId, session.itemId, want);
         pendingAppliedCommandId = command.commandId;
-        if (!want) state.phase = "paused";
+        if (!want) {
+          state.phase = "paused";
+          if (state.media) state.media = media.snapshot() || state.media;
+          emit();
+        }
         return result;
       } catch (error) {
         return rejectedReceipt(error.code || "STALE_STATE", "The TV is on another item.");
@@ -1174,6 +1215,10 @@ export function createConnectReceiver(options = {}) {
       })      .then(async (payload) => {
         failureCount = 0;
         state.connection = "online";
+        if (!state.session && (state.phase === "reconnecting" || state.screen === "offline")) {
+          setScreenForCurrentState();
+          emit();
+        }
         await handleInboxPayload(payload);
         if (Array.isArray(payload.prompts) && payload.prompts.length > 0 &&
             (!Array.isArray(payload.commands) || payload.commands.length === 0)) {
@@ -1186,9 +1231,12 @@ export function createConnectReceiver(options = {}) {
         state.connection = "offline";
         const code = error && error.code;
         if (code === "AUTH_REQUIRED" || code === "STALE_STATE") {
-          await recoverAuth();
-          resolve({ ok: true, recovered: true });
-          return;
+          const recovered = await recoverAuth();
+          if (recovered) {
+            failureCount = 0;
+            resolve({ ok: true, recovered: true });
+            return;
+          }
         }
         if (code === "OCCUPIED") {
           await sleep(1500);
@@ -1208,7 +1256,13 @@ export function createConnectReceiver(options = {}) {
   }
 
   async function retryStart() {
-    if (running) return resume();
+    if (running && state.screen !== "offline") return resume();
+    if (running) {
+      running = false;
+      clearTimer(heartbeatTimer);
+      heartbeatTimer = 0;
+      abortActiveRequests();
+    }
     started = false;
     startPromise = null;
     return start();
@@ -1388,18 +1442,31 @@ export function createConnectReceiver(options = {}) {
   async function endGuestSession() {
     try {
       const result = await client.revokeAccess("guest");
-      clearSessionTimers();
-      media.release();
-      state.session = null;
-      state.media = null;
-      state.upNext = null;
-      state.prompts = [];
-      state.guestOwned = false;
-      state.infoVisible = false;
-      updateGuestGate(result && result.guestGate === true);
-      progress.reset();
+      const gate = result && result.guestGate === true;
+      // Revoking guest access must not stop an active member viewing session.
+      // The service keeps that session when it reports guestGate=false.
+      const memberContinues = Boolean(state.session) && state.guestOwned !== true &&
+        state.session.guestOwned !== true && !gate;
+      if (!memberContinues) {
+        clearSessionTimers();
+        media.release();
+        state.session = null;
+        state.media = null;
+        state.upNext = null;
+        state.guestOwned = false;
+        state.infoVisible = false;
+        state.info = null;
+        state.tracks = { audio: [], subtitles: [], revision: 0, audioTrackId: null, subtitleTrackId: null };
+        progress.reset();
+      }
+      // Guest requests are cancelled on the service; member prompts stay valid.
+      state.prompts = state.prompts.filter((prompt) => !prompt.requester || prompt.requester.kind !== "guest");
+      updateGuestGate(gate);
       setScreenForCurrentState();
-      state.notice = { kind: "info", message: "Guest session ended." };
+      state.notice = {
+        kind: "info",
+        message: memberContinues ? "Guest access ended. Playback continues." : "Guest session ended."
+      };
       emit();
       return appliedReceipt(result);
     } catch (error) {
@@ -1810,6 +1877,23 @@ export function createConnectReceiver(options = {}) {
       storage.clearSession();
       storage.setGuestGate(false);
     }
+    // A removed TV leaves the account: clear local account access so the next
+    // open is guest-only until a person signs in again on this TV.
+    if (auth && typeof auth.signOut === "function") {
+      try {
+        await auth.signOut();
+      } catch (_) {
+        if (typeof auth.clearLocalSession === "function") {
+          try { auth.clearLocalSession(); } catch (_) {}
+        }
+      }
+    } else if (storage) {
+      if (typeof storage.clearAccountSession === "function") storage.clearAccountSession();
+      if (typeof storage.clearActiveProfile === "function") storage.clearActiveProfile();
+      if (typeof storage.clearAccountToken === "function") storage.clearAccountToken();
+    }
+    state.accountSignedIn = false;
+    state.account.signIn = null;
     running = false;
     abortActiveRequests();
     emit();

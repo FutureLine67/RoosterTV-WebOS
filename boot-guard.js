@@ -197,16 +197,17 @@
       return;
     }
     launchMode = readLaunchMode();
-    // The RoosterTV video already owns the animation. Keep the branded
-    // wordmark beneath it and respect disabled, reduced and static modes.
+    // The RoosterTV video already owns the animation. Keep it in animate and
+    // static modes: older TV engines still play the short MP4. Skip it only
+    // when the splash is off or the launch opens content (including reduced motion).
     if (document.getElementById("app-opening")) {
       if (window.NuvioOpening) {
-        if (launchMode === "animate") {
-          removeSplash();
-          window.NuvioOpening.play();
-        } else {
+        if (launchMode === "plain" || launchMode === "off") {
           window.NuvioOpening.skip();
           if (launchMode === "off") removeSplash();
+        } else {
+          removeSplash();
+          window.NuvioOpening.play();
         }
       }
       return;

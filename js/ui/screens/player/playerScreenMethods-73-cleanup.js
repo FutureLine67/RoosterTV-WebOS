@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
+import { unregisterConnectPlayerScreen } from "../../../integrations/connectPlayerHost.js";
 
 export function createPlayerScreenMethods73() {
   const { PlayerController, streamRepository, TrackingScrobbleService, UsenetResolver, ENGINEFS_NAVIGATION_CLEANUP_GRACE_MS } = internals;
@@ -13,6 +14,9 @@ export function createPlayerScreenMethods73() {
       }
     },
     cleanup() {
+      if (this.connectPlayback) {
+        unregisterConnectPlayerScreen(this);
+      }
       this.closeStreamInfo({ restore: false });
       this.stopPlayerStatsHud?.();
       this.stopTrackingBeforeTeardown();

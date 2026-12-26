@@ -1035,32 +1035,35 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
   assert.deepEqual(readConnectProductArgs([], { NUVIO_CONNECT_PRODUCT: "full" }, PRODUCT_CONNECT), { product: PRODUCT_FULL, explicit: true });
   assert.deepEqual(readConnectProductArgs([], {}, PRODUCT_FULL), { product: PRODUCT_FULL, explicit: false });
 
+  // Connect-only ships the full app code and player, but no source maps.
   assert.equal(connectOnlyDistFileAllowed("connect/receiver.bundle.js"), true);
-  assert.equal(connectOnlyDistFileAllowed("connect/full-boot.js"), false);
+  assert.equal(connectOnlyDistFileAllowed("connect/full-boot.js"), true);
   assert.equal(connectOnlyDistFileAllowed("css/connect.css"), true);
-  assert.equal(connectOnlyDistFileAllowed("css/bundle.css"), false);
-  assert.equal(connectOnlyDistFileAllowed("app.bundle.js"), false);
+  assert.equal(connectOnlyDistFileAllowed("css/bundle.css"), true);
+  assert.equal(connectOnlyDistFileAllowed("app.bundle.js"), true);
+  assert.equal(connectOnlyDistFileAllowed("js/app.js"), true);
   assert.equal(connectOnlyDistFileAllowed("assets/libs/hls.min.js"), true);
   assert.equal(connectOnlyDistFileAllowed("assets/brand/rooster-tv-opening.mp4"), true);
-  assert.equal(connectOnlyDistFileAllowed("assets/brand/splash.webp"), false);
-  assert.equal(connectOnlyDistFileAllowed("assets/libs/webOSTV.js"), false);
-  assert.equal(shouldCopyDistFile("app.bundle.js", PRODUCT_CONNECT), false);
+  assert.equal(connectOnlyDistFileAllowed("assets/brand/splash.webp"), true);
+  assert.equal(connectOnlyDistFileAllowed("assets/libs/webOSTV.js"), true);
+  assert.equal(connectOnlyDistFileAllowed("app.bundle.js.map"), false);
+  assert.equal(shouldCopyDistFile("app.bundle.js", PRODUCT_CONNECT), true);
   assert.equal(shouldCopyDistFile("app.bundle.legacy.js", PRODUCT_FULL), true);
-  assert.equal(shouldCopyDistFile("js/app.js", PRODUCT_CONNECT), false);
+  assert.equal(shouldCopyDistFile("js/app.js", PRODUCT_CONNECT), true);
+  assert.equal(shouldCopyDistFile("app.bundle.js.map", PRODUCT_CONNECT), false);
   assert.equal(shouldCopyDistDir("assets/libs", PRODUCT_CONNECT), true);
   assert.equal(shouldCopyDistDir("assets/brand", PRODUCT_CONNECT), true);
   assert.equal(shouldCopyDistFile("assets/brand/rooster-tv-opening.mp4", PRODUCT_CONNECT), true);
-  assert.equal(shouldCopyDistFile("assets/brand/app_icon_original.png", PRODUCT_CONNECT), false);
+  assert.equal(shouldCopyDistFile("assets/brand/app_icon_original.png", PRODUCT_CONNECT), true);
 
-  assert.doesNotThrow(() => assertConnectOnlyPackage([
-    "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "css/connect.css", "index.html"
-  ]));
-  assert.throws(() => assertConnectOnlyPackage([
-    "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "css/connect.css", "index.html", "app.bundle.js"
-  ]), /full-app file/);
-  assert.throws(() => assertConnectOnlyPackage([
-    "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "css/connect.css", "index.html", "connect/full-boot.js"
-  ]), /full-boot/);
+  const playerFiles = [
+    "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "connect/full-boot.js",
+    "css/connect.css", "css/bundle.css", "app.bundle.js", "app.bundle.legacy.js", "core-js.bundle.js", "index.html"
+  ];
+  assert.doesNotThrow(() => assertConnectOnlyPackage(playerFiles));
+  assert.throws(() => assertConnectOnlyPackage(playerFiles.filter((file) => file !== "connect/full-boot.js")), /full-boot/);
+  assert.throws(() => assertConnectOnlyPackage(playerFiles.filter((file) => file !== "app.bundle.js")), /app\.bundle\.js/);
+  assert.throws(() => assertConnectOnlyPackage([...playerFiles, "app.bundle.js.map"]), /source map/);
 
   assert.equal(webOsAppIdentity(PRODUCT_CONNECT).appId, "cc.nolanslab.roostertv.connect");
   assert.equal(webOsAppIdentity(PRODUCT_CONNECT).title, "Rooster TV Connect");

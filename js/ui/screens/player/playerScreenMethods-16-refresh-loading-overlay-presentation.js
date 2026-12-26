@@ -272,6 +272,7 @@ export function createPlayerScreenMethods16() {
           });
           this.renderSourcesPanel();
           this.updateUiTick();
+          this.connectPlaybackNotify?.("error", { code: "EXPIRED", state: "error" });
         }
       } else {
         // A user can select an already expired source while another source is

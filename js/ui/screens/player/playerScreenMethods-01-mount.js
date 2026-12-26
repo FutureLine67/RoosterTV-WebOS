@@ -8,6 +8,7 @@ import { suspendIdleArtworkWorkers, suspendIdleHomeArtworkWorkers } from "../../
 /* global __NUVIO_APP_VERSION__ */
 import * as internals from "./playerScreenContext.js";
 import { initializePlayerMountState } from "./playerMountStateInitialization.js";
+import { registerConnectPlayerScreen, notifyConnectPlayerEvent } from "../../../integrations/connectPlayerHost.js";
 
 export function createPlayerScreenMethods01() {
   const {
@@ -91,6 +92,27 @@ export function createPlayerScreenMethods01() {
         }
       }
       this.params = params;
+      // Connect playback (full product) runs in this Nuvio player screen. The
+      // session marker is in memory only; state goes back to the receiver
+      // through the bridge and remote keys use the normal player UI.
+      this.connectPlayback = null;
+      if (params?.connectPlayback && typeof params.connectPlayback === "object") {
+        const sessionId = String(params.connectPlayback.sessionId || "").trim();
+        const itemId = String(params.connectPlayback.itemId || "").trim();
+        if (sessionId && itemId) {
+          this.connectPlayback = {
+            sessionId,
+            itemId,
+            trackRevision: 0,
+            lastTickAt: 0,
+            firstFrameSent: false,
+            pauseOnStart: params.connectPlayback.playWhenReady === false,
+            pauseApplied: false,
+            closing: false
+          };
+          registerConnectPlayerScreen(this);
+        }
+      }
       this.streamLinkCacheProfileId = activeStreamLinkProfile();
       // Android: a link reopened from the reuse-last-link cache is fetched again after an error.
       this.linkCacheSourceUrl = params?.fromLinkCache ? String(params.streamUrl || "").trim() || null : null;
@@ -336,6 +358,10 @@ export function createPlayerScreenMethods01() {
         this.tickTimer = setInterval(() => this.requestUiTick(), 1000);
         this.startSkipIntervalCheckTimer();
         this.endedHandler = () => {
+          if (this.connectPlayback) {
+            this.connectPlaybackNotify?.("ended", { state: "ended" });
+            return;
+          }
           if (PlayerController.isLivePlaybackItemType?.()) {
             return;
           }
@@ -348,6 +374,256 @@ export function createPlayerScreenMethods01() {
         this.updateLoadingVisibility();
         this.setControlsVisible(false);
       }
+    },
+    connectPlaybackStatePayload() {
+      const paused = Boolean(this.getPlaybackControlPaused?.());
+      const positionMs = Math.max(0, Math.round(Number(this.getPlaybackCurrentSeconds?.() || 0) * 1000));
+      const durationMs = Math.max(0, Math.round(Number(this.getPlaybackDurationSeconds?.() || 0) * 1000));
+      return {
+        state: paused ? "paused" : "playing",
+        positionMs,
+        durationMs: durationMs > 0 ? durationMs : null,
+        seekable: !this.isLivePlayback?.() || durationMs > 5000
+      };
+    },
+    connectPlaybackTracksPayload() {
+      const audio = [];
+      const audioEntries = typeof this.getAudioEntries === "function" ? this.getAudioEntries() : [];
+      (audioEntries || []).forEach((entry, index) => {
+        if (!entry) return;
+        audio.push({
+          id: `audio-${index}`,
+          label: String(entry.label || entry.track?.language || entry.track?.name || `Audio ${index + 1}`).slice(0, 80),
+          active: Boolean(entry.selected)
+        });
+      });
+      const subtitles = [];
+      const options = typeof this.collectSubtitleOptionItems === "function" ? this.collectSubtitleOptionItems() : [];
+      (options || []).forEach((option, index) => {
+        if (!option) return;
+        const isOff = option.id === "subtitle-off" || option.sourceType === "off";
+        subtitles.push({
+          id: isOff ? "s-0" : `sub-${index}`,
+          label: String(option.title || option.languageLabel || (isOff ? "Off" : `Subtitle ${index}`)).slice(0, 80),
+          active: Boolean(option.selected),
+          ...(isOff ? { off: true } : {})
+        });
+      });
+      if (!subtitles.some((track) => track.off)) {
+        subtitles.unshift({
+          id: "s-0",
+          label: "Off",
+          active: !subtitles.some((track) => track.active),
+          off: true
+        });
+      }
+      const activeAudio = audio.find((track) => track.active) || null;
+      const activeSubtitle = subtitles.find((track) => track.active && !track.off) || null;
+      const session = this.connectPlayback;
+      const trackRevision = Number(session?.trackRevision || 0) + 1;
+      if (session) {
+        session.trackRevision = trackRevision;
+        session.audioTrackId = activeAudio ? activeAudio.id : null;
+        session.subtitleTrackId = activeSubtitle ? activeSubtitle.id : null;
+      }
+      return {
+        tracks: { audio, subtitles },
+        trackRevision,
+        audioTrackId: activeAudio ? activeAudio.id : null,
+        subtitleTrackId: activeSubtitle ? activeSubtitle.id : null
+      };
+    },
+    connectPlaybackNotify(type, data = {}) {
+      const session = this.connectPlayback;
+      if (!session || session.closing) return;
+      if (type === "tick") {
+        const nowMs = Date.now();
+        if (nowMs - Number(session.lastTickAt || 0) < 1000) return;
+        session.lastTickAt = nowMs;
+      }
+      let eventType = type;
+      if (type === "playing" && !session.firstFrameSent) {
+        session.firstFrameSent = true;
+        eventType = "firstFrame";
+      }
+      notifyConnectPlayerEvent(this, eventType, { ...this.connectPlaybackStatePayload(), ...data });
+      if (
+        session.pauseOnStart &&
+        !session.pauseApplied &&
+        (eventType === "firstFrame" || eventType === "playing") &&
+        !this.getPlaybackControlPaused?.()
+      ) {
+        session.pauseApplied = true;
+        this.togglePauseLocally?.({ focusControls: false });
+      }
+    },
+    connectPlaybackExit(reason = "stopped", options = {}) {
+      const session = this.connectPlayback;
+      if (!session || session.closing) return;
+      session.closing = true;
+      const win = globalThis;
+      const receiver = win && win.NuvioConnect ? win.NuvioConnect.receiver : null;
+      const finish = () => {
+        try {
+          win.location.href = "index.html";
+        } catch (_) {}
+      };
+      let stopPromise = null;
+      if (!options.fromReceiver && !options.fromHost && receiver && typeof receiver.stopPlayback === "function") {
+        try {
+          stopPromise = Promise.resolve(receiver.stopPlayback());
+        } catch (_) {
+          stopPromise = null;
+        }
+      }
+      if (stopPromise && typeof stopPromise.finally === "function") {
+        stopPromise.catch(() => {}).finally(() => win.setTimeout(finish, 60));
+        win.setTimeout(finish, 1600);
+        return;
+      }
+      win.setTimeout(finish, 60);
+    },
+    async connectPlaybackControl(action, args = {}) {
+      if (!this.connectPlayback) {
+        return { status: "failed", error: { code: "STALE_STATE", message: "Nothing is playing on the TV." } };
+      }
+      if (action === "setPlaying") {
+        const want = args.playing === true;
+        const paused = Boolean(this.getPlaybackControlPaused?.());
+        if (want === paused) {
+          this.togglePauseLocally({ focusControls: false });
+        }
+        const state = want ? "playing" : "paused";
+        this.connectPlaybackNotify(state, { state });
+        return { status: "applied", result: { playing: want, state } };
+      }
+      if (action === "seekTo") {
+        if (this.isLivePlayback?.()) {
+          return { status: "rejected", error: { code: "NOT_ALLOWED", message: "This live stream cannot seek." } };
+        }
+        const targetMs = Math.max(0, Math.round(Number(args.positionMs) || 0));
+        const didSeek = this.seekPlaybackSeconds(targetMs / 1000);
+        if (!didSeek) {
+          return { status: "rejected", error: { code: "NOT_ALLOWED", message: "This stream cannot seek." } };
+        }
+        return { status: "applied", result: { positionMs: targetMs } };
+      }
+      if (action === "goLive") {
+        if (!this.isLivePlayback?.()) {
+          return { status: "rejected", error: { code: "NOT_ALLOWED", message: "This item is not live." } };
+        }
+        const durationSeconds = Number(this.getPlaybackDurationSeconds?.() || 0);
+        if (durationSeconds > 0) {
+          this.seekPlaybackSeconds(Math.max(0, durationSeconds - 1));
+        }
+        return { status: "applied", result: { live: true } };
+      }
+      if (action === "showInfo") {
+        this.showStreamInfo?.();
+        return { status: "applied", result: { visible: true, info: null } };
+      }
+      if (action === "dismissInfo") {
+        this.closeStreamInfo?.({ restore: false });
+        return { status: "applied", result: { visible: false } };
+      }
+      if (action === "setAudioTrack") {
+        return this.connectPlaybackSetAudioTrack(args.trackId);
+      }
+      if (action === "setSubtitleTrack") {
+        return this.connectPlaybackSetSubtitleTrack(args.trackId);
+      }
+      if (action === "refreshDescriptor") {
+        return this.connectPlaybackRefresh(args);
+      }
+      if (action === "stop") {
+        this.connectPlaybackExit("stopped", { fromReceiver: true });
+        return { status: "applied", result: { stopped: true } };
+      }
+      return { status: "failed", error: { code: "INVALID_REQUEST", message: "This TV does not support that action." } };
+    },
+    connectPlaybackSetAudioTrack(trackId) {
+      const entries = typeof this.getAudioEntries === "function" ? this.getAudioEntries() : [];
+      const index = (entries || []).findIndex(
+        (entry, position) => `audio-${position}` === String(trackId || "") || (entry && entry.id === trackId)
+      );
+      if (index < 0) {
+        return { status: "rejected", error: { code: "STALE_STATE", message: "That audio track is not available." } };
+      }
+      const entry = entries[index];
+      if (entry && entry.supported === false) {
+        return { status: "rejected", error: { code: "NOT_ALLOWED", message: "This audio track is not supported on this TV." } };
+      }
+      this.applyAudioTrack(index, { rememberSelection: true });
+      const payload = this.connectPlaybackTracksPayload();
+      this.connectPlaybackNotify("trackChanged", payload);
+      return {
+        status: "applied",
+        result: {
+          audioTrackId: payload.audioTrackId,
+          trackRevision: payload.trackRevision,
+          audioTracks: payload.tracks.audio
+        }
+      };
+    },
+    connectPlaybackSetSubtitleTrack(trackId) {
+      const options = typeof this.collectSubtitleOptionItems === "function" ? this.collectSubtitleOptionItems() : [];
+      const wanted = trackId === null || trackId === undefined || trackId === "" ? "s-0" : String(trackId);
+      const option = (options || []).find((entry, index) => {
+        const isOff = entry && (entry.id === "subtitle-off" || entry.sourceType === "off");
+        return (isOff ? "s-0" : `sub-${index}`) === wanted;
+      });
+      if (!option) {
+        return { status: "rejected", error: { code: "STALE_STATE", message: "That subtitle track is not available." } };
+      }
+      if (option.id === "subtitle-off" || option.sourceType === "off") {
+        this.applySubtitleEntry(option.entry);
+      } else {
+        this.selectSubtitleOption(option, { focusOptions: false });
+      }
+      const payload = this.connectPlaybackTracksPayload();
+      this.connectPlaybackNotify("trackChanged", payload);
+      return {
+        status: "applied",
+        result: {
+          subtitleTrackId: payload.subtitleTrackId,
+          trackRevision: payload.trackRevision,
+          subtitles: payload.tracks.subtitles
+        }
+      };
+    },
+    async connectPlaybackRefresh(args = {}) {
+      const descriptor = args && args.descriptor && typeof args.descriptor === "object" ? args.descriptor : null;
+      const url = descriptor && typeof descriptor.url === "string" ? descriptor.url.trim() : "";
+      if (!/^https:\/\//i.test(url)) {
+        return { status: "failed", error: { code: "UNSUPPORTED_MEDIA", message: "The stream link is not valid." } };
+      }
+      const candidate = this.getCurrentStreamCandidate?.() || null;
+      const headers = descriptor.headers && typeof descriptor.headers === "object" ? { ...descriptor.headers } : null;
+      if (candidate) {
+        candidate.url = url;
+        if (headers) {
+          candidate.behaviorHints = { ...(candidate.behaviorHints || {}), proxyHeaders: { request: headers } };
+          candidate.raw = { ...(candidate.raw || {}), behaviorHints: candidate.behaviorHints };
+        }
+      }
+      const currentSeconds = Number(this.getPlaybackCurrentSeconds?.() || 0);
+      const wasPaused = Boolean(this.getPlaybackControlPaused?.());
+      this.activePlaybackUrl = url;
+      this.pendingPlaybackRestore =
+        currentSeconds > 0.5
+          ? { timeSeconds: currentSeconds, paused: wasPaused, attempts: 0, lastAttemptAt: 0 }
+          : null;
+      try {
+        const started = this.startPlayerControllerPlayback(
+          url,
+          typeof this.buildPlaybackContext === "function" ? this.buildPlaybackContext(candidate) : {},
+          { mountToken: this.playerMountToken, sourceCandidate: candidate }
+        );
+        Promise.resolve(started).catch(() => {});
+      } catch (_) {
+        return { status: "failed", error: { code: "UNAVAILABLE", message: "The TV could not refresh the stream." } };
+      }
+      return { status: "applied", result: { refreshed: true } };
     }
   };
 }

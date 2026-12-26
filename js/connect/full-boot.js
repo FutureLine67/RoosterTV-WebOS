@@ -86,28 +86,41 @@ async function completeProfileSelection(win, profileId) {
   }
 }
 
+function hideConnectRoot(doc) {
+  const boot = doc.getElementById && doc.getElementById("nv-connect-boot");
+  if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
+  const root = doc.getElementById && doc.getElementById("nv-connect-root");
+  if (root && root.style) root.style.display = "none";
+}
+
 export function startFullApp(options = {}) {
   const win = options.win || (typeof window !== "undefined" ? window : null);
   const doc = options.doc || (win && win.document);
   if (!win || !doc) return false;
   const product = win.__NUVIO_CONNECT_PRODUCT__ === "connect" ? "connect" : "full";
-  if (product !== "full") return false;
+  // Connect-only packages hide the full app UI, but the Connect player boot
+  // (options.connectPlayback) may still open the full app player.
+  if (product !== "full" && options.connectPlayback !== true) return false;
   // Fixed in-package return destination; never derived from media data.
   const returnPath = "index.html";
   ensureStylesheet(doc, "css/bundle.css", "nv-full-bundle-css");
   const existing = doc.getElementById("nv-return-connect");
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-  const back = doc.createElement("button");
-  back.id = "nv-return-connect";
-  back.type = "button";
-  back.textContent = "Return to Connect";
-  back.setAttribute("aria-label", "Return to Connect");
-  back.setAttribute("data-return-connect", "1");
-  back.style.cssText = "position:fixed;top:16px;right:16px;z-index:2147483600;padding:10px 18px;background:#111820;color:#fff;border:2px solid #ffb15c;border-radius:8px;font-size:16px;cursor:pointer;";
-  back.onclick = function onReturnClick() {
-    win.location.assign(returnPath);
-  };
-  (doc.body || doc.documentElement).appendChild(back);
+  // Connect playback opens the Nuvio player directly and returns to Connect
+  // through its own exit path, so the manual button is not added there.
+  if (options.connectPlayback !== true) {
+    const back = doc.createElement("button");
+    back.id = "nv-return-connect";
+    back.type = "button";
+    back.textContent = "Return to Connect";
+    back.setAttribute("aria-label", "Return to Connect");
+    back.setAttribute("data-return-connect", "1");
+    back.style.cssText = "position:fixed;top:16px;right:16px;z-index:2147483600;padding:10px 18px;background:#111820;color:#fff;border:2px solid #ffb15c;border-radius:8px;font-size:16px;cursor:pointer;";
+    back.onclick = function onReturnClick() {
+      win.location.assign(returnPath);
+    };
+    (doc.body || doc.documentElement).appendChild(back);
+  }
 
   // Full-app profile selection bridge: used only after local input in the
   // combined product. Connect-only packages do not contain this script.
@@ -142,6 +155,29 @@ export function startFullApp(options = {}) {
   return true;
 }
 
+// Connect playback handoff: the receiver keeps running in this page and the
+// full app opens its own Nuvio player for the direct stream. The bounded
+// request is kept in memory only (never in the URL, registry or logs).
+export function startConnectPlayback(request) {
+  const win = typeof window !== "undefined" ? window : null;
+  const doc = win && win.document;
+  if (!win || !doc || !request || typeof request !== "object") return false;
+  const bridge = win.NuvioConnectPlayerBridge;
+  if (bridge && typeof bridge.open === "function") {
+    try {
+      Promise.resolve(bridge.open(request)).catch(() => {});
+    } catch (_) {}
+    return true;
+  }
+  win.NuvioConnectPendingPlayback = request;
+  hideConnectRoot(doc);
+  if (!win.__NUVIO_CONNECT_FULL_STARTING__) {
+    win.__NUVIO_CONNECT_FULL_STARTING__ = true;
+    startFullApp({ win, doc, connectPlayback: true });
+  }
+  return true;
+}
+
 if (typeof window !== "undefined") {
-  window.NuvioConnectFullBoot = { start: startFullApp };
+  window.NuvioConnectFullBoot = { start: startFullApp, startConnectPlayback };
 }

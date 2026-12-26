@@ -4,7 +4,6 @@
 
 import "./polyfills.js";
 import {
-  CONNECT_PRODUCT_CONNECT,
   CONNECT_PRODUCT_FULL,
   resolveConnectApiBase,
   resolveConnectProduct
@@ -13,7 +12,7 @@ import { createConnectStorage } from "./storage.js";
 import { createConnectTransport } from "./transport.js";
 import { createConnectClient } from "./client.js";
 import { createConnectAuth } from "./auth.js";
-import { createMediaEngine } from "./media.js";
+import { createConnectPlayerMedia } from "./playerBridge.js";
 import { createConnectReceiver } from "./receiver.js";
 import { createConnectUI } from "./ui.js";
 
@@ -91,15 +90,13 @@ export async function bootConnect(options = {}) {
     platform,
     deviceName: tvName
   });
-  const media = options.media || createMediaEngine({
-    win,
-    doc,
-    platform,
-    container: videoHost,
-    onEvent: (event) => {
-      if (receiver) receiver._internal.handleMediaEvent(event);
-    }
-  });
+  // Both products play Connect sessions in the full app's Nuvio player. The
+  // receiver keeps the phone protocol and event reporting. Connect-only
+  // packages hide the full app UI but still load its player for playback.
+  const mediaEventSink = (event) => {
+    if (receiver) receiver._internal.handleMediaEvent(event);
+  };
+  const media = options.media || createConnectPlayerMedia({ win, doc, platform, onEvent: mediaEventSink });
   const receiver = options.receiver || createConnectReceiver({
     win,
     client,
@@ -130,6 +127,7 @@ export async function bootConnect(options = {}) {
     videoHost,
     receiver,
     product,
+    playerOverlay: true,
     onOpenFull: (reason) => {
       if (product !== CONNECT_PRODUCT_FULL) return;
       const suffix = reason === "profileSelection" ? "&profile=select" : "";

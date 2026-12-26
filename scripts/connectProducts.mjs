@@ -1,5 +1,6 @@
-// Product rules for the two lightweight-family TV builds:
-//   connect = Connect only (receiver graph only, no full app code)
+// Product rules for the two TV builds:
+//   connect = Connect only (cold-launches Connect; ships the full app code and
+//             player for Connect playback, but hides the full app UI)
 //   full    = Connect + Full (receiver first, deferred full app on request)
 // Shared by webOS and Tizen packaging and their tests.
 
@@ -21,27 +22,6 @@ export const CONNECT_ONLY_FILES = [
   "assets/libs/qrcode-generator.js"
 ];
 export const CONNECT_ONLY_PREFIXES = ["connect/"];
-
-function isConnectOnlyResourcePath(rel) {
-  // Compatibility strings and theme values only. Full-app translation bundles
-  // (res/i18n) are excluded from Connect only.
-  return /^res\/values(?:-[a-z0-9-]+)?\//.test(rel);
-}
-
-export const CONNECT_ONLY_FORBIDDEN_PATTERNS = [
-  /^app\.bundle(?:\.legacy)?\.js(?:\.map)?$/,
-  /^core-js(?:\.legacy)?\.bundle\.js$/,
-  /^css\/bundle\.css$/,
-  /^js\//,
-  /^youtube-proxy\.html$/,
-  /^update-loader\.js$/,
-  /^update\.json$/,
-  /^assets\/runtime\/plugin-worker\.js$/,
-  /^assets\/libs\/quickjs/,
-  /^assets\/libs\/webOSTV\.js$/,
-  /^services\//,
-  /\.map$/
-];
 
 export function normalizeConnectProduct(value, fallback = PRODUCT_FULL) {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
@@ -76,14 +56,13 @@ export function normalizeRelativePath(relative) {
   return String(relative || "").replace(/\\/g, "/").replace(/^\.?\//, "");
 }
 
+// Connect only ships the full app code so it can use the full player. Source
+// maps stay out of the package; the full app UI is hidden at runtime instead.
 export function connectOnlyDistFileAllowed(relative) {
   const rel = normalizeRelativePath(relative);
   if (!rel) return false;
-  // full-boot.js is the explicit full-app loader. Connect only never ships it.
-  if (rel === "connect/full-boot.js" || rel.endsWith(".map")) return false;
-  if (CONNECT_ONLY_FILES.includes(rel)) return true;
-  if (isConnectOnlyResourcePath(rel)) return true;
-  return CONNECT_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix));
+  if (rel.endsWith(".map")) return false;
+  return true;
 }
 
 export function shouldCopyDistFile(relative, product) {
@@ -94,30 +73,33 @@ export function shouldCopyDistFile(relative, product) {
 
 export function shouldCopyDistDir(relative, product) {
   const rel = normalizeRelativePath(relative);
-  if (product !== PRODUCT_CONNECT || !rel) return true;
-  const withSlash = `${rel}/`;
-  if (rel === "res" || rel === "res/values" || /^res\/values-[a-z0-9-]+$/.test(rel)) return true;
-  if (CONNECT_ONLY_PREFIXES.some((prefix) => prefix.startsWith(withSlash) || prefix === withSlash)) return true;
-  return CONNECT_ONLY_FILES.some((file) => file.startsWith(withSlash));
+  if (!rel) return true;
+  if (product !== PRODUCT_CONNECT) return true;
+  return true;
 }
 
 export function assertConnectOnlyPackage(files) {
   const list = files.map(normalizeRelativePath);
-  for (const file of list) {
-    const forbidden = CONNECT_ONLY_FORBIDDEN_PATTERNS.some((pattern) => pattern.test(file));
-    if (forbidden) {
-      throw new Error(`Connect only package contains a full-app file: ${file}`);
+  const required = [
+    "connect/receiver.bundle.js",
+    "connect/receiver.bundle.legacy.js",
+    "connect/full-boot.js",
+    "css/connect.css",
+    "css/bundle.css",
+    "app.bundle.js",
+    "app.bundle.legacy.js",
+    "core-js.bundle.js",
+    "index.html"
+  ];
+  for (const file of required) {
+    if (!list.includes(file)) {
+      throw new Error(`Connect only package is missing required file: ${file}`);
     }
   }
-  const hasModern = list.includes("connect/receiver.bundle.js");
-  const hasLegacy = list.includes("connect/receiver.bundle.legacy.js");
-  const hasCss = list.includes("css/connect.css");
-  const hasIndex = list.includes("index.html");
-  if (!hasModern || !hasLegacy || !hasCss || !hasIndex) {
-    throw new Error("Connect only package is missing required receiver files.");
-  }
-  if (list.includes("connect/full-boot.js")) {
-    throw new Error("Connect only package must not include full-boot.js.");
+  for (const file of list) {
+    if (file.endsWith(".map")) {
+      throw new Error(`Connect only package must not include source map: ${file}`);
+    }
   }
   return true;
 }
@@ -232,7 +214,7 @@ export function buildWebOsConnectIndexHtml({
     minChrome: compatibilityPolicy.legacyChromiumVersion,
     requiredLabel: `LG webOS ${compatibilityPolicy.webOsRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.webOsSupportYear}+)`
   });
-  const webOsScriptTag = !connectOnly && webOsScriptPath
+  const webOsScriptTag = webOsScriptPath
     ? `  <script src="${webOsScriptPath}"></script>\n` : "";
   const pluginFlags = !connectOnly && pluginServiceId
     ? `  <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${pluginServiceId}";</script>\n`

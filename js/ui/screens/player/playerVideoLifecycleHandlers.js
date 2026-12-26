@@ -45,6 +45,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     }
     this.schedulePlaybackStallGuard();
     this.updateUiTick();
+    this.connectPlaybackNotify?.("buffering", { state: "buffering" });
   };
 
   const onPlaying = () => {
@@ -65,6 +66,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
       this.loadingVisible = true;
     }
     this.playbackRecoveryActive = false;
+    this.connectPlaybackNotify?.("playing", { state: "playing" });
     void recordLiveGuideHistory(this);
     this.playbackRecoveryAttempts = 0;
     const usenetCandidate = this.getCurrentStreamCandidate?.();
@@ -221,6 +223,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.updateUiTick();
     this.renderControlButtons();
     this.schedulePauseOverlay();
+    this.connectPlaybackNotify?.("paused", { state: "paused" });
   };
 
   // High-frequency sources coalesce; one-shot lifecycle events keep the direct tick.
@@ -260,6 +263,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.renderHtmlSubtitleOverlayAtCurrentTime();
     this.updateMediaSessionPositionState();
     requestCoalescedUiTick();
+    this.connectPlaybackNotify?.("tick", {});
   };
 
   const onProgress = () => {
@@ -357,6 +361,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.renderHtmlSubtitleOverlayAtCurrentTime();
     this.updateMediaSessionPositionState();
     this.updateUiTick();
+    this.connectPlaybackNotify?.("seekSettled", {});
   };
 
   const onTrackListChanged = () => {
@@ -378,6 +383,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
       this.clearTrackDiscoveryTimer();
       this.refreshTrackDialogs();
     }
+    this.connectPlaybackNotify?.("trackChanged", this.connectPlaybackTracksPayload?.() || {});
   };
 
   return {

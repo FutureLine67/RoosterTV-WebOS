@@ -259,6 +259,12 @@ export function createPlayerScreenMethods21() {
       this.playerFallbackNavigationInFlight = false;
     },
     navigateBackToStreamScreen({ forceDetail = false, forceSourceList = false } = {}) {
+      // Connect playback leaves the Nuvio player back to the Connect receiver
+      // instead of opening a catalog detail or Home route.
+      if (this.connectPlayback) {
+        this.connectPlaybackExit?.("stopped");
+        return "history";
+      }
       if (this.playerBackNavigationInProgress) {
         if (Router.pendingHistoryReturn || Router.pendingPostPlayNavigation || this.playerFallbackNavigationInFlight) {
           // The first Back already requested the browser pop or fallback route

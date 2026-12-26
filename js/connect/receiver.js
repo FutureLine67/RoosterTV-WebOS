@@ -710,6 +710,13 @@ export function createConnectReceiver(options = {}) {
     setScreenForCurrentState();
     emit();
     reconcileState();
+    // Full-product playback ran in the Nuvio player: close it now that the
+    // session is final on the service, so the TV returns to Connect UI.
+    if (typeof media.onSessionFinalized === "function") {
+      try {
+        media.onSessionFinalized(session.sessionId, session.itemId);
+      } catch (_) {}
+    }
   }
 
   async function stopPlayback() {

@@ -2,7 +2,7 @@
   "name": "nuvio-tv-smart",
   "private": true,
   "type": "module",
-  "version": "1.6.28",
+  "version": "1.6.29",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0"
   },
@@ -31,7 +31,7 @@
     "package:webos:720": "npm run build && node ./scripts/package-webos.mjs --resolution=1280x720",
     "package:webos:connect": "npm run build && node ./scripts/package-webos.mjs --product=connect",
     "package:webos:full": "npm run build && node ./scripts/package-webos.mjs --product=full",
-    "test:connect": "node --test scripts/test-connect-receiver.mjs scripts/test-connect-account.mjs scripts/test-connect-remote-keys.mjs scripts/test-boot-guard.mjs scripts/test-legacy-bundles.mjs",
+    "test:connect": "node --test scripts/test-connect-receiver.mjs scripts/test-connect-account.mjs scripts/test-connect-remote-keys.mjs scripts/test-connect-player.mjs scripts/test-boot-guard.mjs scripts/test-legacy-bundles.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "serve": "node ./scripts/serve.mjs",

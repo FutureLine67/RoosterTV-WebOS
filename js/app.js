@@ -72,6 +72,12 @@ import { PluginRuntime } from "./core/player/pluginRuntime.js";
 import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
 import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
 import {
+  buildConnectPlayerRouteParams,
+  consumePendingConnectPlayback,
+  hasConnectPlaybackWork,
+  installConnectPlayerHost
+} from "./integrations/connectPlayerHost.js";
+import {
   hasPendingLaunchDeepLink,
   openPendingLaunchDeepLink,
   takeTizenLaunchDeepLink,
@@ -142,6 +148,7 @@ const SIGNED_OUT_ALLOWED_ROUTES = new Set([
   "serverConnection"
 ]);
 let hasSelectedProfileThisSession = false;
+let connectPlaybackRouteActive = false;
 let appShellRendered = false;
 let updateCheckStarted = false;
 
@@ -669,7 +676,49 @@ async function enterWithLastProfile({ restoreWebOsRoute = false } = {}) {
   }
 }
 
+// Connect playback (full product) opens the app's Nuvio player directly and
+// keeps the Connect receiver in the same page. The player route owns the UI
+// and reports state back through the bridge; auth/profile routing must not
+// replace it while that session is active.
+async function openConnectPlaybackRoute(request) {
+  const params = buildConnectPlayerRouteParams(request);
+  if (!params) {
+    return { status: "failed", error: { code: "INVALID_REQUEST", message: "The stream item is not valid." } };
+  }
+  connectPlaybackRouteActive = true;
+  hasSelectedProfileThisSession = true;
+  try {
+    await Router.navigate("player", params, { replaceHistory: true, skipStackPush: true });
+    return { status: "applied", result: { ready: true } };
+  } catch (error) {
+    console.warn("Failed to open Connect playback", error);
+    return { status: "failed", error: { code: "UNAVAILABLE", message: "The TV could not open the player." } };
+  }
+}
+
+async function openPendingConnectPlaybackRoute() {
+  const request = consumePendingConnectPlayback();
+  if (!request) return false;
+  const result = await openConnectPlaybackRoute(request);
+  if (result && result.status === "applied") return true;
+  connectPlaybackRouteActive = false;
+  return false;
+}
+
+// Connect-only builds hide the full app UI. The full app code is in the
+// package only so Connect playback can use its player.
+function isConnectOnlyProduct() {
+  return typeof globalThis !== "undefined" && globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect";
+}
+
+function returnToConnectEntry() {
+  try {
+    globalThis.location.replace("index.html");
+  } catch (_) {}
+}
+
 async function routeAfterAuthentication() {
+  if (connectPlaybackRouteActive) return;
   loginTrace("authenticated route begin", { currentRoute: Router.getCurrent() || "" });
   const profileRoute = await shouldShowProfileSelection();
   loginTrace("authenticated route profile decision", { show: profileRoute.show === true });
@@ -972,6 +1021,12 @@ function setupPluginServiceLifecycle() {
 
 async function bootstrapApp() {
   installConnectFullBridge(globalThis);
+  installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
+  if (isConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
+    // No Connect playback request: never show the full app in Connect-only.
+    returnToConnectEntry();
+    return;
+  }
   markBootStage("Rendering application shell");
   renderAppShell();
   appShellRendered = true;
@@ -1052,8 +1107,18 @@ async function bootstrapApp() {
   });
 
   markBootStage("Restoring session");
+  if (await openPendingConnectPlaybackRoute()) {
+    markBootStage("Opening Connect playback");
+  } else if (isConnectOnlyProduct()) {
+    // Connect playback failed to open. Never leave the viewer in the full app.
+    returnToConnectEntry();
+    return;
+  }
   DeviceSessionRegistration.start();
   AuthManager.subscribe((state) => {
+    if (connectPlaybackRouteActive) {
+      return;
+    }
     if (state === AuthState.LOADING) {
       StartupSyncService.stop();
       ProviderCredentialSyncService.cancelForegroundPull();

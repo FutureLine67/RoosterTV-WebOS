@@ -65,6 +65,10 @@ export function createConnectUI(options = {}) {
   const receiver = options.receiver;
   const product = options.product || "connect";
   const fullAvailable = product === CONNECT_PRODUCT_FULL;
+  // Combined product: the full app's Nuvio player draws the video and its own
+  // controls. The receiver then only draws approval prompts and the Up Next
+  // card above the player, and captures the remote keys while they are shown.
+  const playerOverlay = options.playerOverlay === true;
   const onOpenFull = typeof options.onOpenFull === "function" ? options.onOpenFull : () => receiver.requestFullApp("openFull");
   const onChooseProfile = typeof options.onChooseProfile === "function" ? options.onChooseProfile : null;
   const onSignIn = typeof options.onSignIn === "function" ? options.onSignIn : null;
@@ -75,6 +79,7 @@ export function createConnectUI(options = {}) {
   let focusKey = "";
   let screenEl = null;
   let videoHost = null;
+  let overlayEl = null;
   let promptShownAt = 0;
   let promptIdShown = null;
   let confirmDialog = null;
@@ -93,6 +98,13 @@ export function createConnectUI(options = {}) {
     screenEl = el(doc, "div", { id: "nv-connect-screen", className: "nv-connect-screen" });
     root.appendChild(videoHost);
     root.appendChild(screenEl);
+    if (playerOverlay) {
+      // Fixed layer outside the Connect root so it stays visible after the
+      // Connect UI root is hidden for the full Nuvio player.
+      overlayEl = el(doc, "div", { id: "nv-connect-tv-overlay", className: "nv-connect-tv-overlay" });
+      const host = doc.body || doc.documentElement || root;
+      host.appendChild(overlayEl);
+    }
   }
 
   function addButton(parent, label, key, onClick, opts = {}) {
@@ -509,7 +521,7 @@ export function createConnectUI(options = {}) {
     };
   }
 
-  function renderPrompt(prompt) {
+  function renderPrompt(prompt, host = screenEl) {
     const text = promptText(prompt);
     const overlay = el(doc, "div", { className: "nv-prompt-overlay", role: "dialog", "aria-modal": "true", "aria-label": text.heading });
     const dialog = el(doc, "div", { className: "nv-prompt-dialog" });
@@ -544,7 +556,7 @@ export function createConnectUI(options = {}) {
     dialog.appendChild(actions);
     dialog.appendChild(el(doc, "p", { className: "nv-hint" }, "Only the TV remote or pointer can answer this prompt. A phone cannot approve it."));
     overlay.appendChild(dialog);
-    screenEl.appendChild(overlay);
+    (host || screenEl).appendChild(overlay);
   }
 
   function renderDevices(current) {
@@ -846,6 +858,64 @@ export function createConnectUI(options = {}) {
     screenEl.appendChild(overlay);
   }
 
+  function renderTvUpNext(current) {
+    const up = current.upNext;
+    const card = el(doc, "div", { className: "nv-tv-upnext-overlay" });
+    const box = el(doc, "div", { className: "nv-tv-upnext-card", role: "region", "aria-label": "Up Next" });
+    box.appendChild(el(doc, "p", { className: "nv-tv-upnext-kicker" }, "Up Next"));
+    box.appendChild(el(doc, "h2", { className: "nv-upnext-title" }, up.title || "Next episode"));
+    if (up.subtitle) box.appendChild(el(doc, "p", { className: "nv-subtitle" }, up.subtitle));
+    box.appendChild(el(doc, "p", { className: "nv-countdown", dataset: { countdown: "upnext" }, "aria-live": "polite" }, ""));
+    if (up.requiresConfirmation) {
+      box.appendChild(el(doc, "p", { className: "nv-hint" }, "Choose Play next on this TV to confirm."));
+    }
+    const actions = el(doc, "div", { className: "nv-actions nv-player-actions" });
+    addButton(actions, "Play next", "play-next", () => { receiver.playNext({ localInput: true }); }, { primary: true });
+    addButton(actions, "Keep watching", "keep-watching", () => { receiver.dismissUpNext(); });
+    addButton(actions, "Cancel next", "cancel-next", () => { receiver.cancelUpNext(); });
+    box.appendChild(actions);
+    card.appendChild(box);
+    overlayEl.appendChild(card);
+    if (!focusables.some((entry) => entry.key === focusKey)) focusKey = "play-next";
+  }
+
+  function renderTvOverlay(current) {
+    if (!overlayEl) return;
+    clearNode(overlayEl);
+    const prompts = current.prompts || [];
+    const activePrompt = prompts[0] || null;
+    if (activePrompt) {
+      promptIdShown = activePrompt.promptId;
+      if (activePrompt.promptId !== lastPromptId) {
+        promptShownAt = Date.now();
+        lastPromptId = activePrompt.promptId;
+        if (pinEntry.purpose === "prompt") clearPinEntry();
+      }
+      promptFocusStart = focusables.length;
+      renderPrompt(activePrompt, overlayEl);
+      return;
+    }
+    if (lastPromptId !== null) {
+      lastPromptId = null;
+      if (pinEntry.purpose === "prompt") clearPinEntry();
+    }
+    if (!current.session || !current.upNext) {
+      focusKey = "";
+      return;
+    }
+    renderTvUpNext(current);
+  }
+
+  function queryCountdownAndStatus(selector) {
+    const out = [];
+    for (const host of [screenEl, overlayEl]) {
+      if (!host || typeof host.querySelectorAll !== "function") continue;
+      const found = host.querySelectorAll(selector);
+      for (let i = 0; i < found.length; i += 1) out.push(found[i]);
+    }
+    return out;
+  }
+
   function renderCurrent() {
     if (!screenEl) return;
     focusables = [];
@@ -853,6 +923,17 @@ export function createConnectUI(options = {}) {
     clearNode(screenEl);
     const current = state;
     const screen = current.screen || "ready";
+    if (playerOverlay && current.session) {
+      videoHost.style.display = "none";
+      videoHost.setAttribute("aria-hidden", "true");
+      root.setAttribute("data-screen", screen);
+      lastRenderedScreen = screen;
+      renderTvOverlay(current);
+      restoreFocus();
+      updateCountdownText();
+      updateProgressUi();
+      return;
+    }
     videoHost.style.display = screen === "player" ? "block" : "none";
     videoHost.setAttribute("aria-hidden", screen === "player" ? "false" : "true");
     root.setAttribute("data-screen", screen);
@@ -936,16 +1017,16 @@ export function createConnectUI(options = {}) {
     const media = state.media || {};
     const position = Number(media.positionMs) || 0;
     const duration = Number(media.durationMs) || 0;
-    const timeNodes = screenEl.querySelectorAll('[data-role="time"]');
+    const timeNodes = queryCountdownAndStatus('[data-role="time"]');
     for (let i = 0; i < timeNodes.length; i += 1) timeNodes[i].textContent = formatTimeMs(position);
-    const durationNodes = screenEl.querySelectorAll('[data-role="duration"]');
+    const durationNodes = queryCountdownAndStatus('[data-role="duration"]');
     for (let i = 0; i < durationNodes.length; i += 1) {
       durationNodes[i].textContent = duration > 0 ? formatTimeMs(duration) : (media.seekable === false ? "Live" : "");
     }
-    const bars = screenEl.querySelectorAll('[data-role="progress-bar"]');
+    const bars = queryCountdownAndStatus('[data-role="progress-bar"]');
     const width = duration > 0 ? Math.max(0, Math.min(100, (position / duration) * 100)) : 0;
     for (let i = 0; i < bars.length; i += 1) bars[i].style.width = `${width}%`;
-    const labels = screenEl.querySelectorAll('[data-role="state-label"]');
+    const labels = queryCountdownAndStatus('[data-role="state-label"]');
     const label = state.phase === "paused" ? "Paused" : state.phase === "buffering" ? "Buffering…" :
       state.phase === "opening" ? "Loading…" : state.phase === "ended" ? "Finished" :
         state.phase === "error" ? "Cannot play" : state.phase === "playing" ? "Playing" : "";
@@ -955,24 +1036,24 @@ export function createConnectUI(options = {}) {
   function updateCountdownText() {
     if (!screenEl) return;
     const currentMs = Date.now();
-    const pairingNode = screenEl.querySelector('[data-countdown="pairing"]');
+    const pairingNode = queryCountdownAndStatus('[data-countdown="pairing"]')[0];
     if (pairingNode && state.pairing) {
       const remaining = Math.max(0, Math.ceil((state.pairing.expiresAtMs - currentMs) / 1000));
       pairingNode.textContent = remaining > 0 ? `Code expires in ${remaining} seconds` : "Code expired. Make a new code.";
     }
-    const promptNode = screenEl.querySelector('[data-countdown="prompt"]');
+    const promptNode = queryCountdownAndStatus('[data-countdown="prompt"]')[0];
     if (promptNode && state.prompts && state.prompts[0]) {
       const remaining = Math.max(0, Math.ceil((state.prompts[0].expiresAtMs - currentMs) / 1000));
       promptNode.textContent = remaining > 0 ? `This prompt closes in ${remaining} seconds` : "This prompt is closing…";
     }
-    const upNextNode = screenEl.querySelector('[data-countdown="upnext"]');
+    const upNextNode = queryCountdownAndStatus('[data-countdown="upnext"]')[0];
     if (upNextNode && state.upNext) {
       const remaining = Math.max(0, Math.ceil((state.upNext.deadlineMs - currentMs) / 1000));
       upNextNode.textContent = state.upNext.autoAdvance
         ? `Next episode starts in ${remaining} seconds`
         : `Play next or keep watching · ${remaining} seconds`;
     }
-    const signInNode = screenEl.querySelector('[data-countdown="signin"]');
+    const signInNode = queryCountdownAndStatus('[data-countdown="signin"]')[0];
     if (signInNode && state.account && state.account.signIn) {
       const remaining = Math.max(0, Math.ceil((state.account.signIn.expiresAtMs - currentMs) / 1000));
       signInNode.textContent = remaining > 0
@@ -1009,6 +1090,10 @@ export function createConnectUI(options = {}) {
     if (state.prompts && state.prompts.length > 0) {
       const prompt = state.prompts[0];
       receiver.decidePrompt(prompt.promptId, "decline");
+      return true;
+    }
+    if (playerOverlay && state.session && state.upNext) {
+      receiver.dismissUpNext();
       return true;
     }
     if (state.infoVisible) {
@@ -1136,11 +1221,55 @@ export function createConnectUI(options = {}) {
     }
   }
 
+  function overlayKeysActive() {
+    return Boolean(overlayEl && state.session && ((state.prompts && state.prompts.length > 0) || state.upNext));
+  }
+
+  function swallowKey(event) {
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    if (event && typeof event.stopPropagation === "function") event.stopPropagation();
+    if (event && typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+  }
+
+  // Capture phase: while an approval prompt or the Up Next card is on screen,
+  // the remote answers only that overlay. The Nuvio player beneath must not
+  // also seek or toggle playback from the same key. Without a Connect session
+  // the normal Connect UI screens keep their usual keys.
+  function handleOverlayKeyDown(event) {
+    if (state.session) {
+      if (!overlayKeysActive()) return;
+      const action = KEY_ACTIONS[event.keyCode];
+      if (!action) return;
+      const passthrough = action === "up" || action === "down" || action === "left" || action === "right" ||
+        action === "enter" || action === "back";
+      if (passthrough) handleKeyDown(event);
+      swallowKey(event);
+      return;
+    }
+    handleKeyDown(event);
+  }
+
+  function handleOverlayKeyUp(event) {
+    if (state.session) {
+      if (!overlayKeysActive()) return;
+      const action = KEY_ACTIONS[event.keyCode];
+      if (action === "enter") handleKeyUp(event);
+      swallowKey(event);
+      return;
+    }
+    handleKeyUp(event);
+  }
+
   function mount() {
     buildShell();
     renderCurrent();
-    doc.addEventListener("keydown", handleKeyDown);
-    doc.addEventListener("keyup", handleKeyUp);
+    if (playerOverlay) {
+      doc.addEventListener("keydown", handleOverlayKeyDown, true);
+      doc.addEventListener("keyup", handleOverlayKeyUp, true);
+    } else {
+      doc.addEventListener("keydown", handleKeyDown);
+      doc.addEventListener("keyup", handleKeyUp);
+    }
     ticker = win.setInterval(() => {
       if (typeof receiver.pruneExpiredPrompts === "function") receiver.pruneExpiredPrompts();
       updateCountdownText();
@@ -1158,8 +1287,15 @@ export function createConnectUI(options = {}) {
   function destroy() {
     if (ticker) win.clearInterval(ticker);
     ticker = 0;
-    doc.removeEventListener("keydown", handleKeyDown);
-    doc.removeEventListener("keyup", handleKeyUp);
+    if (playerOverlay) {
+      doc.removeEventListener("keydown", handleOverlayKeyDown, true);
+      doc.removeEventListener("keyup", handleOverlayKeyUp, true);
+    } else {
+      doc.removeEventListener("keydown", handleKeyDown);
+      doc.removeEventListener("keyup", handleKeyUp);
+    }
+    if (overlayEl && overlayEl.parentNode) overlayEl.parentNode.removeChild(overlayEl);
+    overlayEl = null;
     clearNode(root);
   }
 

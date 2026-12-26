@@ -210,6 +210,7 @@ export function createPlayerScreenMethods17() {
             resolverStatus,
             resolverDetail
           });
+      this.connectPlaybackNotify?.("error", { code: "UNSUPPORTED_MEDIA", state: "error" });
       this.lastPlaybackErrorAt = 0;
       this.loadingVisible = false;
       this.bufferingActive = false;

@@ -517,3 +517,97 @@ body.nv-connect-active {
     padding: 12px 26px;
   }
 }
+
+/* Connect approval prompts and Up Next card shown above the full Nuvio player
+   in the combined product. The layer is fixed outside the Connect root. */
+.nv-connect-tv-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483650;
+  pointer-events: none;
+  color: #f5f5f5;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+.nv-connect-tv-overlay *,
+.nv-connect-tv-overlay *::before,
+.nv-connect-tv-overlay *::after {
+  box-sizing: border-box;
+}
+
+.nv-connect-tv-overlay .nv-prompt-overlay {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.nv-tv-upnext-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 48px 72px;
+}
+
+.nv-tv-upnext-card {
+  width: 760px;
+  max-width: 56%;
+  padding: 30px 36px;
+  border-radius: 16px;
+  background: #12171e;
+  border: 3px solid #4c5b6d;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+}
+
+.nv-tv-upnext-kicker {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #ffb15c;
+  font-weight: 600;
+}
+
+.nv-connect-tv-overlay .nv-upnext-title {
+  margin: 0 0 6px 0;
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.nv-connect-tv-overlay .nv-subtitle {
+  margin: 0 0 6px 0;
+  font-size: 26px;
+  color: #c7d0da;
+}
+
+.nv-connect-tv-overlay .nv-countdown {
+  margin: 10px 0 0 0;
+  font-size: 24px;
+  color: #ffcf8f;
+}
+
+.nv-connect-tv-overlay .nv-hint {
+  margin: 10px 0 0 0;
+  font-size: 22px;
+  color: #9aa1aa;
+}
+
+.nv-connect-tv-overlay .nv-actions {
+  margin-top: 20px;
+}
+
+.nv-connect-tv-overlay .nv-btn {
+  min-width: 180px;
+  min-height: 68px;
+  padding: 12px 26px;
+  font-size: 26px;
+}

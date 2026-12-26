@@ -203,6 +203,9 @@ function mountUi(state, options = {}) {
     removeDevice() { calls.push(["removeDevice"]); },
     signOutAccount() { calls.push(["signOutAccount"]); },
     closeAccountScreen() { calls.push(["closeAccountScreen"]); },
+    playNext(args) { calls.push(["playNext", args]); return Promise.resolve(); },
+    dismissUpNext() { calls.push(["dismissUpNext"]); },
+    cancelUpNext() { calls.push(["cancelUpNext"]); },
     ...(options.receiver || {})
   };
   const win = {
@@ -212,7 +215,11 @@ function mountUi(state, options = {}) {
     location: { reload() { calls.push(["reload"]); } },
     ...(options.win || {})
   };
-  const ui = createConnectUI({ win, doc, root, receiver, product: options.product || "connect" });
+  const ui = createConnectUI({
+    win, doc, root, receiver,
+    product: options.product || "connect",
+    playerOverlay: options.playerOverlay === true
+  });
   ui.mount();
   const fire = (type, event) => {
     for (const listener of [...(doc.listeners[type] || [])]) listener(event);
@@ -235,8 +242,100 @@ function mountUi(state, options = {}) {
   const render = (nextState) => { current = nextState; ui.render(nextState); };
   const byKey = (keyName) => ui._internal.getFocusables().find((entry) => entry.key === keyName);
   const text = () => root.textContent;
-  return { doc, root, win, calls, key, keyup, render, ui, byKey, text, getState: () => current };
+  const overlay = () => doc.body.children.find((child) => child.id === "nv-connect-tv-overlay") || null;
+  const overlayText = () => { const node = overlay(); return node ? node.textContent : ""; };
+  return { doc, root, win, calls, key, keyup, render, ui, byKey, text, overlay, overlayText, getState: () => current };
 }
+
+const UP_NEXT = {
+  title: "Episode Two",
+  subtitle: "Season 1 Episode 2",
+  deadlineMs: Date.now() + 15000,
+  autoAdvance: false,
+  requiresConfirmation: true
+};
+
+test("full product shows approval prompts above the Nuvio player and the remote answers them", () => {
+  const harness = mountUi(playerState({ prompts: [SIGN_PROMPT] }), { product: "full", playerOverlay: true });
+  assert.ok(harness.overlay(), "overlay layer is appended to the page body");
+  assert.match(harness.overlayText(), /New Movie/);
+  assert.equal(harness.root.children.length, 2, "Connect root keeps its shell only");
+  assert.equal(harness.text().includes("New Movie"), false, "prompt is not drawn in the hidden Connect root");
+
+  // The safe choice (Decline) has focus first.
+  assert.equal(harness.ui._internal.getFocusables()[0].key, "prompt-decline");
+
+  // Media keys are swallowed while the prompt is open and never reach the player.
+  const mediaKey = harness.key(10252);
+  assert.equal(mediaKey.defaultPrevented, true);
+  assert.deepEqual(harness.calls, []);
+
+  // Move to Approve and press OK after a fresh key release.
+  const right = harness.key(39);
+  assert.equal(right.defaultPrevented, true);
+  harness.keyup(13);
+  const select = harness.key(13);
+  assert.equal(select.defaultPrevented, true);
+  assert.deepEqual(harness.calls, [["decidePrompt", SIGN_PROMPT.promptId, "approve"]]);
+});
+
+test("full product prompt countdown and prompt removal update the overlay", () => {
+  const harness = mountUi(playerState({ prompts: [SIGN_PROMPT] }), { product: "full", playerOverlay: true });
+  const countdown = harness.overlay().querySelector('[data-countdown="prompt"]');
+  assert.ok(countdown);
+  assert.match(countdown.textContent, /closes in \d+ seconds/);
+  harness.render(playerState({ prompts: [] }));
+  assert.equal(harness.overlayText(), "");
+});
+
+test("full product shows the Up Next card above the Nuvio player and controls it with the remote", () => {
+  const harness = mountUi(playerState({ upNext: UP_NEXT }), { product: "full", playerOverlay: true });
+  assert.match(harness.overlayText(), /Up Next/);
+  assert.match(harness.overlayText(), /Episode Two/);
+  assert.match(harness.overlayText(), /Choose Play next on this TV to confirm/);
+  assert.deepEqual(harness.ui._internal.getFocusables().map((entry) => entry.key), ["play-next", "keep-watching", "cancel-next"]);
+
+  // Media keys are swallowed while the card is open and never reach the player.
+  const mediaKey = harness.key(10252);
+  assert.equal(mediaKey.defaultPrevented, true);
+  assert.deepEqual(harness.calls, []);
+
+  // Right moves to Keep watching, OK dismisses the card.
+  assert.equal(harness.key(39).defaultPrevented, true);
+  assert.equal(harness.byKey("keep-watching").el.classList.contains("nv-focus"), true);
+  assert.equal(harness.key(13).defaultPrevented, true);
+  assert.deepEqual(harness.calls, [["dismissUpNext"]]);
+});
+
+test("full product Up Next card starts the next episode with local confirmation and Back keeps watching", () => {
+  const harness = mountUi(playerState({ upNext: UP_NEXT }), { product: "full", playerOverlay: true });
+  assert.equal(harness.key(13).defaultPrevented, true);
+  assert.deepEqual(harness.calls, [["playNext", { localInput: true }]]);
+
+  harness.render(playerState({ upNext: UP_NEXT, prompts: [] }));
+  const back = harness.key(27);
+  assert.equal(back.defaultPrevented, true);
+  assert.deepEqual(harness.calls, [["playNext", { localInput: true }], ["dismissUpNext"]]);
+});
+
+test("full product lets the Nuvio player keep its keys when no prompt or Up Next card is shown", () => {
+  const harness = mountUi(playerState(), { product: "full", playerOverlay: true });
+  assert.equal(harness.overlayText(), "");
+  assert.equal(harness.key(10252).defaultPrevented, false);
+  assert.equal(harness.key(39).defaultPrevented, false);
+  assert.deepEqual(harness.calls, []);
+});
+
+test("full product outside playback still renders the Connect screens in the root", () => {
+  const pairing = {
+    code: "ABCD12", sessionNonce: "n", expiresAtMs: Date.now() + 60000
+  };
+  const harness = mountUi(playerState({
+    screen: "pairing", phase: "ready", session: null, media: null, pairing
+  }), { product: "full", playerOverlay: true });
+  assert.equal(harness.overlayText(), "");
+  assert.match(harness.text(), /Enter the code on your phone/);
+});
 
 test("Tizen Play/Pause key (10252) toggles playback and never answers a prompt", () => {
   const harness = mountUi(playerState());

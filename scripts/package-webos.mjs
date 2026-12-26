@@ -184,9 +184,7 @@ async function stageApp(resolution) {
       return shouldCopyDistDir(relative, product) || shouldCopyDistFile(relative, product);
     }
   });
-  if (product !== PRODUCT_CONNECT) {
-    await pruneCssFileForPlatform(path.join(appStageDir, "css", "bundle.css"), "webos");
-  }
+  await pruneCssFileForPlatform(path.join(appStageDir, "css", "bundle.css"), "webos");
 
   const identity = webOsAppIdentity(product);
   const appInfoPath = path.join(appStageDir, "appinfo.json");
@@ -234,9 +232,10 @@ async function stageApp(resolution) {
     cp(path.join(rootDir, "assets", "images", "splash.png"), path.join(appStageDir, "splash.png"))
   ]);
 
-  const webOsScriptPath = product === PRODUCT_CONNECT ? "" : await resolveWebOsScriptPath(appStageDir);
-  // Both products cold-launch the Connect receiver. Combined packages defer
-  // the full app scripts and CSS until an explicit "Open full Rooster TV".
+  const webOsScriptPath = await resolveWebOsScriptPath(appStageDir);
+  // Both products cold-launch the Connect receiver. Connect-only packages
+  // load the full app only through Connect playback; combined packages also
+  // allow "Open full Rooster TV".
   await writeFile(
     path.join(appStageDir, "index.html"),
     buildWebOsConnectIndexHtml({

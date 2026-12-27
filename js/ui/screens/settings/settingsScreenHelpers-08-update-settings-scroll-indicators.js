@@ -325,7 +325,7 @@ export function getVisibleSections(model) {
     if (section.id === "plugins" && !arePluginsSupported()) {
       return false;
     }
-    if (section.id === "account" || section.id === "profiles") {
+    if (section.id === "account") {
       return isPrimaryProfileActive;
     }
     if (section.id === "watchParty") {

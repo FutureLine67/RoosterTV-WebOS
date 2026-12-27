@@ -98,7 +98,7 @@ export function createSettingsScreenMethods01() {
       this.restoreRailScrollTop = persistedUiState.railScrollTop;
       this.railScrollTop = persistedUiState.railScrollTop;
       this.suppressNextRailFocusScroll = Boolean(navigationContext?.isBackNavigation);
-      this.activeSection = persistedUiState.activeSection || this.activeSection || null;
+      this.activeSection = navigationContext?.isBackNavigation ? (persistedUiState.activeSection || this.activeSection || null) : "profiles";
       this.focusZone = "nav";
       this.sidebarFocusIndex = Number.isFinite(this.sidebarFocusIndex) ? this.sidebarFocusIndex : 0;
       this.navIndex = Number.isFinite(persistedUiState.navIndex)
@@ -331,6 +331,8 @@ export function createSettingsScreenMethods01() {
         });
     },
     renderNav() {
+      const profile = this.model?.profiles?.find((entry) => String(entry.id) === String(this.model.activeProfileId));
+      const avatar = profile?.avatarUrl;
       return this.visibleSections
         .map(
           (item, index) => `
@@ -340,9 +342,9 @@ export function createSettingsScreenMethods01() {
                   data-focus-key="nav:${item.id}"
                   data-section="${item.id}">
             <span class="settings-nav-leading">
-              ${renderSectionNavIcon(item.id)}
+              ${item.id === "profiles" && avatar ? `<img src="${escapeHtml(avatar)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">` : renderSectionNavIcon(item.id)}
               <span class="settings-nav-label-wrap">
-                <span class="settings-nav-label">${escapeHtml(translateSectionCopy(item).label)}</span>
+                <span class="settings-nav-label">${escapeHtml(item.id === "profiles" && profile?.name ? profile.name : translateSectionCopy(item).label)}</span>
               </span>
             </span>
             ${iconSvg(ROW_ICONS.chevron, "settings-nav-chevron")}

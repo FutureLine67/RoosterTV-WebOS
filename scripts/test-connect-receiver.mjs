@@ -873,7 +873,7 @@ test("exact lookup uses typed keys and returns only a mapped or resolved item", 
   assert.equal(failed.ok, false);
 });
 
-test("up next requires a local TV choice for guest and host-source items", async () => {
+test("up next requires a local TV choice for guest host-source items", async () => {
   const makeOpenCommand = (args) => ({
     commands: [{
       seq: 1, commandId: "open-next", action: "openItem", args: {
@@ -923,6 +923,26 @@ test("up next requires a local TV choice for guest and host-source items", async
   assert.deepEqual(advance[1].successor.content, next.content);
   assert.equal(receiver.getState().session.itemId, "itm-2");
   assert.ok(media.calls.some((call) => call[0] === "open" && call[1] === "itm-2"));
+});
+
+for (const ownerKind of ["member", "guest"]) test(`${ownerKind} personal-source credits offer requires fresh phone confirmation`, async () => {
+  const { receiver, client, media } = makeReceiver({ receiverOptions: { autoAdvanceNext: true } });
+  await receiver.start();
+  await receiver.handleInboxPayload({ commands: [{ seq: 1, commandId: "member-next", action: "openItem", args: {
+    sessionId: "s-1", itemId: "itm-1", mode: "handoff", ownerKind, sourceMode: "phone",
+    content: { kind: "episode", catalogId: "series", videoId: "one", season: 1, episode: 1 }, transferRef: "tr-1",
+    next: { ref: "next", content: { kind: "episode", catalogId: "series", videoId: "two", season: 1, episode: 2 } }
+  }, expectedSessionId: "s-1", expectedItemId: "itm-1", expiresAtMs: 9_999_999_999_999 }], prompts: [], stateRevision: 1 });
+  receiver._internal.handleMediaEvent({ type: "firstFrame", sessionId: "s-1", itemId: "itm-1" });
+  await Promise.resolve();
+  media._setActive({ ...media.snapshot(), positionMs: 2640000, durationMs: 2700000, state: "playing" });
+  receiver._internal.handleMediaEvent({ type: "tick", sessionId: "s-1", itemId: "itm-1" });
+  assert.equal(receiver.getState().upNext.autoAdvance, false);
+  assert.equal(receiver.getState().upNext.requiresConfirmation, false);
+  assert.equal(receiver.getState().upNext.deadlineMs, 0);
+  assert.equal((await receiver.playNext({ localInput: false })).status, "rejected");
+  assert.equal(client.calls.some(([operation]) => operation === "advance"), false);
+  assert.equal(receiver.getState().session.itemId, "itm-1");
 });
 
 test("cancelNext and unsupported rate or quality controls report honest results", async () => {

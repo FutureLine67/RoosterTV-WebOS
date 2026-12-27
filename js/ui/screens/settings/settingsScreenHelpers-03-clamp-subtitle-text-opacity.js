@@ -344,6 +344,9 @@ export const SECTION_META = [
   }
 ];
 
+SECTION_META.push({ id: "connect", label: "Rooster TV Connect", subtitle: "Pair devices and receive playback" });
+const settingsSectionOrder = ["profiles", "account", "watchParty", "contentDiscovery", "connect", "appearance", "playback", "integration", "trakt", "about", "layout", "advanced", "plugins"];
+SECTION_META.sort((a, b) => settingsSectionOrder.indexOf(a.id) - settingsSectionOrder.indexOf(b.id));
 export const SECTION_ICONS = {
   account: "person",
   profiles: "people",

@@ -355,9 +355,16 @@ export function createConnectClient(options = {}) {
         itemId: payload.itemId,
         nextRef: payload.nextRef,
         successor: payload.successor,
+        ...(payload.intentId ? { intentId: payload.intentId } : {}),
         localConsent: payload.localConsent === true
       }
     });
+  }
+
+  async function createAdvanceIntent(payload) {
+    const current = requireSession();
+    return call({ path: "sessions/advance-intent", token: current.receiverToken, timeoutMs: 5000,
+      body: { v: CONNECT_PROTOCOL_VERSION, requestId: createRequestId("intent", cryptoImpl), receiverId: current.receiverId, generation: current.generation, ...payload } });
   }
 
   async function revokeAccess(scope, options = {}) {
@@ -408,6 +415,7 @@ export function createConnectClient(options = {}) {
     decide,
     endSession,
     advanceSession,
+    createAdvanceIntent,
     revokeAccess,
     waitState
   };

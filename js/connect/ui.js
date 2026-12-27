@@ -255,6 +255,17 @@ export function createConnectUI(options = {}) {
     wrap.appendChild(el(doc, "p", { className: "nv-status" },
       current.accountSignedIn ? "Signed in · this TV appears on account phones" : "Not signed in · guest pairing only"));
     wrap.appendChild(el(doc, "p", { className: "nv-muted" }, `Connection: ${connectionText(current)}`));
+    if (!current.accountSignedIn && current.pairing && current.pairing.code) {
+      wrap.appendChild(el(doc, "p", { className: "nv-muted" }, "Guest code: enter this on the phone or remote under Connect with code."));
+      const groups = current.pairing.codeGroups || groupPairCode(current.pairing.code);
+      const codeRow = el(doc, "div", {
+        className: "nv-pair-code",
+        role: "text",
+        "aria-label": `Pairing code ${String(current.pairing.code).split("").join(" ")}`
+      });
+      for (const group of groups) codeRow.appendChild(el(doc, "span", { className: "nv-pair-group" }, group));
+      wrap.appendChild(codeRow);
+    }
     if (current.notice) wrap.appendChild(el(doc, "p", { className: "nv-status" }, current.notice.message));
     if (current.account && current.account.error) {
       wrap.appendChild(el(doc, "p", { className: "nv-status nv-status-warn" }, current.account.error));
@@ -339,8 +350,8 @@ export function createConnectUI(options = {}) {
     const pairing = current.pairing || {};
     const wrap = el(doc, "div", { className: "nv-screen nv-screen-pairing" });
     wrap.appendChild(el(doc, "div", { className: "nv-brand" }, "Rooster TV Connect"));
-    wrap.appendChild(el(doc, "h1", { className: "nv-title" }, "Pair a guest"));
-    wrap.appendChild(el(doc, "p", { className: "nv-subtitle" }, "On the guest's phone, choose Pair as guest and enter this code."));
+    wrap.appendChild(el(doc, "h1", { className: "nv-title" }, "Connect a phone or remote"));
+    wrap.appendChild(el(doc, "p", { className: "nv-subtitle" }, "On the phone or remote, choose Connect with code and enter this code."));
     const groups = pairing.codeGroups || groupPairCode(pairing.code);
     const codeRow = el(doc, "div", {
       className: "nv-pair-code",
@@ -1051,7 +1062,7 @@ export function createConnectUI(options = {}) {
       const remaining = Math.max(0, Math.ceil((state.upNext.deadlineMs - currentMs) / 1000));
       upNextNode.textContent = state.upNext.autoAdvance
         ? `Next episode starts in ${remaining} seconds`
-        : `Play next or keep watching · ${remaining} seconds`;
+          : (state.upNext.deadlineMs > 0 ? `Play next or keep watching · ${remaining} seconds` : "Play next or keep watching");
     }
     const signInNode = queryCountdownAndStatus('[data-countdown="signin"]')[0];
     if (signInNode && state.account && state.account.signIn) {

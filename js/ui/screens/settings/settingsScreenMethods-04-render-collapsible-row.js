@@ -232,6 +232,7 @@ export function createSettingsScreenMethods04() {
         `;
     },
     renderProfilesSection(model) {
+      this.actionMap.set("profiles:switch", () => Router.navigate("profileSelection", { returnRoute: "settings" }));
       const isPrimaryProfileActive = String(model?.activeProfileId || "1") === "1";
       if (isPrimaryProfileActive) {
         this.actionMap.set("profiles:manage", () =>
@@ -245,6 +246,7 @@ export function createSettingsScreenMethods04() {
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "profiles"))}
           <div class="settings-group-card settings-profile-card">
             <div class="settings-stack">
+              ${this.renderActionRow({ focusKey: "profiles:switch", title: "Change current profile", subtitle: "Choose the profile to watch with" })}
               ${
                 isPrimaryProfileActive
                   ? this.renderActionRow({

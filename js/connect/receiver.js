@@ -39,7 +39,7 @@ export function createConnectReceiver(options = {}) {
   const onTick = typeof options.onTick === "function" ? options.onTick : () => {};
   const onNavigate = typeof options.onNavigate === "function" ? options.onNavigate : () => false;
   const onNeedFullApp = typeof options.onNeedFullApp === "function" ? options.onNeedFullApp : () => false;
-  const autoAdvanceNext = options.autoAdvanceNext === true;
+  const autoAdvanceNext = options.autoAdvanceNext !== false;
   const tvName = options.tvName || "Rooster TV";
   const product = options.product || "connect";
   const fullAvailable = product === CONNECT_PRODUCT_FULL;
@@ -67,6 +67,7 @@ export function createConnectReceiver(options = {}) {
   let accountBusy = false;
   let accountError = null;
   let profilesLoading = false;
+  let autoPairingSuppressed = false;
 
   const state = {
     screen: "idle",
@@ -183,6 +184,21 @@ export function createConnectReceiver(options = {}) {
     }
     state.screen = "ready";
     state.phase = state.connection === "offline" ? "offline" : "ready";
+    maybeAutoPair();
+  }
+
+  // When the TV is ready and nobody is connected, show a fresh 8-digit code on screen so a
+  // phone or remote that connects for the first time can read it on the TV.
+  function maybeAutoPair() {
+    if (autoPairingSuppressed) return;
+    // A TV signed in to the account connects directly; no code is needed.
+    if (state.accountSignedIn === true) return;
+    if (state.connection !== "online" || state.phase !== "ready") return;
+    if (state.session || state.pairing || state.guestGate) return;
+    if (state.screen !== "ready") return;
+    if (state.prompts && state.prompts.length > 0) return;
+    // Silent: keep the Ready screen, but show the fresh code on it.
+    startPairing({ silent: true });
   }
 
   function abortActiveRequests() {
@@ -556,7 +572,7 @@ export function createConnectReceiver(options = {}) {
   }
 
   function requiresLocalNextConfirmation(session) {
-    return Boolean(session && (session.guestOwned === true || session.sourceMode === "host"));
+    return Boolean(session && session.sourceMode === "host");
   }
 
   function reportNextEvent(eventName, sample) {
@@ -586,46 +602,34 @@ export function createConnectReceiver(options = {}) {
     if (contentKind === "live") return;
     const thresholdMs = Math.max(0, durationMs - 60000);
     if (sample.positionMs < thresholdMs) return;
-    const deadlineMs = now() + CONNECT_UP_NEXT_PROMPT_MS;
     const localConfirmation = requiresLocalNextConfirmation(session);
-    const canAutoAdvance = autoAdvanceNext && !localConfirmation;
     state.upNext = {
       nextRef: session.next.ref,
       title: (session.next.preview && session.next.preview.title) || "Next episode",
       subtitle: (session.next.preview && session.next.preview.subtitle) || "",
-      deadlineMs,
+      deadlineMs: 0,
       thresholdMs,
-      autoAdvance: canAutoAdvance,
+      autoAdvance: false,
       requiresConfirmation: localConfirmation
     };
     const payload = progress.observe(sampleForProgress(sample, { event: "nextOffered" }));
     if (payload) queueProgressEvent(payload);
     upNextTimer = clearTimer(upNextTimer);
-    upNextTimer = timers.setTimeout(() => {
-      if (!state.upNext) return;
-      if (canAutoAdvance) {
-        void playNext({ localInput: false });
-      } else {
-        // Countdown expiry keeps the current item playing and suppresses a
-        // repeated prompt for this item. Guest and host-source items always
-        // wait for a local TV choice.
-        state.upNext = null;
-        if (state.session) state.session = { ...state.session, nextDismissed: true };
-        reportNextEvent("nextDismissed");
-        emit();
-      }
-    }, CONNECT_UP_NEXT_PROMPT_MS);
     emit();
   }
 
   async function onMediaEnded(sample) {
     const session = state.session;
     if (!session) return;
+    const endedEvent = progress.observe(sampleForProgress(sample, { event: "ended", state: "ended" }));
+    if (endedEvent) queueProgressEvent(endedEvent);
+    await eventQueue;
+    if (state.session !== session) return;
     const next = session.nextDismissed === true ? null : session.next;
     if (next) {
       state.phase = "ended";
       const localConfirmation = requiresLocalNextConfirmation(session);
-      const canAutoAdvance = autoAdvanceNext && !localConfirmation;
+      const canAutoAdvance = autoAdvanceNext && !localConfirmation && !session.autoplaySuspended;
       state.upNext = {
         nextRef: next.ref,
         title: (next.preview && next.preview.title) || "Next episode",
@@ -741,6 +745,27 @@ export function createConnectReceiver(options = {}) {
     const next = session.next;
     const sample = state.media ? media.snapshot() : null;
     try {
+      let intentId = null;
+      if (options.localInput === false) {
+        if (session.autoplaySuspended || typeof client.createAdvanceIntent !== "function") {
+          return rejectedReceipt("LOCAL_DECISION_REQUIRED", "Autoplay paused. Choose Play next on the TV.");
+        }
+        const intent = await client.createAdvanceIntent({ sessionId: session.sessionId, itemId: session.itemId, nextRef: next.ref });
+        for (let attempt = 0; attempt < 16; attempt += 1) {
+          const result = await client.waitState(0, { waitMs: 0 });
+          const current = result.snapshot?.current;
+          if (state.session !== session || current?.autoplaySuspended || current?.itemId !== session.itemId) break;
+          if (current.advanceIntent?.intentId === intent.intentId && current.advanceIntent.confirmed) {
+            intentId = intent.intentId;
+            break;
+          }
+          await sleep(250);
+        }
+        if (!intentId) {
+          session.autoplaySuspended = true;
+          return rejectedReceipt("LOCAL_DECISION_REQUIRED", "Phone unavailable. Choose Play next on the TV.");
+        }
+      }
       const advanced = await client.advanceSession({
         sessionId: session.sessionId,
         itemId: session.itemId,
@@ -750,7 +775,8 @@ export function createConnectReceiver(options = {}) {
           positionMs: 0,
           ...(next.preview ? { preview: next.preview } : {})
         },
-        localConsent: true
+        localConsent: options.localInput !== false,
+        ...(intentId ? { intentId } : {})
       });
       state.upNext = null;
       const oldStop = media.stop(session.sessionId, session.itemId);
@@ -1307,6 +1333,15 @@ export function createConnectReceiver(options = {}) {
         if (snapshot.guestGate !== undefined) updateGuestGate(snapshot.guestGate === true);
         if (snapshot.pendingCount !== undefined) state.pendingCount = snapshot.pendingCount;
         const remote = snapshot.current;
+        if (remote?.next && state.session && remote.itemId === state.session.itemId && !state.session.nextDismissed) {
+          state.session.next = remote.next;
+        }
+        if (remote && remote.autoplaySuspended && state.session && remote.itemId === state.session.itemId) {
+          state.session.autoplaySuspended = true;
+          clearTimer(upNextTimer);
+          upNextTimer = 0;
+          if (state.upNext) state.upNext = { ...state.upNext, autoAdvance: false, deadlineMs: 0 };
+        }
         if (remote && snapshot.guestGate === true) {
           // The service marks a TV with an active guest item as gated. This
           // lets the receiver isolate guest ownership even for handoffs that
@@ -1351,7 +1386,7 @@ export function createConnectReceiver(options = {}) {
     }
   }
 
-  async function startPairing() {
+  async function startPairing(options = {}) {
     if (pairingTimer) {
       pairingTimer = clearTimer(pairingTimer);
     }
@@ -1365,7 +1400,7 @@ export function createConnectReceiver(options = {}) {
         expiresAtMs: issued.expiresAtMs,
         ttlMs: issued.ttlMs
       };
-      state.screen = "pairing";
+      if (!options.silent) state.screen = "pairing";
       state.error = null;
       const remaining = Math.max(1000, issued.expiresAtMs - now());
       pairingTimer = timers.setTimeout(() => {
@@ -1390,6 +1425,7 @@ export function createConnectReceiver(options = {}) {
   }
 
   async function cancelPairing() {
+    autoPairingSuppressed = true;
     pairingTimer = clearTimer(pairingTimer);
     state.pairing = null;
     try { await client.cancelChallenge(); } catch (_) {}

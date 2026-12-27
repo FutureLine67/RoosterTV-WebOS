@@ -265,6 +265,11 @@ export function createSettingsScreenMethods12() {
         `;
     },
     renderSection(section, model) {
+      if (section.id === "connect") {
+        const available = typeof window !== "undefined" && typeof window.NuvioConnectFullBridge?.returnToConnect === "function";
+        if (available) this.actionMap.set("connect:open", () => window.NuvioConnectFullBridge.returnToConnect());
+        return this.renderSectionHeader(section) + this.renderActionRow({ focusKey: "connect:open", title: "Rooster TV Connect", subtitle: available ? "Open receiver, pairing and connected devices" : "Open the Rooster TV Connect build to receive playback", disabled: !available });
+      }
       if (section.id === "account") return this.renderAccountSection(model);
       if (section.id === "profiles") return this.renderProfilesSection(model);
       if (section.id === "watchParty") return renderWatchPartySection.call(this);

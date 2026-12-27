@@ -1,0 +1,52 @@
+name: Build and release Connect TV apps
+on:
+  push:
+    branches: ['release/connect-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: connect-tv-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Configure account service
+        env:
+          BACKEND_KEY: ${{ vars.NUVIO_BACKEND_KEY }}
+        run: |
+          test -n "$BACKEND_KEY"
+          printf '%s\n' 'NUVIO_SUPABASE_URL=https://api.roostertv.app' "NUVIO_SUPABASE_ANON_KEY=$BACKEND_KEY" > local.properties
+      - run: npm run build
+      - run: npm run test:connect
+      - run: node --test js/ui/screens/player/playerNextEpisodeOutroAfterEnd.test.mjs js/ui/screens/settings/settingsPlaybackInterfaceSection.test.mjs
+      - run: npm run package:webos:connect
+      - run: npm run package:webos:full
+      - run: npm run package:tizen:connect
+      - run: npm run package:tizen:full
+      - name: Collect and publish packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p 'require("./package.json").version')
+          mkdir release-assets
+          find . -maxdepth 1 -type f \( -name "*${VERSION}*.ipk" -o -name "*${VERSION}*.wgt" \) -exec cp {} release-assets/ \;
+          test "$(find release-assets -name '*.ipk' | wc -l)" -eq 2
+          test "$(find release-assets -name '*.wgt' | wc -l)" -eq 2
+          for widget in release-assets/*.wgt; do
+            mv "$widget" "${widget%.wgt}-unsigned.wgt"
+          done
+          (cd release-assets && sha256sum * > SHA256SUMS.txt)
+          gh release create "v${VERSION}" release-assets/* --target "$GITHUB_SHA" --prerelease --title "Rooster TV Connect ${VERSION}" --notes 'Connect receiver updates, guarded autoplay and settings changes. Includes Connect-only and combined LG webOS developer packages and UNSIGNED Samsung Tizen development WGTs. Tizen WGTs require local signing for the target TV before installation; these are not Store-signed releases. Physical-device compatibility remains subject to the supported media and device matrix.'

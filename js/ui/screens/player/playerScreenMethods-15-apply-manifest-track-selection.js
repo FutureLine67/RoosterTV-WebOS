@@ -117,7 +117,7 @@ export function createPlayerScreenMethods15() {
                   `
                       : ""
                   }
-                  <div class="player-loading-title">${escapeHtml(loadingMeta.title || this.params.playerTitle || this.params.itemId || "Nuvio")}</div>
+                  <div class="player-loading-title">${escapeHtml(loadingMeta.title || this.params.playerTitle || this.params.itemId || "Rooster TV")}</div>
                 </div>
                 <div class="player-loading-subtitle${loadingMeta.subtitle ? "" : " hidden"}">${escapeHtml(loadingMeta.subtitle || "")}</div>
                 <div class="player-loading-status hidden"></div>
@@ -309,7 +309,7 @@ export function createPlayerScreenMethods15() {
     getLoadingOverlayMeta() {
       const transition = this.nextEpisodeTransitionMeta || null;
       return {
-        title: String(transition?.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Nuvio").trim(),
+        title: String(transition?.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Rooster TV").trim(),
         subtitle: String(transition?.subtitle || this.params?.playerSubtitle || "").trim(),
         logoUrl: String(transition?.logoUrl || this.params?.playerLogoUrl || "").trim(),
         backdropUrl: String(transition?.backdropUrl || this.params?.playerBackdropUrl || "").trim()

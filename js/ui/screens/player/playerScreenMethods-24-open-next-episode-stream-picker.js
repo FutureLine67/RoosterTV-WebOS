@@ -105,7 +105,7 @@ export function createPlayerScreenMethods24() {
         this.consecutiveAutoPlayCount = 0;
       }
       this.nextEpisodeTransitionMeta = {
-        title: this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Nuvio",
+        title: this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Rooster TV",
         subtitle: nextEpisode.episodeTitle || nextEpisode.episodeLabel || "",
         logoUrl: this.params?.playerLogoUrl || this.params?.logo || "",
         backdropUrl: this.params?.playerBackdropUrl || this.params?.backdrop || this.params?.poster || ""

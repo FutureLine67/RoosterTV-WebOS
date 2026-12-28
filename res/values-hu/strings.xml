@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="tv_channel_continue_watching">Megtekintés folytatása</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Filmek</string>
@@ -96,7 +96,7 @@
     <string name="web_import_invalid_json">Érvénytelen JSON</string>
     <string name="home_no_addons">Nincsenek telepített bővítmények. A kezdéshez adj hozzá egyet.</string>
     <string name="home_no_catalog_addons">Nincsenek katalógusbővítmények. Telepíts egyet a tartalom megtekintéséhez.</string>
-    <string name="auth_notice_nuvio_logged_out">Kijelentkeztél a Nuvio-ból. Kérlek, jelentkezz be újra.</string>
+    <string name="auth_notice_nuvio_logged_out">Kijelentkeztél a Rooster TV-ból. Kérlek, jelentkezz be újra.</string>
     <string name="auth_notice_trakt_logged_out">Kijelentkeztél a Trakt-ból. Kérlek, csatlakozz újra.</string>
     <string name="error_generic">Hiba történt</string>
     <string name="action_retry">Próbáld újra</string>
@@ -390,7 +390,7 @@
     <string name="settings_advanced_subtitle">Teljesítmény, navigáció, gyorsítótár és diagnosztika</string>
     <string name="experience_mode_essential">Alapvető</string>
     <string name="experience_mode_advanced">Haladó</string>
-    <string name="experience_mode_choose_title">Válaszd ki a Nuvio élményt</string>
+    <string name="experience_mode_choose_title">Válaszd ki a Rooster TV élményt</string>
     <string name="experience_mode_choose_subtitle">Kezdd egyszerűen, vagy oldj fel minden testreszabást. Bármikor válthatsz.</string>
     <string name="experience_mode_essential_card_subtitle">Fókuszált beállítás, bővítmények, lejátszási alapok, Trakt és fiókbeállítások.</string>
     <string name="experience_mode_advanced_card_subtitle">Teljes beállítások, elrendezés vezérlők, katalógus sorrend, gyűjtemények, beépülő modulok és diagnosztika.</string>
@@ -470,8 +470,8 @@
     <string name="advanced_section_dv_diagnostics" translatable="false">DV Diagnostics</string>
     <string name="advanced_fast_horizontal_navigation">Gyors vízszintes navigáció</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Növeli az iránygomb (D-pad) ismétlési sebességét a sorokban, miközben a görgetés korlátozása aktív marad.</string>
-    <string name="advanced_nuvio_focus_scroll">Nuvio fókusz görgetés</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">A Nuvio saját, globális fókusz görgetési animációjának és pozicionálásának használata.</string>
+    <string name="advanced_nuvio_focus_scroll">Rooster TV fókusz görgetés</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">A Rooster TV saját, globális fókusz görgetési animációjának és pozicionálásának használata.</string>
     <string name="advanced_memory_only_vertical_scroll">Csak memóriás függőleges görgetés</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">A lemez- és hálózati képkérések kihagyása a kezdőlap sorainak függőleges görgetése közben.</string>
     <string name="advanced_compose_highlighter">Compose Kiemelő</string>
@@ -548,7 +548,7 @@
     <string name="sponsors_loading">Szponzorok betöltése…</string>
     <string name="sponsors_empty">Még nincsenek szponzorok.</string>
     <string name="sponsors_error_title">A szponzorok betöltése sikertelen</string>
-    <string name="sponsors_detail_copy">A szponzorok segítenek előrevinni a Nuvio-t a fejlesztés különböző részeinek támogatásával.</string>
+    <string name="sponsors_detail_copy">A szponzorok segítenek előrevinni a Rooster TV-t a fejlesztés különböző részeinek támogatásával.</string>
     <string name="sponsors_channel_unavailable">A szponzorációs csatorna nem érhető el.</string>
     <string name="sponsors_open_channel">Szponzorációs csatorna megnyitása</string>
     <string name="contributors_loading">GitHub közreműködők betöltése\u2026</string>
@@ -623,8 +623,8 @@
     <string name="playback_player_ask_desc">Lejátszó kiválasztása minden alkalommal.</string>
     <string name="playback_player_auto">Automatikus (A tartalomhoz legjobb)</string>
     <string name="playback_player_auto_desc">ExoPlayer filmekhez és sorozatokhoz · MPV animékhez</string>
-    <string name="playback_engine_exoplayer_desc">Legjobb kompatibilitás a jelenlegi Nuvio funkciókkal.</string>
-    <string name="playback_engine_mvplayer_desc">Libmpv-t használ a Nuvio OSD vezérlőivel. Kísérleti funkció.</string>
+    <string name="playback_engine_exoplayer_desc">Legjobb kompatibilitás a jelenlegi Rooster TV funkciókkal.</string>
+    <string name="playback_engine_mvplayer_desc">Libmpv-t használ a Rooster TV OSD vezérlőivel. Kísérleti funkció.</string>
     <string name="video_section">Videó</string>
     <string name="audio_trailer_section">Előzetes</string>
     <string name="audio_autoplay_trailers">Előzetesek automatikus lejátszása</string>
@@ -982,7 +982,7 @@
     <string name="debrid_disconnect">Leválasztás</string>
     <string name="debrid_device_auth_connected">A %1$s csatlakoztatva van ezen az eszközön.</string>
     <string name="debrid_device_auth_starting">Biztonságos bejelentkezés indítása...</string>
-    <string name="debrid_device_auth_instructions">Olvasd be a QR-kódot, és írd be ezt a kódot a Nuvio jóváhagyásához.</string>
+    <string name="debrid_device_auth_instructions">Olvasd be a QR-kódot, és írd be ezt a kódot a Rooster TV jóváhagyásához.</string>
     <string name="debrid_device_auth_code_copied">Kód másolva.</string>
     <string name="debrid_device_auth_waiting">Várakozás a jóváhagyásra...</string>
     <string name="debrid_device_auth_failed">Nem sikerült elindítani a bejelentkezést.</string>
@@ -1166,17 +1166,17 @@
     <string name="trakt_watch_progress_title">Megtekintési folyamat</string>
     <string name="trakt_watch_progress_subtitle">Válaszd ki, melyik folyamatforrás vezérelje a lejátszás folytatását</string>
     <string name="trakt_watch_progress_dialog_title">Megtekintési folyamat</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Válaszd ki, hogy a folytatás és a Megtekintés folytatása a Traktot vagy a Nuvio Sync-et használja-e; a Trakt scrobbling közben aktív marad.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Válaszd ki, hogy a folytatás és a Megtekintés folytatása a Traktot vagy a Rooster TV Sync-et használja-e; a Trakt scrobbling közben aktív marad.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_library_source_title">Könyvtár forrása</string>
-    <string name="trakt_library_source_subtitle">Válaszd ki, melyik forrásból olvassa a Nuvio a könyvtáradat</string>
+    <string name="trakt_library_source_subtitle">Válaszd ki, melyik forrásból olvassa a Rooster TV a könyvtáradat</string>
     <string name="trakt_library_source_dialog_title">Könyvtár forrása</string>
     <string name="trakt_library_source_dialog_subtitle">Válaszd ki, hol szeretnéd menteni és kezelni a könyvtárelemeidet</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Nuvio Könyvtár</string>
+    <string name="trakt_library_source_nuvio">Rooster TV Könyvtár</string>
     <string name="trakt_library_source_trakt_selected">Trakt könyvtár kiválasztva</string>
-    <string name="trakt_library_source_nuvio_selected">Nuvio könyvtár kiválasztva</string>
+    <string name="trakt_library_source_nuvio_selected">Rooster TV könyvtár kiválasztva</string>
     <string name="trakt_setting_on">Be</string>
     <string name="trakt_setting_off">Ki</string>
     <string name="mdblist_name">MDBList</string>
@@ -1197,7 +1197,7 @@
     <string name="tracking_ratings_simkl_description">Filmek és sorozatok értékelése. Ha olyan címet értékelsz, amely nincs a Simkl-listáidon, az hozzáadódik azokhoz.</string>
     <string name="tracking_ratings_mdblist_description">Filmek, sorozatok és epizódok értékelése.</string>
     <string name="trakt_watch_progress_trakt_selected">Megtekintési folyamat forrása: Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Megtekintési folyamat forrása: Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Megtekintési folyamat forrása: Rooster TV Sync</string>
     <string name="trakt_continue_watching_window">Folytatási időablak</string>
     <string name="trakt_continue_watching_subtitle">A Trakt előzmények figyelembe vétele a folytatáshoz</string>
     <string name="trakt_unaired_next_up">Még nem vetített epizódok</string>
@@ -1225,7 +1225,7 @@
     <string name="trakt_stat_watched_hours">Nézett órák</string>
     <string name="trakt_disconnect">Leválasztás</string>
     <string name="trakt_disconnect_title">Lecsatlakozol a Traktról?</string>
-    <string name="trakt_disconnect_subtitle">Ez megszünteti a kapcsolatot a Trakt fiókod és a Nuvio között.</string>
+    <string name="trakt_disconnect_subtitle">Ez megszünteti a kapcsolatot a Trakt fiókod és a Rooster TV között.</string>
     <string name="trakt_login">Bejelentkezés</string>
     <string name="trakt_retry">Újra</string>
     <string name="trakt_back">Vissza</string>
@@ -1289,7 +1289,7 @@
     <string name="profile_addons">bővítmények</string>
     <string name="profile_plugins">beépülő modulok</string>
     <string name="profile_choose_avatar">Avatar választása</string>
-    <string name="profile_custom_avatar_web_panel_note">Az egyedi avatar URL-ek a Nuvio webes felületén konfigurálhatók.</string>
+    <string name="profile_custom_avatar_web_panel_note">Az egyedi avatar URL-ek a Rooster TV webes felületén konfigurálhatók.</string>
     <string name="profile_avatar_none_selected">Nincs avatar kiválasztva</string>
     <string name="profile_avatar_focus_hint">Jelölj ki egy avatart a név megjelenítéséhez</string>
     <string name="profile_avatar_category_all">Összes</string>
@@ -1302,7 +1302,7 @@
     <string name="profile_editor_tab_avatar">Avatar</string>
     <string name="profile_editor_tab_background">Háttér</string>
     <string name="profile_choose_background">Profil hátterének választása</string>
-    <string name="profile_background_member_note">Az egyedi háttér URL-ek a Nuvio webes felületén konfigurálhatók.</string>
+    <string name="profile_background_member_note">Az egyedi háttér URL-ek a Rooster TV webes felületén konfigurálhatók.</string>
     <string name="profile_background_normal">Normál</string>
     <string name="profile_background_custom">Egyedi</string>
     <string name="profile_add_new">Új profil</string>
@@ -1339,7 +1339,7 @@
     <string name="profile_pin_overlay_set_support">Ez a PIN szükséges lesz a profil megnyitása előtt.</string>
     <string name="profile_pin_overlay_confirm_support">Írd be újra ugyanazt a 4 számjegyet a beállítás befejezéséhez.</string>
     <string name="profile_pin_overlay_mismatch">A PIN-kódok nem egyeznek. Add meg újra az új PIN-t.</string>
-    <string name="profile_pin_overlay_forgot_hint">Elfelejtetted a PIN-t? Állítsd alaphelyzetbe a Nuvio fiókodból a weboldalon.</string>
+    <string name="profile_pin_overlay_forgot_hint">Elfelejtetted a PIN-t? Állítsd alaphelyzetbe a Rooster TV fiókodból a weboldalon.</string>
     <string name="profile_pin_overlay_back_hint">Nyomd meg a vissza gombot a kilépéshez</string>
     <string name="essential_addon_setup_title">Bővítmények beállítása</string>
     <string name="essential_addon_setup_subtitle">Telepíts egy bővítményt a streaming megkezdéséhez. Később továbbiakat is hozzáadhatsz a Bővítmények menüből.</string>
@@ -1412,7 +1412,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">P2P Streamelés</string>
-    <string name="p2p_consent_body">Ez a stream peer-to-peer (P2P) technológiát használ. A P2P engedélyezésével tudomásul veszed és elfogadod, hogy:\n\n\u2022 Az IP címed látható lesz a hálózat más résztvevői számára\n\u2022 Kizárólag te vagy a felelős a megtekintett tartalomért\n\u2022 Megerősíted, hogy jogod van streamelni ezt a tartalmat a te joghatóságodban\n\u2022 A Nuvio nem tárol, terjeszt és nem is felügyel semmilyen P2P tartalmat\n\u2022 A Nuvio nem vállal felelősséget a P2P streamelésből eredő jogi következményekért\n\nEzt a funkciót kizárólag a saját felelősségedre használod. A P2P bármikor kikapcsolható a Beállításokban.</string>
+    <string name="p2p_consent_body">Ez a stream peer-to-peer (P2P) technológiát használ. A P2P engedélyezésével tudomásul veszed és elfogadod, hogy:\n\n\u2022 Az IP címed látható lesz a hálózat más résztvevői számára\n\u2022 Kizárólag te vagy a felelős a megtekintett tartalomért\n\u2022 Megerősíted, hogy jogod van streamelni ezt a tartalmat a te joghatóságodban\n\u2022 A Rooster TV nem tárol, terjeszt és nem is felügyel semmilyen P2P tartalmat\n\u2022 A Rooster TV nem vállal felelősséget a P2P streamelésből eredő jogi következményekért\n\nEzt a funkciót kizárólag a saját felelősségedre használod. A P2P bármikor kikapcsolható a Beállításokban.</string>
     <string name="p2p_consent_enable">P2P engedélyezése</string>
     <string name="p2p_consent_cancel">Mégse</string>
     <string name="settings_p2p_title">P2P Streamelés</string>
@@ -1777,7 +1777,7 @@
     <string name="server_options_title">Szerverbeállítások</string>
     <string name="server_options_content_description">Szerver beállításai</string>
     <string name="server_options_custom_active">Saját szerverhez csatlakoztatva</string>
-    <string name="server_options_official_active">A hivatalos Nuvio-szerver használatban</string>
+    <string name="server_options_official_active">A hivatalos Rooster TV-szerver használatban</string>
     <string name="server_options_connect_custom">Csatlakozás egyéni szerverhez</string>
     <string name="server_options_change_custom">Csatlakozás másik szerverhez</string>
     <string name="server_options_use_official">Hivatalos szerver használata</string>
@@ -1916,7 +1916,7 @@
     <string name="plugin_test_no_results">Nem található találat</string>
     <string name="plugin_test_found_streams">Találat: %1$d forrás</string>
     <string name="plugin_version">Verzió: %1$s</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · futtatható</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · futtatható</string>
     <string name="plugin_type_external_dex">CloudStream DEX · csak metaadat</string>
     <string name="plugin_type_legacy">Régi URL-sablon · csak megőrizve</string>
     <string name="plugin_type_unknown">Ismeretlen típus · letiltva</string>
@@ -1928,10 +1928,10 @@
     <string name="plugin_runtime_ready">A futtatókörnyezet kész</string>
     <string name="plugin_runtime_error">A futtatókörnyezet ellenőrzése sikertelen</string>
     <string name="plugin_runtime_checking">A TV-bővítmények futtatókörnyezetének ellenőrzése…</string>
-    <string name="plugin_runtime_tv_only">Csak a Nuvio JS-tárolók futtathatók; a külső DEX- és régi források csak metaadatként maradnak meg.</string>
+    <string name="plugin_runtime_tv_only">Csak a Rooster TV JS-tárolók futtathatók; a külső DEX- és régi források csak metaadatként maradnak meg.</string>
     <string name="plugin_runtime_heading">TV-s bővítmények futtatókörnyezete</string>
     <string name="plugin_settings_heading">Bővítménybeállítások</string>
-    <string name="plugin_settings_subtitle">A globális vezérlők csak a futtatható Nuvio JS-szolgáltatókra vonatkoznak.</string>
+    <string name="plugin_settings_subtitle">A globális vezérlők csak a futtatható Rooster TV JS-szolgáltatókra vonatkoznak.</string>
     <string name="plugin_repository_add_subtitle">Adjon meg nyilvános manifest-URL-t vagy .cs3 URL-t. A DEX-fájlokat itt soha nem töltjük le és nem futtatjuk.</string>
     <string name="plugin_default_supported_types">movie/tv</string>
     <string name="plugin_external_lists_count">%1$d külső bővítménylista szinkronizálva; a bináris fájlok nem futnak.</string>
@@ -1973,11 +1973,11 @@
     <string name="catalog_see_all_from">innen: %1$s</string>
     <string name="catalog_see_all_empty_title">Nincsenek elérhető tételek</string>
     <string name="catalog_see_all_empty_subtitle">Próbálkozz másik katalógussal, vagy térj vissza később</string>
-    <string name="layout_selection_welcome">Üdvözöl a Nuvio</string>
+    <string name="layout_selection_welcome">Üdvözöl a Rooster TV</string>
     <string name="layout_selection_subtitle">Válaszd ki a kezdőképernyő elrendezését</string>
     <string name="layout_selection_continue">Folytatás</string>
     <string name="update_title">Alkalmazásfrissítés</string>
-    <string name="update_installer_required">A TV-n lévő alkalmazás frissítéséhez használd a Nuvio TV Installert.</string>
+    <string name="update_installer_required">A TV-n lévő alkalmazás frissítéséhez használd a Rooster TV Installert.</string>
     <string name="update_release_notes">Kiadási jegyzetek</string>
     <string name="update_release_notes_unavailable">Nem érhető el kiadási leírás.</string>
     <string name="update_downloading">Frissítés letöltése</string>
@@ -2106,7 +2106,7 @@
     <string name="cd_preview">Előnézet</string>
     <string name="cd_test">Tesztelés</string>
     <string name="cd_unlink">Leválasztás</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">Trakt logó</string>
     <string name="cd_trakt_qr">Trakt aktivációs QR-kód</string>
     <string name="cd_imdb">IMDb</string>
@@ -2118,7 +2118,7 @@
     <string name="cd_expand">Kibontás: %1$s</string>
     <string name="cd_collapse">Összecsukás: %1$s</string>
     <string name="cd_qr_login">QR-kódos bejelentkezés</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">Sikeres bejelentkezés</string>
     <string name="debug_generate_description">Debug-generált %1$s elem #%2$d</string>
     <string name="debug_generate_result_failed">Sikertelen: %1$s</string>
@@ -2255,7 +2255,7 @@
     <string name="collections_editor_tmdb_list_helper">Példa: https://www.themoviedb.org/list/8504994 vagy 8504994.</string>
     <string name="collections_editor_tmdb_person_id">Személy ID</string>
     <string name="collections_editor_tmdb_person_helper">Példa: https://www.themoviedb.org/person/31-tom-hanks vagy 31.</string>
-    <string name="collections_editor_tmdb_title_helper">A sor/fül neveként jelenik meg. Ha üres, a Nuvio létrehoz egyet a forrásból.</string>
+    <string name="collections_editor_tmdb_title_helper">A sor/fül neveként jelenik meg. Ha üres, a Rooster TV létrehoz egyet a forrásból.</string>
     <string name="collections_editor_tmdb_quick_genres">Gyors műfajok</string>
     <string name="collections_editor_tmdb_quick_languages">Gyors nyelvek</string>
     <string name="collections_editor_tmdb_quick_countries">Gyors országok</string>
@@ -2420,7 +2420,7 @@
     <string name="autoplay_regex_preset_english">Angol</string>
     <string name="autoplay_regex_preset_no_cam_ts">Nincs CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Nincs REMUX/HDR</string>
-    <string name="playback_player_internal_desc">A NuvioTV beépített lejátszójának használata</string>
+    <string name="playback_player_internal_desc">A Rooster TV beépített lejátszójának használata</string>
     <string name="player_torrent_peer_info">%1$d seed · %2$d peer</string>
     <string name="player_torrent_buffered_status">%1$s pufferelve · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2814,7 +2814,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="settings.playback.renderMode.title">Megjelenítési mód</string>
     <string name="settings.playback.subtitleLanguage.subtitle">A feliratok előnyben részesített nyelve.</string>
     <string name="settings.plugins.addRepositoryPrompt">Tároló URL-jének hozzáadása</string>
-    <string name="settings.plugins.openSubtitle">Futtatható Nuvio JS-szolgáltatók és megőrzött külső metaadatok kezelése</string>
+    <string name="settings.plugins.openSubtitle">Futtatható Rooster TV JS-szolgáltatók és megőrzött külső metaadatok kezelése</string>
     <string name="settings.plugins.customProviderTemplate">Egyéni szolgáltatósablon</string>
     <string name="settings.plugins.noRepositoriesSubtitle">A kezdéshez adj hozzá egy tárolót.</string>
     <string name="settings.plugins.noRepositoriesTitle">Még nincsenek hozzáadott tárolók.</string>
@@ -2856,7 +2856,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="player.audio.unsupportedCodec">Ezt a kodeket az eszköz nem támogatja</string>
     <string name="player.audio.noSupportedTracks">Nincs elérhető támogatott hangsáv</string>
     <string name="unsupported_device_title">A TV nem támogatott</string>
-    <string name="unsupported_device_message">Ez a TV nem felel meg a Nuvio TV ezen verziójához szükséges minimumkövetelményeknek.</string>
+    <string name="unsupported_device_message">Ez a TV nem felel meg a Rooster TV ezen verziójához szükséges minimumkövetelményeknek.</string>
     <string name="unsupported_device_current_platform">Jelenlegi platform</string>
     <string name="unsupported_device_current_firmware">Jelenlegi firmware</string>
     <string name="unsupported_device_required_platform">Szükséges platform</string>
@@ -2888,9 +2888,9 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="simkl_visit">Simkl megnyitása</string>
     <string name="simkl_sync_info_action">Hogyan működik a szinkronizálás</string>
     <string name="simkl_sync_info_title">Hogyan működik a Simkl szinkronizálás</string>
-    <string name="simkl_sync_info_description">A Nuvio legfeljebb %1$d percenként egyszer ellenőrzi a Simklt. A másik alkalmazásban vagy a Simkl weboldalán végzett módosítások megjelenése ennyi ideig tarthat.</string>
+    <string name="simkl_sync_info_description">A Rooster TV legfeljebb %1$d percenként egyszer ellenőrzi a Simklt. A másik alkalmazásban vagy a Simkl weboldalán végzett módosítások megjelenése ennyi ideig tarthat.</string>
     <string name="simkl_sync_info_activity">Minden frissítés először azt ellenőrzi, hogy a Simkl jelez-e változást, és csak a módosításokat tölti le. Ez követi a Simkl API szabályait, csökkenti a felesleges adatforgalmat, és segít a szolgáltatás stabilan tartásában.</string>
-    <string name="simkl_sync_info_manual">A Nuvióban végzett módosítások azonnal átkerülnek a Simklre. Használd a Szinkronizálás most funkciót, ha hamarabb szeretnéd, hogy a Nuvio ellenőrizze a távoli változásokat.</string>
+    <string name="simkl_sync_info_manual">A Nuvióban végzett módosítások azonnal átkerülnek a Simklre. Használd a Szinkronizálás most funkciót, ha hamarabb szeretnéd, hogy a Rooster TV ellenőrizze a távoli változásokat.</string>
     <string name="simkl_sync_info_library_statuses">A Simkl Félretéve (On Hold) vagy Abbahagyott (Dropped) listájára helyezett sorozatok nem jelennek meg a Megtekintés folytatása sorban. Addig maradnak elrejtve, amíg valamelyik listán szerepelnek.</string>
     <string name="simkl_sync_info_docs">Olvasd el a Simkl szinkronizálási útmutatót</string>
     <string name="simkl_status_syncing">Simkl szinkronizálása…</string>
@@ -2909,7 +2909,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="settings_style_zen_desc">Egyszerű, lapos elrendezés</string>
     <string name="settings_style_horizon_desc">Navigációs fülek felül</string>
     <string name="tracking_accounts_subtitle">Követési szolgáltatások csatlakoztatása és kezelése</string>
-    <string name="tracking_sources_subtitle">Válaszd ki, honnan töltse be a Nuvio a könyvtáradat és a megtekintési állapotot. A lejátszási adatokat minden csatlakoztatott szolgáltatásnak elküldi.</string>
+    <string name="tracking_sources_subtitle">Válaszd ki, honnan töltse be a Rooster TV a könyvtáradat és a megtekintési állapotot. A lejátszási adatokat minden csatlakoztatott szolgáltatásnak elküldi.</string>
     <string name="tracking_trakt_features_subtitle">Trakt-előzmények, vélemények és ajánlások</string>
     <string name="tracking_simkl_features_title">Simkl funkciók</string>
     <string name="tracking_simkl_features_subtitle">Simkl-specifikus beállítások</string>
@@ -3031,7 +3031,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="auth_qr_terms_prefix">A regisztrációval / bejelentkezéssel elfogadom a</string>
     <string name="auth_qr_terms_link">Feltételeket</string>
     <string name="auth_qr_manual_instruction">Vagy nyisd meg ezt a címet: %1$s, és írd be a kódot</string>
-    <string name="unsupported_device_warning">Ennek ellenére megpróbálhatja elindítani a Nuvio TV-t, de előfordulhat, hogy az alkalmazás nem működik megfelelően ezen a tévén. Ez a konfiguráció hivatalosan nem támogatott.</string>
+    <string name="unsupported_device_warning">Ennek ellenére megpróbálhatja elindítani a Rooster TV-t, de előfordulhat, hogy az alkalmazás nem működik megfelelően ezen a tévén. Ez a konfiguráció hivatalosan nem támogatott.</string>
     <string name="unsupported_device_try_anyway">Próbálja meg mégis</string>
     <string name="player_audio_dts_conversion_warning">Előfordulhat, hogy a DTS-hang nem működik ezen a tévén, mert ehhez a hangsávhoz nem érhető el automatikus átalakítás.</string>
     <string name="player_audio_conversion_warning">Előfordulhat, hogy a hang nem működik ezen a tévén, mert ehhez a hangsávhoz nem érhető el automatikus átalakítás.</string>
@@ -3188,7 +3188,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="party_start_title">Nézzétek együtt</string>
     <string name="party_start_description">Hívd meg a barátaidat. Mindenki a saját forrásáról játszik le, és a lejátszás szinkronban marad.</string>
     <string name="party_start_action">Közös nézés indítása</string>
-    <string name="party_sign_in_required">Jelentkezz be a Nuvio-fiókodba a közös nézés használatához.</string>
+    <string name="party_sign_in_required">Jelentkezz be a Rooster TV-fiókodba a közös nézés használatához.</string>
     <string name="party_unavailable">A közös nézés jelenleg nem érhető el.</string>
     <string name="party_experimental">A közös nézés kísérleti funkció, ezért előfordulhat, hogy nem a várt módon működik.</string>
     <string name="party_code_label">Közös nézés kódja</string>
@@ -3256,7 +3256,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="party_share_unavailable">Ez a stream nem osztható meg.</string>
     <string name="party_shared_by">Megosztotta: %1$s</string>
     <string name="party_invite_scan">A csatlakozáshoz olvasd be telefonnal</string>
-    <string name="party_invite_share">Vagy oszd meg a kódot. A barátaid bármelyik Nuvio-alkalmazásban megadhatják a Közös nézésnél.</string>
+    <string name="party_invite_share">Vagy oszd meg a kódot. A barátaid bármelyik Rooster TV-alkalmazásban megadhatják a Közös nézésnél.</string>
     <string name="party_invite_qr">Közös nézés meghívójának QR-kódja</string>
     <string name="mdblist_tracking_description">Megtekintési előzmények és lejátszási állapot szinkronizálása az eszközök között</string>
     <string name="mdblist_status_syncing">Megtekintési előzmények és lejátszási pozíciók szinkronizálása…</string>
@@ -3305,7 +3305,7 @@ Próbálj meg egy másik forrást. [%1$s]</string>
     <string name="player_live_watched">ÉLŐ  %1$s</string>
     <string name="stream_resume_from_time">Folytatás innen: %1$s</string>
     <string name="cd_seek_bar">Lejátszási pozíció csúszkája</string>
-    <string name="addon_remote_title">Nuvio TV - Bővítmények kezelése</string>
+    <string name="addon_remote_title">Rooster TV - Bővítmények kezelése</string>
     <string name="addon_remote_signed_in">Bejelentkezve. A bővítmény- és kezdőlapi katalógusmódosítások a webes szinkronizációs háttérszolgáltatáson keresztül küldhetők.</string>
     <string name="addon_remote_signed_out">Kijelentkezve. A módosítások csak ebben a böngészőben mentődnek, hacsak nem jelentkezel be a telefonon.</string>
     <string name="addon_remote_checking_account">Fiók állapotának ellenőrzése...</string>

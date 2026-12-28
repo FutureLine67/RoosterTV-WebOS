@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="type_movie">Film</string>
     <string name="type_series">Serial</string>
     <string name="home_no_addons">Nu sunt instalate extensii. Adaugă una pentru a începe.</string>
@@ -420,7 +420,7 @@
     <string name="trakt_stat_watched_hours">Ore vizionate</string>
     <string name="trakt_disconnect">Deconectare</string>
     <string name="trakt_disconnect_title">Deconectare Trakt?</string>
-    <string name="trakt_disconnect_subtitle">Aceasta va deconecta contul tău Trakt de Nuvio.</string>
+    <string name="trakt_disconnect_subtitle">Aceasta va deconecta contul tău Trakt de Rooster TV.</string>
     <string name="trakt_login">Autentificare</string>
     <string name="trakt_retry">Reîncercare</string>
     <string name="trakt_back">Înapoi</string>
@@ -707,11 +707,11 @@
     <string name="catalog_see_all_from">din %1$s</string>
     <string name="catalog_see_all_empty_title">Niciun element disponibil</string>
     <string name="catalog_see_all_empty_subtitle">Încearcă un catalog diferit sau revino mai târziu</string>
-    <string name="layout_selection_welcome">Bine ai venit la Nuvio</string>
+    <string name="layout_selection_welcome">Bine ai venit la Rooster TV</string>
     <string name="layout_selection_subtitle">Alege aspectul ecranului de pornire</string>
     <string name="layout_selection_continue">Continuă</string>
     <string name="update_title">Actualizare aplicație</string>
-    <string name="update_installer_required">Folosește Nuvio TV Installer pentru a actualiza aplicația pe televizor.</string>
+    <string name="update_installer_required">Folosește Rooster TV Installer pentru a actualiza aplicația pe televizor.</string>
     <string name="update_release_notes">Noutăți</string>
     <string name="update_release_notes_unavailable">Descrierea versiunii nu este disponibilă.</string>
     <string name="update_downloading">Se descarcă actualizarea</string>
@@ -786,7 +786,7 @@
     <string name="autoplay_timeout_instant">Instantaneu</string>
     <string name="autoplay_timeout_unlimited">Nelimitat</string>
     <string name="unsupported_device_title">Televizor neacceptat</string>
-    <string name="unsupported_device_message">Acest televizor nu îndeplinește cerințele minime pentru această versiune Nuvio TV.</string>
+    <string name="unsupported_device_message">Acest televizor nu îndeplinește cerințele minime pentru această versiune Rooster TV.</string>
     <string name="unsupported_device_current_platform">Platformă actuală</string>
     <string name="unsupported_device_current_firmware">Firmware actual</string>
     <string name="unsupported_device_required_platform">Platformă necesară</string>
@@ -816,7 +816,7 @@
     <string name="debrid_device_auth_expired">Acest cod a expirat. Încearcă din nou.</string>
     <string name="debrid_device_auth_failed">Autentificarea nu a putut fi pornită.</string>
     <string name="debrid_device_auth_connected">%1$s este conectat pe acest dispozitiv.</string>
-    <string name="debrid_device_auth_instructions">Scanează codul QR și introdu acest cod pentru a autoriza Nuvio.</string>
+    <string name="debrid_device_auth_instructions">Scanează codul QR și introdu acest cod pentru a autoriza Rooster TV.</string>
     <string name="debrid_device_auth_missing_configuration">Această metodă de autentificare nu este configurată în această versiune.</string>
     <string name="debrid_disconnect">Deconectează</string>
     <string name="debrid_connected">Conectat</string>
@@ -1049,7 +1049,7 @@
     <string name="plugin_tv_model_unsupported">Pluginurile nu sunt disponibile pe acest model de televizor. Add-on-urile, redarea, biblioteca și sincronizarea rămân disponibile.</string>
     <string name="plugin_dex_unsupported">Pluginurile CloudStream/DEX nu sunt acceptate pe Web TV.</string>
     <string name="plugin_unknown_preserved">Tipul depozitului este necunoscut; acesta este păstrat și dezactivat până când poate fi identificat în siguranță.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · executabil</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · executabil</string>
     <string name="plugin_type_external_dex">CloudStream DEX · doar metadate</string>
     <string name="plugin_type_legacy">Șablon URL vechi · doar păstrat</string>
     <string name="plugin_type_unknown">Tip necunoscut · dezactivat</string>
@@ -1058,10 +1058,10 @@
     <string name="plugin_runtime_checking">Se verifică runtime-ul pluginurilor TV…</string>
     <string name="plugin_runtime_unsupported">Execuția nu este disponibilă pe acest runtime TV</string>
     <string name="plugin_runtime_limited">Compatibilitatea pluginurilor este limitată pe acest televizor. Unii furnizori pot fi mai lenți sau indisponibili.</string>
-    <string name="plugin_runtime_tv_only">Se pot executa doar depozitele Nuvio JS; sursele DEX externe și vechi rămân doar metadate.</string>
+    <string name="plugin_runtime_tv_only">Se pot executa doar depozitele Rooster TV JS; sursele DEX externe și vechi rămân doar metadate.</string>
     <string name="plugin_runtime_heading">Runtime pluginuri TV</string>
     <string name="plugin_settings_heading">Setări pluginuri</string>
-    <string name="plugin_settings_subtitle">Comenzile globale se aplică doar furnizorilor Nuvio JS executabili.</string>
+    <string name="plugin_settings_subtitle">Comenzile globale se aplică doar furnizorilor Rooster TV JS executabili.</string>
     <string name="plugin_repository_add_subtitle">Adăugați un URL public de manifest sau un URL .cs3. Fișierele DEX nu sunt descărcate și nu sunt executate aici.</string>
     <string name="plugin_external_lists_count">S-au sincronizat %1$d liste externe de pluginuri; binarele nu sunt executate.</string>
     <string name="plugin_no_provider_code">Nu există furnizori executabili disponibili în acest depozit.</string>
@@ -1101,14 +1101,14 @@
     <string name="plugin_test_found_streams">Au fost găsite %1$d fluxuri</string>
     <string name="plugin_default_supported_types">film/tv</string>
     <string name="settings.plugins.addRepositoryPrompt">Adaugă URL depozit</string>
-    <string name="settings.plugins.openSubtitle">Gestionează furnizorii Nuvio JS executabili și metadatele externe păstrate</string>
+    <string name="settings.plugins.openSubtitle">Gestionează furnizorii Rooster TV JS executabili și metadatele externe păstrate</string>
     <string name="settings.plugins.refreshRepository">Reîmprospătează depozitul</string>
     <string name="settings.plugins.removeRepository">Elimină depozitul</string>
     <string name="home.continueStatusWatchedPercent">Vizionat {{percent}}%</string>
 <string name="server_options_title">Opțiuni server</string>
 <string name="server_options_content_description">Opțiuni server</string>
 <string name="server_options_custom_active">Conectată la un server găzduit local</string>
-<string name="server_options_official_active">Utilizarea serverului oficial Nuvio</string>
+<string name="server_options_official_active">Utilizarea serverului oficial Rooster TV</string>
 <string name="server_options_connect_custom">Conectare la un server personalizat</string>
 <string name="server_options_change_custom">Conectare la un alt server</string>
 <string name="server_options_use_official">Utilizați serverul oficial</string>
@@ -1169,7 +1169,7 @@
     <string name="auth_qr_terms_prefix">Prin înregistrare/autentificare, sunt de acord cu</string>
     <string name="auth_qr_terms_link">Termeni</string>
     <string name="auth_qr_manual_instruction">Sau accesați %1$s și introduceți</string>
-    <string name="unsupported_device_warning">Puteți încerca totuși să porniți Nuvio TV, dar este posibil ca aplicația să nu funcționeze corect pe acest televizor. Această configurație nu este acceptată oficial.</string>
+    <string name="unsupported_device_warning">Puteți încerca totuși să porniți Rooster TV, dar este posibil ca aplicația să nu funcționeze corect pe acest televizor. Această configurație nu este acceptată oficial.</string>
     <string name="unsupported_device_try_anyway">Încearcă oricum</string>
 
     <string name="player_post_play_because">Pentru că ai vizionat %1$s</string>
@@ -1195,7 +1195,7 @@
     <string name="party_start_title">Vizionați împreună</string>
     <string name="party_start_description">Invită-ți prietenii. Fiecare redă din propriile surse și toți rămâneți sincronizați.</string>
     <string name="party_start_action">Pornește watch party</string>
-    <string name="party_sign_in_required">Conectează-te la contul Nuvio pentru a folosi watch party.</string>
+    <string name="party_sign_in_required">Conectează-te la contul Rooster TV pentru a folosi watch party.</string>
     <string name="party_unavailable">Watch party nu este disponibil momentan.</string>
     <string name="party_experimental">Watch party este experimental și s-ar putea să nu funcționeze conform așteptărilor.</string>
     <string name="party_code_label">Cod party</string>
@@ -1263,7 +1263,7 @@
     <string name="party_share_unavailable">Acest stream nu poate fi partajat.</string>
     <string name="party_shared_by">Partajat de %1$s</string>
     <string name="party_invite_scan">Scanează cu telefonul pentru a te alătura</string>
-    <string name="party_invite_share">Sau partajează codul. Prietenii îl pot introduce în Watch party în orice aplicație Nuvio.</string>
+    <string name="party_invite_share">Sau partajează codul. Prietenii îl pot introduce în Watch party în orice aplicație Rooster TV.</string>
     <string name="party_invite_qr">Cod QR de invitație la watch party</string>
     <string name="common.cantonese">Cantonese</string>
     <string name="layout_trailer_play_in_background">Redare în fundal</string>
@@ -1382,7 +1382,7 @@
     <string name="web_import_error_source_missing_trakt_id">Colecția „{collection}”, folderul „{folder}”, sursa {index}: lipsește ID-ul listei Trakt</string>
     <string name="web_import_success">Au fost importate {count} colecții. Verificați-le și apăsați „Salvați modificările” pentru a le aplica.</string>
     <string name="web_import_invalid_json">JSON nevalid</string>
-    <string name="auth_notice_nuvio_logged_out">Ați fost deconectat de la Nuvio. Vă rugăm să vă autentificați din nou.</string>
+    <string name="auth_notice_nuvio_logged_out">Ați fost deconectat de la Rooster TV. Vă rugăm să vă autentificați din nou.</string>
     <string name="auth_notice_trakt_logged_out">Ați fost deconectat de pe Trakt. Vă rugăm să vă reconectați.</string>
     <string name="error_state_generic_issue">Ceva a mers greșit</string>
     <string name="error_state_possible_fix">Soluție posibilă: %1$s</string>
@@ -1567,7 +1567,7 @@
     <string name="settings_advanced_subtitle">Performanță, navigare, cache și diagnosticare</string>
     <string name="experience_mode_essential">Esențial</string>
     <string name="experience_mode_advanced">Avansat</string>
-    <string name="experience_mode_choose_title">Alegeți-vă experiența Nuvio</string>
+    <string name="experience_mode_choose_title">Alegeți-vă experiența Rooster TV</string>
     <string name="experience_mode_choose_subtitle">Începeți cu opțiunile simple sau deblocați toate opțiunile de personalizare. Puteți schimba oricând.</string>
     <string name="experience_mode_essential_card_subtitle">Configurare specifică, add-ons, noțiuni de bază privind redarea, Trakt și setările contului.</string>
     <string name="experience_mode_advanced_card_subtitle">Setări complete, controale de aspect, ordinea catalogului, colecții, pluginuri și diagnosticare.</string>
@@ -1647,8 +1647,8 @@
     <string name="advanced_section_dv_diagnostics">Diagnosticare DV</string>
     <string name="advanced_fast_horizontal_navigation">Navigare orizontală rapidă</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Creșteți viteza de repetare a D-pad-ului pe rânduri, menținând activată limitarea repetării.</string>
-    <string name="advanced_nuvio_focus_scroll">Derulare cu focalizare Nuvio</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">Utilizați animația și poziționarea personalizate ale derulării cu focalizare globală de la Nuvio.</string>
+    <string name="advanced_nuvio_focus_scroll">Derulare cu focalizare Rooster TV</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">Utilizați animația și poziționarea personalizate ale derulării cu focalizare globală de la Rooster TV.</string>
     <string name="advanced_memory_only_vertical_scroll">Derulare verticală numai în memoria RAM</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Omiterea solicitărilor de imagini de pe disc și din rețea în timpul derulării verticale a rândurilor din pagina principală.</string>
     <string name="advanced_compose_highlighter">Compose Highlighter</string>
@@ -1706,7 +1706,7 @@
     <string name="sponsors_loading">Se încarcă sponsorii…</string>
     <string name="sponsors_empty">Nu s-au găsit încă sponsori.</string>
     <string name="sponsors_error_title">Nu s-au putut încărca sponsorii</string>
-    <string name="sponsors_detail_copy">Sponsorii contribuie la dezvoltarea Nuvio, oferind sprijin în diferite etape ale procesului de dezvoltare.</string>
+    <string name="sponsors_detail_copy">Sponsorii contribuie la dezvoltarea Rooster TV, oferind sprijin în diferite etape ale procesului de dezvoltare.</string>
     <string name="sponsors_channel_unavailable">Canalul sponsorizat nu este disponibil.</string>
     <string name="sponsors_open_channel">Deschide canalul sponsorului</string>
     <string name="contributors_loading">Se încarcă colaboratorii GitHub…</string>
@@ -1748,7 +1748,7 @@
     <string name="playback_afr_capability_disable_button">Dezactivează AFR</string>
     <string name="playback_afr_capability_disable_resolution_button">Dezactivează potrivirea rezoluției</string>
     <string name="playback_afr_capability_disable_both_button">Dezactivează ambele</string>
-    <string name="playback_engine_exoplayer_desc">Compatibilitate optimă cu funcțiile actuale ale Nuvio.</string>
+    <string name="playback_engine_exoplayer_desc">Compatibilitate optimă cu funcțiile actuale ale Rooster TV.</string>
     <string name="playback_engine_mvplayer_desc">Utilizează libmpv cu comenzile OSD dNuvio. Experimental.</string>
     <string name="video_section">Video</string>
     <string name="audio_lang_original">Limba originală</string>
@@ -1917,17 +1917,17 @@
     <string name="trakt_watch_progress_title">Progres vizionare</string>
     <string name="trakt_watch_progress_subtitle">Alege sursa de progres care alimentează reluarea și continuarea vizionării</string>
     <string name="trakt_watch_progress_dialog_title">Progres vizionare</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Alege dacă reluarea și continuarea vizionării ar trebui să folosească Trakt sau Nuvio Sync în timp ce scrobbling-ul Trakt rămâne activ.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Alege dacă reluarea și continuarea vizionării ar trebui să folosească Trakt sau Rooster TV Sync în timp ce scrobbling-ul Trakt rămâne activ.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_library_source_title">Sursă bibliotecă</string>
     <string name="trakt_library_source_subtitle">Alege ce bibliotecă să folosești pentru salvarea și vizualizarea colecției tale</string>
     <string name="trakt_library_source_dialog_title">Sursă bibliotecă</string>
     <string name="trakt_library_source_dialog_subtitle">Alege unde să salvezi și să gestionezi elementele din bibliotecă</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Bibliotecă Nuvio</string>
+    <string name="trakt_library_source_nuvio">Bibliotecă Rooster TV</string>
     <string name="trakt_library_source_trakt_selected">Biblioteca Trakt a fost selectată</string>
-    <string name="trakt_library_source_nuvio_selected">Biblioteca Nuvio a fost selectată</string>
+    <string name="trakt_library_source_nuvio_selected">Biblioteca Rooster TV a fost selectată</string>
     <string name="trakt_setting_on">Activat</string>
     <string name="trakt_setting_off">Oprit</string>
     <string name="mdblist_name">MDBList</string>
@@ -1948,7 +1948,7 @@
     <string name="tracking_ratings_simkl_description">Evaluează filme și seriale. Dacă evaluezi un titlu care nu este în listele tale Simkl, acesta este adăugat în ele.</string>
     <string name="tracking_ratings_mdblist_description">Evaluează filme, seriale și episoade.</string>
     <string name="trakt_watch_progress_trakt_selected">Sursa progresului vizionării a fost setată la Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Sursa progresului vizionării a fost setată la Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Sursa progresului vizionării a fost setată la Rooster TV Sync</string>
     <string name="trakt_unaired_now_shown">Episoadele din seria „Next Up” care nu au fost încă difuzate sunt acum afișate</string>
     <string name="trakt_unaired_now_hidden">Episoadele din seria „Next Up” care nu au fost încă difuzate sunt acum ascunse</string>
     <string name="trakt_comments_title">Comentarii</string>
@@ -1977,7 +1977,7 @@
     <string name="profile_manage_hint">Selectați un profil pentru a-l gestiona</string>
     <string name="profile_edit_header">Editează profilul</string>
     <string name="profile_choose_avatar">Alege un avatar</string>
-    <string name="profile_custom_avatar_web_panel_note">Adresele URL personalizate ale avatarurilor pot fi configurate din panoul contului Nuvio.</string>
+    <string name="profile_custom_avatar_web_panel_note">Adresele URL personalizate ale avatarurilor pot fi configurate din panoul contului Rooster TV.</string>
     <string name="profile_avatar_none_selected">Nu a fost selectat niciun avatar</string>
     <string name="profile_avatar_focus_hint">Puneți cursorul pe un avatar pentru a-i vedea numele</string>
     <string name="profile_avatar_category_all">Toate</string>
@@ -1990,7 +1990,7 @@
     <string name="profile_editor_tab_avatar">Avatar</string>
     <string name="profile_editor_tab_background">Context</string>
     <string name="profile_choose_background">Alege fundalul profilului</string>
-    <string name="profile_background_member_note">Adresele URL personalizate pentru fundal pot fi configurate din panoul contului Nuvio.</string>
+    <string name="profile_background_member_note">Adresele URL personalizate pentru fundal pot fi configurate din panoul contului Rooster TV.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Personalizat</string>
     <string name="profile_add_new">Adaugă profil</string>
@@ -2027,7 +2027,7 @@
     <string name="profile_pin_overlay_set_support">Acest cod PIN va fi necesar înainte de a deschide acest profil.</string>
     <string name="profile_pin_overlay_confirm_support">Introduceți din nou aceleași 4 cifre pentru a finaliza configurarea.</string>
     <string name="profile_pin_overlay_mismatch">Codurile PIN nu se potrivesc. Introduceți din nou un cod PIN nou.</string>
-    <string name="profile_pin_overlay_forgot_hint">Ați uitat codul PIN? Resetați-l din pagina contului dvs. Nuvio.</string>
+    <string name="profile_pin_overlay_forgot_hint">Ați uitat codul PIN? Resetați-l din pagina contului dvs. Rooster TV.</string>
     <string name="profile_pin_overlay_back_hint">Apăsați butonul „Înapoi” pentru a anula</string>
     <string name="essential_addon_setup_title">Configurarea add-ons-urilor</string>
     <string name="essential_addon_setup_subtitle">Instalați un singur add-on pentru a începe redarea în flux. Puteți adăuga mai multe ulterior din secțiunea Addons.</string>
@@ -2054,7 +2054,7 @@
     <string name="p2p_resolution_failed">Nu s-a putut porni acest flux torrent.</string>
     <string name="enginefs_resolution_failed">Nu s-a putut porni acest flux torrent.</string>
     <string name="p2p_consent_title">Streaming P2P</string>
-    <string name="p2p_consent_body">Acest flux folosește tehnologia peer-to-peer (P2P). Prin activarea P2P, confirmi și ești de acord că:\n\n• Adresa ta IP va fi vizibilă pentru ceilalți utilizatori din rețea\n• Ești singurul responsabil pentru conținutul pe care îl accesezi\n• Confirmi că ai dreptul legal de a reda acest conținut în jurisdicția ta\n• Nuvio nu găzduiește, nu distribuie și nu controlează conținutul P2P\n• Nuvio nu își asumă nicio răspundere pentru eventualele consecințe legale ce decurg din utilizarea streamingului P2P\n\nFolosești această funcție complet pe propriul risc. Tehnologia P2P poate fi dezactivată oricând din Setări.</string>
+    <string name="p2p_consent_body">Acest flux folosește tehnologia peer-to-peer (P2P). Prin activarea P2P, confirmi și ești de acord că:\n\n• Adresa ta IP va fi vizibilă pentru ceilalți utilizatori din rețea\n• Ești singurul responsabil pentru conținutul pe care îl accesezi\n• Confirmi că ai dreptul legal de a reda acest conținut în jurisdicția ta\n• Rooster TV nu găzduiește, nu distribuie și nu controlează conținutul P2P\n• Rooster TV nu își asumă nicio răspundere pentru eventualele consecințe legale ce decurg din utilizarea streamingului P2P\n\nFolosești această funcție complet pe propriul risc. Tehnologia P2P poate fi dezactivată oricând din Setări.</string>
     <string name="p2p_consent_enable">Activează P2P</string>
     <string name="p2p_consent_cancel">Anulează</string>
     <string name="settings_p2p_title">Streaming P2P</string>
@@ -2360,7 +2360,7 @@
     <string name="cd_preview">Previzualizare</string>
     <string name="cd_test">Testează</string>
     <string name="cd_unlink">Deconectează</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">Logo-ul Trakt</string>
     <string name="cd_trakt_qr">Cod QR de activare Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2372,7 +2372,7 @@
     <string name="cd_expand">Extinde %1$s</string>
     <string name="cd_collapse">Reduce %1$s</string>
     <string name="cd_qr_login">Cod QR de autentificare</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">Autentificare reușită</string>
     <string name="debug_generate_description">Element %1$s generat de depanare, nr. %2$d</string>
     <string name="debug_generate_result_failed">Eșec: %1$s</string>
@@ -2524,7 +2524,7 @@
     <string name="collections_editor_tmdb_list_helper">Exemplu: https://www.themoviedb.org/list/8504994 sau 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID persoană</string>
     <string name="collections_editor_tmdb_person_helper">Exemplu: https://www.themoviedb.org/person/31-tom-hanks sau 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Apare ca nume de rând/filă. Dacă rămâne gol, Nuvio creează unul din sursă.</string>
+    <string name="collections_editor_tmdb_title_helper">Apare ca nume de rând/filă. Dacă rămâne gol, Rooster TV creează unul din sursă.</string>
     <string name="collections_editor_tmdb_quick_genres">Genuri rapide</string>
     <string name="collections_editor_tmdb_quick_languages">Limbi rapide</string>
     <string name="collections_editor_tmdb_quick_countries">Țări rapide</string>
@@ -2689,7 +2689,7 @@
     <string name="autoplay_regex_preset_english">Engleză</string>
     <string name="autoplay_regex_preset_no_cam_ts">Fără CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Fără REMUX/HDR</string>
-    <string name="playback_player_internal_desc">Utilizați playerul integrat al NuvioTV</string>
+    <string name="playback_player_internal_desc">Utilizați playerul integrat al Rooster TV</string>
     <string name="player_torrent_peer_info">%1$d de seed-uri · %2$d de peer-uri</string>
     <string name="player_torrent_buffered_status">%1$s stocați în buffer · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -3078,8 +3078,8 @@
     <string name="tracking_status_connected">Conectat</string>
     <string name="tracking_status_disconnected">Nu este conectat</string>
     <string name="tracking_status_waiting">Aștept aprobare…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Alegeți serviciul pe care Nuvio-l citește pentru reluare și „Continuă vizionarea”. Scrobbling-ul rămâne activ pentru fiecare serviciu conectat.</string>
-    <string name="tracking_library_source_dialog_subtitle">Alegeți serviciul pe care Nuvio-l citește pentru biblioteca dvs. Redarea se sincronizează cu fiecare serviciu conectat.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Alegeți serviciul pe care Rooster TV-l citește pentru reluare și „Continuă vizionarea”. Scrobbling-ul rămâne activ pentru fiecare serviciu conectat.</string>
+    <string name="tracking_library_source_dialog_subtitle">Alegeți serviciul pe care Rooster TV-l citește pentru biblioteca dvs. Redarea se sincronizează cu fiecare serviciu conectat.</string>
     <string name="tracking_trakt_features_title">Funcționalitățile Trakt</string>
     <string name="tracking_simkl_anime_id_title">Preferințe privind ID-ul anime-urilor</string>
     <string name="tracking_simkl_anime_id_subtitle">Controlează modul în care sunt identificate seriile de anime.</string>
@@ -3091,9 +3091,9 @@
     <string name="simkl_visit">Vizitați Simkl</string>
     <string name="simkl_sync_info_action">Cum funcționează sincronizarea</string>
     <string name="simkl_sync_info_title">Cum funcționează sincronizarea cu Simkl</string>
-    <string name="simkl_sync_info_description">Nuvio verifică automat Simkl cel mult o dată la %1$d minute. Modificările efectuate prin intermediul unei alte aplicații sau al site-ului web Simkl pot dura atât de mult până să apară.</string>
+    <string name="simkl_sync_info_description">Rooster TV verifică automat Simkl cel mult o dată la %1$d minute. Modificările efectuate prin intermediul unei alte aplicații sau al site-ului web Simkl pot dura atât de mult până să apară.</string>
     <string name="simkl_sync_info_activity">La fiecare reîmprospătare, se verifică mai întâi dacă Simkl raportează vreo modificare și se descarcă doar actualizările.</string>
-    <string name="simkl_sync_info_manual">Modificările efectuate în Nuvio sunt trimise imediat către Simkl. Utilizați opțiunea „Sincronizare acum” pentru a verifica mai repede modificările efectuate de la distanță.</string>
+    <string name="simkl_sync_info_manual">Modificările efectuate în Rooster TV sunt trimise imediat către Simkl. Utilizați opțiunea „Sincronizare acum” pentru a verifica mai repede modificările efectuate de la distanță.</string>
     <string name="simkl_sync_info_library_statuses">Emisiunile plasate în listele „În așteptare” sau „Renunțate” dSimkl sunt ascunse din secțiunea „Continuă vizionarea”.</string>
     <string name="simkl_sync_info_docs">Citiți ghidul de sincronizare Simkl</string>
     <string name="simkl_status_syncing">Sincronizarea Simkl...</string>
@@ -3112,7 +3112,7 @@
     <string name="settings_style_zen_desc">Aspect simplu, plat</string>
     <string name="settings_style_horizon_desc">Filele de navigare din partea de sus</string>
     <string name="tracking_accounts_subtitle">Conectarea și gestionarea serviciilor de urmărire</string>
-    <string name="tracking_sources_subtitle">Alegeți de unde Nuvio citește biblioteca dvs. și urmăriți progresul. Redarea se înregistrează în toate serviciile conectate.</string>
+    <string name="tracking_sources_subtitle">Alegeți de unde Rooster TV citește biblioteca dvs. și urmăriți progresul. Redarea se înregistrează în toate serviciile conectate.</string>
     <string name="tracking_trakt_features_subtitle">Istoric, recenzii și recomandări specifice Trakt</string>
     <string name="tracking_simkl_features_title">Funcționalitățile Simkl</string>
     <string name="tracking_simkl_features_subtitle">Setări specifice Simkl</string>
@@ -3207,7 +3207,7 @@
     <string name="player_post_play_play_manually">Redare manuală</string>
     <string name="player_audio_dts_conversion_warning">Este posibil ca sunetul DTS să nu funcționeze pe acest televizor, deoarece conversia automată nu este disponibilă pentru această pistă.</string>
     <string name="player_audio_conversion_warning">Este posibil ca sunetul să nu funcționeze pe acest televizor, deoarece conversia automată nu este disponibilă pentru această piesă.</string>
-    <string name="addon_remote_title">Nuvio TV - Gestionare Addons</string>
+    <string name="addon_remote_title">Rooster TV - Gestionare Addons</string>
     <string name="addon_remote_signed_in">Autentificat. Modificările aduse Addon-urilor și catalogului principal pot fi transmise prin intermediul backend-ului de sincronizare web.</string>
     <string name="addon_remote_signed_out">Ați ieșit din cont. Modificările se salvează doar în acest browser, cu excepția cazului în care vă conectați pe acest telefon.</string>
     <string name="addon_remote_checking_account">Verificarea stării contului...</string>
@@ -3520,7 +3520,7 @@
     <string name="sub_reset_appearance">Resetează aspectul</string>
     <string name="sub_background">Fundal</string>
     <string name="addon_tracking_consent_title">Addon de urmărire</string>
-    <string name="addon_tracking_consent_body">%1$s este un addon de urmărire. Nuvio îi va trimite activitatea ta: ce redai, pui pe pauză și oprești, împreună cu poziția de redare, ce adaugi în bibliotecă sau elimini din ea și ce marchezi ca vizionat sau nevizionat. Aceste date ies din Nuvio și sunt gestionate de dezvoltatorul addon-ului și de serviciul la care se conectează.</string>
+    <string name="addon_tracking_consent_body">%1$s este un addon de urmărire. Rooster TV îi va trimite activitatea ta: ce redai, pui pe pauză și oprești, împreună cu poziția de redare, ce adaugi în bibliotecă sau elimini din ea și ce marchezi ca vizionat sau nevizionat. Aceste date ies din Rooster TV și sunt gestionate de dezvoltatorul addon-ului și de serviciul la care se conectează.</string>
     <string name="addon_tracking_consent_checkbox">Sunt de acord să împărtășesc activitatea de vizionare și biblioteca mea cu acest addon</string>
     <string name="addon_tracking_consent_cancel">Anulează</string>
     <string name="addon_tracking_consent_install">Instalează</string>

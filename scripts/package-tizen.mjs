@@ -20,7 +20,7 @@ const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
   String(process.env.NUVIO_REQUIRE_LOCAL_PROPERTIES || "")
 );
 
-const appName = "Nuvio TV";
+const appName = "Rooster TV";
 const defaultTizenPackageId = "NuvioTV001";
 const defaultTizenAppId = "NuvioTV001.NuvioTV";
 const defaultWidgetUri = "https://nuvio.tv";
@@ -97,9 +97,9 @@ function buildConfigXml({
   const engineFsService = includeEngineFsService
     ? `  <tizen:service id="${engineFsServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenEngineFsServiceRelativePath}"/>${serviceMetadata}
-    <tizen:name>Nuvio EngineFS Service</tizen:name>
+    <tizen:name>Rooster TV EngineFS Service</tizen:name>
     <tizen:icon src="icon.png"/>
-    <tizen:description>Local torrent streaming service for Nuvio Tizen playback</tizen:description>
+    <tizen:description>Local torrent streaming service for Rooster TV Tizen playback</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>
   </tizen:service>
 `
@@ -107,7 +107,7 @@ function buildConfigXml({
   const pluginService = includePluginService
     ? `  <tizen:service id="${pluginServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenPluginServiceRelativePath}"/>
-    <tizen:name>Nuvio Plugin Network Service</tizen:name>
+    <tizen:name>Rooster TV Plugin Network Service</tizen:name>
     <tizen:icon src="icon.png"/>
     <tizen:description>Bounded network service for Nuvio JavaScript plugins</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>

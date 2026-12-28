@@ -40,7 +40,7 @@ export function createPlayerScreenMethods16() {
         }
       });
       if (title) {
-        title.textContent = loadingMeta.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Nuvio";
+        title.textContent = loadingMeta.title || this.params?.playerTitle || this.params?.itemTitle || this.params?.itemId || "Rooster TV";
       }
       if (subtitle) {
         subtitle.textContent = loadingMeta.subtitle || "";

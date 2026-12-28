@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="tv_channel_continue_watching">המשך צפייה</string>
     <string name="type_movie">סרט</string>
     <string name="type_movies">סרטים</string>
@@ -97,7 +97,7 @@
     <string name="web_import_invalid_json">לא תקין JSON</string>
     <string name="home_no_addons">אין עדיין תוספים מותקנים. יש להוסיף תוסף כדי להתחיל לצפות.</string>
     <string name="home_no_catalog_addons">אין תוספי קטלוג מותקנים עדיין. יש להתקין תוסף קטלוג כדי להתחיל לראות תוכן.</string>
-    <string name="auth_notice_nuvio_logged_out">יצאת מחשבון Nuvio. נדרשת התחברות מחדש.</string>
+    <string name="auth_notice_nuvio_logged_out">יצאת מחשבון Rooster TV. נדרשת התחברות מחדש.</string>
     <string name="auth_notice_trakt_logged_out">יצאת מחשבון Trakt. נדרשת התחברות מחדש.</string>
     <string name="error_generic">אירעה שגיאה</string>
     <string name="action_retry">ניסיון נוסף</string>
@@ -391,7 +391,7 @@
     <string name="settings_advanced_subtitle">הפעלת אבחון מהירות רשת</string>
     <string name="experience_mode_essential">בסיסי</string>
     <string name="experience_mode_advanced">מתקדם</string>
-    <string name="experience_mode_choose_title">בחירת חוויית ה-Nuvio</string>
+    <string name="experience_mode_choose_title">בחירת חוויית ה-Rooster TV</string>
     <string name="experience_mode_choose_subtitle">אפשר להתחיל בפשטות או לפתוח את כל האפשרויות להגדרה. ניתן להחליף בכל עת.</string>
     <string name="experience_mode_essential_card_subtitle">הגדרה ממוקדת, תוספים, הפעלה בסיסית, Trakt והגדרות חשבון.</string>
     <string name="experience_mode_advanced_card_subtitle">הגדרות מלאות, בחירת תצוגה, סדר קטלוגים, אוספים, פלאגינים ואבחון.</string>
@@ -471,8 +471,8 @@
     <string name="advanced_section_dv_diagnostics">אבחון DV</string>
     <string name="advanced_fast_horizontal_navigation">ניווט אופקי מהיר</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">הגברת מהירות הניווט בלחיצה ממושכת על מקשי הכיוון בשורות התוכן.</string>
-    <string name="advanced_nuvio_focus_scroll">גלילת מיקוד של Nuvio</string>
-    <string name="advanced_nuvio_focus_scroll_subtitle">שימוש באנימציית גלילת המיקוד הגלובלית המותאמת אישית של Nuvio ובמיקום שלה.</string>
+    <string name="advanced_nuvio_focus_scroll">גלילת מיקוד של Rooster TV</string>
+    <string name="advanced_nuvio_focus_scroll_subtitle">שימוש באנימציית גלילת המיקוד הגלובלית המותאמת אישית של Rooster TV ובמיקום שלה.</string>
     <string name="advanced_memory_only_vertical_scroll">גלילה אנכית מהזיכרון בלבד</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">דילוג על בקשות תמונה מהדיסק ומהרשת בעת גלילה אנכית בשורות דף הבית.</string>
     <string name="advanced_compose_highlighter">מדגיש Compose</string>
@@ -549,7 +549,7 @@
     <string name="sponsors_loading">טוען נותני חסות…</string>
     <string name="sponsors_empty">עדיין לא נמצאו נותני חסות.</string>
     <string name="sponsors_error_title">לא ניתן לטעון נותני חסות</string>
-    <string name="sponsors_detail_copy">נותני החסות עוזרים לקדם את Nuvio קדימה דרך תמיכה בחלקים השונים של הפיתוח.</string>
+    <string name="sponsors_detail_copy">נותני החסות עוזרים לקדם את Rooster TV קדימה דרך תמיכה בחלקים השונים של הפיתוח.</string>
     <string name="sponsors_channel_unavailable">ערוץ נותני החסות אינו זמין.</string>
     <string name="sponsors_open_channel">פתיחת ערוץ נותני החסות</string>
     <string name="contributors_loading">טוען תורמי GitHub…</string>
@@ -624,8 +624,8 @@
     <string name="playback_player_ask_desc">בחירת נגן בכל פעם</string>
     <string name="playback_player_auto">אוטומטי (הטוב ביותר לתוכן)</string>
     <string name="playback_player_auto_desc">ExoPlayer לסרטים ולתוכניות טלוויזיה · MPV לאנימה</string>
-    <string name="playback_engine_exoplayer_desc">התאימות הטובה ביותר עם תכונות Nuvio הנוכחיות.</string>
-    <string name="playback_engine_mvplayer_desc">משתמש ב-Libmpv עם פקדי המסך של Nuvio. ניסיוני.</string>
+    <string name="playback_engine_exoplayer_desc">התאימות הטובה ביותר עם תכונות Rooster TV הנוכחיות.</string>
+    <string name="playback_engine_mvplayer_desc">משתמש ב-Libmpv עם פקדי המסך של Rooster TV. ניסיוני.</string>
     <string name="video_section">וידאו</string>
     <string name="audio_trailer_section">טריילר</string>
     <string name="audio_autoplay_trailers">הפעלה אוטומטית של טריילרים</string>
@@ -983,7 +983,7 @@
     <string name="debrid_disconnect">ניתוק</string>
     <string name="debrid_device_auth_connected">%1$s מחובר במכשיר זה.</string>
     <string name="debrid_device_auth_starting">מתחיל התחברות מאובטחת…</string>
-    <string name="debrid_device_auth_instructions">יש לסרוק את קוד ה-QR ולהזין קוד זה כדי לאשר את Nuvio.</string>
+    <string name="debrid_device_auth_instructions">יש לסרוק את קוד ה-QR ולהזין קוד זה כדי לאשר את Rooster TV.</string>
     <string name="debrid_device_auth_code_copied">הקוד הועתק.</string>
     <string name="debrid_device_auth_waiting">ממתין לאישור…</string>
     <string name="debrid_device_auth_failed">לא ניתן להתחיל את תהליך ההתחברות.</string>
@@ -1167,17 +1167,17 @@
     <string name="trakt_watch_progress_title">התקדמות צפייה</string>
     <string name="trakt_watch_progress_subtitle">בחירת מקור ההתקדמות שמנהל את חידוש הצפייה ואת המשך הצפייה</string>
     <string name="trakt_watch_progress_dialog_title">התקדמות צפייה</string>
-    <string name="trakt_watch_progress_dialog_subtitle">בחירת מקום לשמירת התקדמות הצפייה: ב-Trakt או בשרת של Nuvio.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">בחירת מקום לשמירת התקדמות הצפייה: ב-Trakt או בשרת של Rooster TV.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_library_source_title">מקור ספרייה</string>
     <string name="trakt_library_source_subtitle">בחירת הספרייה שתשמש לשמירה וצפייה באוסף שלך</string>
     <string name="trakt_library_source_dialog_title">מקור ספרייה</string>
     <string name="trakt_library_source_dialog_subtitle">בחירת המקום לשמירה ולניהול של פריטי הספרייה שלך</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">ספריית Nuvio</string>
+    <string name="trakt_library_source_nuvio">ספריית Rooster TV</string>
     <string name="trakt_library_source_trakt_selected">ספריית Trakt נבחרה</string>
-    <string name="trakt_library_source_nuvio_selected">ספריית Nuvio נבחרה</string>
+    <string name="trakt_library_source_nuvio_selected">ספריית Rooster TV נבחרה</string>
     <string name="trakt_setting_on">פעיל</string>
     <string name="trakt_setting_off">כבוי</string>
     <string name="mdblist_name">MDBList</string>
@@ -1198,7 +1198,7 @@
     <string name="tracking_ratings_simkl_description">דירוג סרטים וסדרות. דירוג כותרת שאינה ברשימות Simkl שלך מוסיף אותה אליהן.</string>
     <string name="tracking_ratings_mdblist_description">דירוג סרטים, סדרות ופרקים.</string>
     <string name="trakt_watch_progress_trakt_selected">מקור התקדמות צפייה הוגדר ל-Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-Rooster TV Sync</string>
     <string name="trakt_continue_watching_window">חלון \"המשך בצפייה\"</string>
     <string name="trakt_continue_watching_subtitle">היסטוריית Trakt הנחשבת להמשך צפייה</string>
     <string name="trakt_unaired_next_up">פרקים הבאים שטרם שודרו</string>
@@ -1226,7 +1226,7 @@
     <string name="trakt_stat_watched_hours">שעות צפייה</string>
     <string name="trakt_disconnect">ניתוק</string>
     <string name="trakt_disconnect_title">לנתק Trakt?</string>
-    <string name="trakt_disconnect_subtitle">פעולה זו תנתק את חשבון Trakt שלך מ-Nuvio.</string>
+    <string name="trakt_disconnect_subtitle">פעולה זו תנתק את חשבון Trakt שלך מ-Rooster TV.</string>
     <string name="trakt_login">התחברות</string>
     <string name="trakt_retry">ניסיון נוסף</string>
     <string name="trakt_back">חזרה</string>
@@ -1290,7 +1290,7 @@
     <string name="profile_addons">תוספים</string>
     <string name="profile_plugins">פלאגינים</string>
     <string name="profile_choose_avatar">בחירת אווטאר</string>
-    <string name="profile_custom_avatar_web_panel_note">ניתן להגדיר כתובות אווטאר מותאמות אישית מלוח הבקרה המקוון של Nuvio.</string>
+    <string name="profile_custom_avatar_web_panel_note">ניתן להגדיר כתובות אווטאר מותאמות אישית מלוח הבקרה המקוון של Rooster TV.</string>
     <string name="profile_avatar_none_selected">לא נבחר אווטאר</string>
     <string name="profile_avatar_focus_hint">התמקדות באווטאר מציגה את שמו.</string>
     <string name="profile_avatar_category_all">הכול</string>
@@ -1303,7 +1303,7 @@
     <string name="profile_editor_tab_avatar">אווטאר</string>
     <string name="profile_editor_tab_background">רקע</string>
     <string name="profile_choose_background">בחירת רקע פרופיל</string>
-    <string name="profile_background_member_note">ניתן להגדיר כתובות רקע מותאמות אישית מלוח הבקרה המקוון של Nuvio.</string>
+    <string name="profile_background_member_note">ניתן להגדיר כתובות רקע מותאמות אישית מלוח הבקרה המקוון של Rooster TV.</string>
     <string name="profile_background_normal">רגיל</string>
     <string name="profile_background_custom">מותאם אישית</string>
     <string name="profile_add_new">הוספת פרופיל</string>
@@ -1340,7 +1340,7 @@
     <string name="profile_pin_overlay_set_support">סיסמה זו תידרש לפני פתיחת פרופיל זה.</string>
     <string name="profile_pin_overlay_confirm_support">יש להזין שוב את אותן 4 ספרות כדי לסיים את ההגדרה.</string>
     <string name="profile_pin_overlay_mismatch">הסיסמות אינן תואמות. יש להזין סיסמה חדשה שוב.</string>
-    <string name="profile_pin_overlay_forgot_hint">שכחת את הסיסמה? אפשר לאפס אותה באתר של Nuvio.</string>
+    <string name="profile_pin_overlay_forgot_hint">שכחת את הסיסמה? אפשר לאפס אותה באתר של Rooster TV.</string>
     <string name="profile_pin_overlay_back_hint">יש ללחוץ חזרה כדי לבטל</string>
     <string name="essential_addon_setup_title">הגדרת תוספים</string>
     <string name="essential_addon_setup_subtitle">התקנת תוסף אחד תאפשר צפייה. ניתן להוסיף עוד מאוחר יותר מתוך תוספים.</string>
@@ -1413,7 +1413,7 @@
     <string name="stream_type_torrent">טורנט</string>
     <string name="stream_type_youtube">יוטיוב</string>
     <string name="p2p_consent_title">P2P סטרימינג</string>
-    <string name="p2p_consent_body">This stream uses peer-to-peer (P2P) technology. By enabling P2P, you acknowledge and agree that:\n\n\u2022 Your IP address will be visible to other peers in the network\n\u2022 You are solely responsible for the content you access\n\u2022 You confirm you have the legal right to stream this content in your jurisdiction\n\u2022 Nuvio does not host, distribute, or control any P2P content\n\u2022 Nuvio bears no liability for any legal consequences arising from your use of P2P streaming\n\nYou use this feature entirely at your own risk. P2P can be disabled anytime in Settings.</string>
+    <string name="p2p_consent_body">This stream uses peer-to-peer (P2P) technology. By enabling P2P, you acknowledge and agree that:\n\n\u2022 Your IP address will be visible to other peers in the network\n\u2022 You are solely responsible for the content you access\n\u2022 You confirm you have the legal right to stream this content in your jurisdiction\n\u2022 Rooster TV does not host, distribute, or control any P2P content\n\u2022 Rooster TV bears no liability for any legal consequences arising from your use of P2P streaming\n\nYou use this feature entirely at your own risk. P2P can be disabled anytime in Settings.</string>
     <string name="p2p_consent_enable">P2P הפעלת</string>
     <string name="p2p_consent_cancel">ביטול</string>
     <string name="settings_p2p_title">סטרימינג P2P</string>
@@ -1791,7 +1791,7 @@
     <string name="server_options_title">אפשרויות שרת</string>
     <string name="server_options_content_description">אפשרויות שרת</string>
     <string name="server_options_custom_active">מחובר לשרת באירוח עצמי</string>
-    <string name="server_options_official_active">משתמשים בשרת Nuvio הרשמי</string>
+    <string name="server_options_official_active">משתמשים בשרת Rooster TV הרשמי</string>
     <string name="server_options_connect_custom">התחברות לשרת מותאם אישית</string>
     <string name="server_options_change_custom">התחברות לשרת אחר</string>
     <string name="server_options_use_official">שימוש בשרת הרשמי</string>
@@ -1930,7 +1930,7 @@
     <string name="plugin_test_no_results">לא נמצאו תוצאות</string>
     <string name="plugin_test_found_streams">נמצאו %1$d מקורות</string>
     <string name="plugin_version">גרסה %1$s</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · ניתן להרצה</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · ניתן להרצה</string>
     <string name="plugin_type_external_dex">CloudStream DEX · מטא-דאטה בלבד</string>
     <string name="plugin_type_legacy">תבנית כתובת מדור קודם · נשמר בלבד</string>
     <string name="plugin_type_unknown">סוג לא ידוע · מושבת</string>
@@ -1942,10 +1942,10 @@
     <string name="plugin_runtime_ready">סביבת הריצה מוכנה</string>
     <string name="plugin_runtime_error">בדיקת סביבת הריצה נכשלה</string>
     <string name="plugin_runtime_checking">בודק את סביבת הריצה של פלאגינים בטלוויזיה…</string>
-    <string name="plugin_runtime_tv_only">רק מאגרי Nuvio JS יכולים לפעול; מקורות DEX חיצוניים ומקורות מדור קודם נשארים כמטא-דאטה בלבד.</string>
+    <string name="plugin_runtime_tv_only">רק מאגרי Rooster TV JS יכולים לפעול; מקורות DEX חיצוניים ומקורות מדור קודם נשארים כמטא-דאטה בלבד.</string>
     <string name="plugin_runtime_heading">סביבת הריצה של פלאגינים בטלוויזיה</string>
     <string name="plugin_settings_heading">הגדרות פלאגינים</string>
-    <string name="plugin_settings_subtitle">הבקרות הגלובליות חלות רק על ספקי Nuvio JS הניתנים להרצה.</string>
+    <string name="plugin_settings_subtitle">הבקרות הגלובליות חלות רק על ספקי Rooster TV JS הניתנים להרצה.</string>
     <string name="plugin_repository_add_subtitle">יש להוסיף כתובת manifest ב-HTTP(S) או כתובת cs3. לעולם לא מורדים או מורצים כאן קובצי DEX.</string>
     <string name="plugin_default_supported_types">movie/tv</string>
     <string name="plugin_external_lists_count">%1$d רשימות פלאגינים חיצוניים סונכרנו; קבצים בינאריים אינם מורצים.</string>
@@ -1987,11 +1987,11 @@
     <string name="catalog_see_all_from">מ-%1$s</string>
     <string name="catalog_see_all_empty_title">אין פריטים זמינים</string>
     <string name="catalog_see_all_empty_subtitle">אפשר לנסות קטלוג אחר או לחזור מאוחר יותר</string>
-    <string name="layout_selection_welcome">ברוכים הבאים ל-Nuvio</string>
+    <string name="layout_selection_welcome">ברוכים הבאים ל-Rooster TV</string>
     <string name="layout_selection_subtitle">בחירת פריסת מסך הבית</string>
     <string name="layout_selection_continue">המשך</string>
     <string name="update_title">עדכון אפליקציה</string>
-    <string name="update_installer_required">יש להשתמש ב-Nuvio TV Installer כדי לעדכן את האפליקציה בטלוויזיה.</string>
+    <string name="update_installer_required">יש להשתמש ב-Rooster TV Installer כדי לעדכן את האפליקציה בטלוויזיה.</string>
     <string name="update_release_notes">הערות גרסה</string>
     <string name="update_release_notes_unavailable">אין תיאור גרסה זמין.</string>
     <string name="update_downloading">מוריד עדכון</string>
@@ -1999,7 +1999,7 @@
     <string name="update_downloading_ellipsis">מוריד…</string>
     <string name="update_unknown_sources">יש לאפשר התקנות ממקורות לא ידועים כדי להמשיך.</string>
     <string name="account_title">חשבון</string>
-    <string name="account_sign_in_description">התחברות לסנכרון הספרייה, התקדמות הצפייה, התוספים והפלאגינים בין מכשירים. סנכרון הספרייה משתמש ב-Nuvio Sync כאשר Trakt לא מחובר, והתקדמות הצפייה יכולה להשתמש ב-Trakt או ב-Nuvio Sync.</string>
+    <string name="account_sign_in_description">התחברות לסנכרון הספרייה, התקדמות הצפייה, התוספים והפלאגינים בין מכשירים. סנכרון הספרייה משתמש ב-Rooster TV Sync כאשר Trakt לא מחובר, והתקדמות הצפייה יכולה להשתמש ב-Trakt או ב-Rooster TV Sync.</string>
     <string name="account_sync_code_title">קוד סנכרון</string>
     <string name="account_sync_code_description">סנכרון בין מכשירים ללא יצירת חשבון.</string>
     <string name="account_linked_devices">מכשירים מקושרים (%1$d)</string>
@@ -2120,7 +2120,7 @@
     <string name="cd_preview">תצוגה מקדימה</string>
     <string name="cd_test">בדיקה</string>
     <string name="cd_unlink">ביטול קישור</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">לוגו Trakt</string>
     <string name="cd_trakt_qr">קוד QR להפעלת Trakt</string>
     <string name="cd_imdb">IMDb</string>
@@ -2132,7 +2132,7 @@
     <string name="cd_expand">הרחבת %1$s</string>
     <string name="cd_collapse">כיווץ %1$s</string>
     <string name="cd_qr_login">קוד התחברות QR</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">ההתחברות הצליחה</string>
     <string name="debug_generate_description">פריט %1$s שנוצר לצורכי דיבאג #%2$d</string>
     <string name="debug_generate_result_failed">נכשל: %1$s</string>
@@ -2269,7 +2269,7 @@
     <string name="collections_editor_tmdb_list_helper">דוגמה: https://www.themoviedb.org/list/8504994 או 8504994.</string>
     <string name="collections_editor_tmdb_person_id">מזהה אדם</string>
     <string name="collections_editor_tmdb_person_helper">דוגמה: https://www.themoviedb.org/person/31-tom-hanks או 31.</string>
-    <string name="collections_editor_tmdb_title_helper">מוצג כשם השורה/כרטיסייה. אם ריק, Nuvio ייצור שם מתוך המקור.</string>
+    <string name="collections_editor_tmdb_title_helper">מוצג כשם השורה/כרטיסייה. אם ריק, Rooster TV ייצור שם מתוך המקור.</string>
     <string name="collections_editor_tmdb_quick_genres">ז׳אנרים מהירים</string>
     <string name="collections_editor_tmdb_quick_languages">שפות מהירות</string>
     <string name="collections_editor_tmdb_quick_countries">מדינות מהירות</string>
@@ -2434,7 +2434,7 @@
     <string name="autoplay_regex_preset_english">אנגלית</string>
     <string name="autoplay_regex_preset_no_cam_ts">ללא CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">ללא REMUX/HDR</string>
-    <string name="playback_player_internal_desc">שימוש בנגן המובנה של NuvioTV</string>
+    <string name="playback_player_internal_desc">שימוש בנגן המובנה של Rooster TV</string>
     <string name="player_torrent_peer_info">%1$d מקורות · %2$d עמיתים</string>
     <string name="player_torrent_buffered_status">%1$s במאגר · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2816,7 +2816,7 @@
     <string name="settings.playback.renderMode.title">מצב עיבוד</string>
     <string name="settings.playback.subtitleLanguage.subtitle">שפת כתוביות מועדפת.</string>
     <string name="settings.plugins.addRepositoryPrompt">הוספת כתובת מאגר</string>
-    <string name="settings.plugins.openSubtitle">ניהול ספקי Nuvio JS הניתנים להרצה ומטא-דאטה חיצונית שנשמרה</string>
+    <string name="settings.plugins.openSubtitle">ניהול ספקי Rooster TV JS הניתנים להרצה ומטא-דאטה חיצונית שנשמרה</string>
     <string name="settings.plugins.customProviderTemplate">תבנית ספק מותאמת אישית</string>
     <string name="settings.plugins.noRepositoriesSubtitle">יש להוסיף מאגר כדי להתחיל.</string>
     <string name="settings.plugins.noRepositoriesTitle">עדיין לא נוספו מאגרים.</string>
@@ -2858,7 +2858,7 @@
     <string name="player.audio.unsupportedCodec">הקודק אינו נתמך במכשיר זה</string>
     <string name="player.audio.noSupportedTracks">אין רצועות שמע נתמכות</string>
     <string name="unsupported_device_title">הטלוויזיה אינה נתמכת</string>
-    <string name="unsupported_device_message">הטלוויזיה הזו אינה עומדת בדרישות המינימום לגרסה זו של Nuvio TV.</string>
+    <string name="unsupported_device_message">הטלוויזיה הזו אינה עומדת בדרישות המינימום לגרסה זו של Rooster TV.</string>
     <string name="unsupported_device_current_platform">פלטפורמה נוכחית</string>
     <string name="unsupported_device_current_firmware">קושחה נוכחית</string>
     <string name="unsupported_device_required_platform">פלטפורמה נדרשת</string>
@@ -2877,8 +2877,8 @@
     <string name="tracking_status_connected">מחובר</string>
     <string name="tracking_status_disconnected">לא מחובר</string>
     <string name="tracking_status_waiting">ממתין לאישור</string>
-    <string name="tracking_watch_progress_dialog_subtitle">יש לבחור את השירות ש-Nuvio קוראת ממנו להמשך צפייה. הסקרובלינג נשאר פעיל עבור כל שירות מחובר.</string>
-    <string name="tracking_library_source_dialog_subtitle">יש לבחור את השירות ש-Nuvio קוראת ממנו את הספרייה שלך. הצפייה מסונכרנת לכל שירות מחובר.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">יש לבחור את השירות ש-Rooster TV קוראת ממנו להמשך צפייה. הסקרובלינג נשאר פעיל עבור כל שירות מחובר.</string>
+    <string name="tracking_library_source_dialog_subtitle">יש לבחור את השירות ש-Rooster TV קוראת ממנו את הספרייה שלך. הצפייה מסונכרנת לכל שירות מחובר.</string>
     <string name="tracking_trakt_features_title">תכונות Trakt</string>
     <string name="tracking_simkl_anime_id_title">העדפת מזהה אנימה</string>
     <string name="tracking_simkl_anime_id_subtitle">קובע כיצד סדרות אנימה מזוהות. בחירה ב-MAL או Kitsu נותנת לכל עונה רשומה נפרדת במקום לקבץ תחת מזהה IMDB אחד.</string>
@@ -2890,9 +2890,9 @@
     <string name="simkl_visit">ביקור ב-Simkl</string>
     <string name="simkl_sync_info_action">איך הסנכרון עובד</string>
     <string name="simkl_sync_info_title">איך סנכרון Simkl עובד</string>
-    <string name="simkl_sync_info_description">Nuvio בודקת את Simkl באופן אוטומטי לכל היותר פעם ב-%1$d דקות. שינויים שנעשו דרך אפליקציה אחרת או אתר Simkl עשויים להופיע רק לאחר זמן זה.</string>
+    <string name="simkl_sync_info_description">Rooster TV בודקת את Simkl באופן אוטומטי לכל היותר פעם ב-%1$d דקות. שינויים שנעשו דרך אפליקציה אחרת או אתר Simkl עשויים להופיע רק לאחר זמן זה.</string>
     <string name="simkl_sync_info_activity">כל ריענון בודק תחילה אם Simkl מדווחת על שינויים ומוריד רק את העדכונים. כך מתקיימים כללי ה-API של Simkl, מצטמצם שימוש מיותר בנתונים והשירות נשאר יציב יותר.</string>
-    <string name="simkl_sync_info_manual">שינויים שנעשים ב-Nuvio נשלחים ל-Simkl באופן מיידי. אפשר להשתמש ב\"סנכרון עכשיו\" כדי לגרום ל-Nuvio לבדוק שינויים מרוחקים מוקדם יותר.</string>
+    <string name="simkl_sync_info_manual">שינויים שנעשים ב-Rooster TV נשלחים ל-Simkl באופן מיידי. אפשר להשתמש ב\"סנכרון עכשיו\" כדי לגרום ל-Rooster TV לבדוק שינויים מרוחקים מוקדם יותר.</string>
     <string name="simkl_sync_info_library_statuses">פריטים שנמצאים ברשימות On Hold או Dropped של Simkl מוסתרים מהמשך צפייה. הם יישארו מוסתרים כל עוד הם נמצאים באחת מהרשימות הללו.</string>
     <string name="simkl_sync_info_docs">מדריך הסנכרון של Simkl</string>
     <string name="simkl_status_syncing">מסתנכרן עם Simkl…</string>
@@ -2911,7 +2911,7 @@
     <string name="settings_style_zen_desc">פריסה פשוטה ושטוחה</string>
     <string name="settings_style_horizon_desc">לשוניות ניווט בחלק העליון</string>
     <string name="tracking_accounts_subtitle">חיבור וניהול שירותי מעקב</string>
-    <string name="tracking_sources_subtitle">יש לבחור מאיפה Nuvio קוראת את הספרייה והתקדמות הצפייה שלך. הצפייה תסונכרן לכל שירות מחובר.</string>
+    <string name="tracking_sources_subtitle">יש לבחור מאיפה Rooster TV קוראת את הספרייה והתקדמות הצפייה שלך. הצפייה תסונכרן לכל שירות מחובר.</string>
     <string name="tracking_trakt_features_subtitle">היסטוריה, ביקורות והמלצות ייעודיות ל-Trakt</string>
     <string name="tracking_simkl_features_title">תכונות Simkl</string>
     <string name="tracking_simkl_features_subtitle">הגדרות ייעודיות ל-Simkl</string>
@@ -3033,7 +3033,7 @@
     <string name="auth_qr_terms_prefix">בהרשמה / התחברות, ניתנת הסכמה ל</string>
     <string name="auth_qr_terms_link">תנאי השימוש</string>
     <string name="auth_qr_manual_instruction">אפשר גם לגשת אל %1$s ולהזין</string>
-    <string name="unsupported_device_warning">ניתן לנסות להפעיל את Nuvio TV בכל זאת, אך ייתכן שהאפליקציה לא תפעל כראוי בטלוויזיה זו. תצורה זו אינה נתמכת רשמית.</string>
+    <string name="unsupported_device_warning">ניתן לנסות להפעיל את Rooster TV בכל זאת, אך ייתכן שהאפליקציה לא תפעל כראוי בטלוויזיה זו. תצורה זו אינה נתמכת רשמית.</string>
     <string name="unsupported_device_try_anyway">לנסות בכל זאת</string>
     <string name="player_audio_dts_conversion_warning">ייתכן שאודיו DTS לא יפעל בטלוויזיה זו כי ההמרה האוטומטית אינה זמינה עבור רצועה זו.</string>
     <string name="player_audio_conversion_warning">ייתכן שהשמע לא יפעל בטלוויזיה זו כי ההמרה האוטומטית אינה זמינה עבור רצועה זו.</string>
@@ -3042,7 +3042,7 @@
     <string name="mdblist_show_on_hero_subtitle">הצגת דירוגי MDBList בקרוסלת הבאנר הראשי (מודרני וקלאסי/רשת)</string>
     <string name="mdblist_rating_order_title">סדר דירוגים</string>
     <string name="mdblist_rating_order_subtitle">שלושת הדירוגים הראשונים הפעילים והזמינים מוצגים בבאנר הראשי המודרני. ניתן להשתמש בחצים לשינוי הסדר.</string>
-    <string name="addon_remote_title">Nuvio TV - ניהול תוספים</string>
+    <string name="addon_remote_title">Rooster TV - ניהול תוספים</string>
     <string name="addon_remote_signed_in">מחוברים. שינויים בתוספים ובקטלוגי מסך הבית יכולים להישלח דרך שרת הסנכרון של הווב.</string>
     <string name="addon_remote_signed_out">לא מחוברים. השינויים נשמרים בדפדפן זה בלבד אלא אם מתחברים בטלפון זה.</string>
     <string name="addon_remote_checking_account">בודק את מצב החשבון...</string>
@@ -3225,7 +3225,7 @@
     <string name="party_start_title">צפייה משותפת</string>
     <string name="party_start_description">אפשר להזמין חברים. כל אחד מפעיל מהמקורות שלו וכולם נשארים מסונכרנים.</string>
     <string name="party_start_action">פתיחת מסיבת צפייה</string>
-    <string name="party_sign_in_required">יש להתחבר לחשבון Nuvio כדי להשתמש במסיבות צפייה.</string>
+    <string name="party_sign_in_required">יש להתחבר לחשבון Rooster TV כדי להשתמש במסיבות צפייה.</string>
     <string name="party_unavailable">מסיבות צפייה אינן זמינות כרגע.</string>
     <string name="party_experimental">מסיבות צפייה הן ניסיוניות וייתכן שלא יפעלו כמצופה.</string>
     <string name="party_code_label">קוד מסיבה</string>
@@ -3293,7 +3293,7 @@
     <string name="party_share_unavailable">לא ניתן לשתף זרם זה.</string>
     <string name="party_shared_by">שותף על ידי %1$s</string>
     <string name="party_invite_scan">יש לסרוק בטלפון כדי להצטרף</string>
-    <string name="party_invite_share">או לשתף את הקוד. חברים יכולים להזין אותו במסיבת צפייה בכל אפליקציית Nuvio.</string>
+    <string name="party_invite_share">או לשתף את הקוד. חברים יכולים להזין אותו במסיבת צפייה בכל אפליקציית Rooster TV.</string>
     <string name="party_invite_qr">קוד QR להזמנה למסיבת צפייה</string>
 
     <string name="stream_resume_from_time">המשך מ-%1$s</string>

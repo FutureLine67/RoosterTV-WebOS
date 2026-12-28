@@ -151,6 +151,9 @@ export function createProfileSelectionScreenMethods03() {
         });
       }
       node.classList.add("focused");
+    if (node.closest?.(".profile-grid-scroll")) {
+      node.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    }
       this.focusedNode = node;
       this.focusKey = String(node.dataset.focusKey || "");
 

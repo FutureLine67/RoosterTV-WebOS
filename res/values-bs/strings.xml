@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Rooster TV</string>
     <string name="type_movie">Film</string>
     <string name="type_series">Serija</string>
     <string name="type_unknown">Nepoznato</string>
@@ -353,8 +353,8 @@
     <string name="playback_resolution_matching_sub">Dozvoli promjene načina prikaza kako bi odgovaralo rezoluciji videa.</string>
     <string name="playback_player_external_desc">Uvijek otvaraj streamove u vanjskoj aplikaciji</string>
     <string name="playback_player_ask_desc">Odaberi player svaki put</string>
-    <string name="playback_engine_exoplayer_desc">Najbolja kompatibilnost sa trenutnim Nuvio funkcijama.</string>
-    <string name="playback_engine_mvplayer_desc">Koristi libmpv sa Nuvio OSD kontrolama. Eksperimentalno.</string>
+    <string name="playback_engine_exoplayer_desc">Najbolja kompatibilnost sa trenutnim Rooster TV funkcijama.</string>
+    <string name="playback_engine_mvplayer_desc">Koristi libmpv sa Rooster TV OSD kontrolama. Eksperimentalno.</string>
     <string name="audio_trailer_section">Trailer</string>
     <string name="audio_autoplay_trailers">Automatski Pusti Trailere</string>
     <string name="audio_autoplay_trailers_sub">Automatski pusti trailere na ekranu sa detaljima nakon perioda neaktivnosti</string>
@@ -653,13 +653,13 @@
     <string name="trakt_watch_progress_title">Napredak Gledanja</string>
     <string name="trakt_watch_progress_subtitle">Odaberi koji izvor napretka upravlja opcijama nastavi i nastavi gledati</string>
     <string name="trakt_watch_progress_dialog_title">Napredak Gledanja</string>
-    <string name="trakt_watch_progress_dialog_subtitle">Odaberi da li nastavi i nastavi gledati treba da koriste Trakt ili Nuvio Sync, dok Trakt scrobble ostaje aktivan.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">Odaberi da li nastavi i nastavi gledati treba da koriste Trakt ili Rooster TV Sync, dok Trakt scrobble ostaje aktivan.</string>
     <string name="trakt_watch_progress_source_trakt">Trakt</string>
-    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
+    <string name="trakt_watch_progress_source_nuvio">Rooster TV Sync</string>
     <string name="trakt_setting_on">Uključeno</string>
     <string name="trakt_setting_off">Isključeno</string>
     <string name="trakt_watch_progress_trakt_selected">Izvor napretka gledanja postavljen na Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">Izvor napretka gledanja postavljen na Nuvio Sync</string>
+    <string name="trakt_watch_progress_nuvio_selected">Izvor napretka gledanja postavljen na Rooster TV Sync</string>
     <string name="trakt_continue_watching_window">Prozor za Nastavi Gledati</string>
     <string name="trakt_continue_watching_subtitle">Trakt historija koja se uzima u obzir za nastavi gledati</string>
     <string name="trakt_unaired_next_up">Neemitovane Sljedeće Epizode</string>
@@ -784,7 +784,7 @@
     <string name="profile_pin_overlay_set_support">Ovaj PIN će biti potreban prije otvaranja ovog profila.</string>
     <string name="profile_pin_overlay_confirm_support">Ponovo unesi iste 4 cifre da završiš podešavanje.</string>
     <string name="profile_pin_overlay_mismatch">PIN-ovi se ne poklapaju. Ponovo unesi novi PIN.</string>
-    <string name="profile_pin_overlay_forgot_hint">Zaboravljen PIN? Resetuj ga sa svog Nuvio računa na Nuvio web stranici.</string>
+    <string name="profile_pin_overlay_forgot_hint">Zaboravljen PIN? Resetuj ga sa svog Rooster TV računa na Rooster TV web stranici.</string>
     <string name="profile_pin_overlay_back_hint">Pritisni nazad za otkazivanje</string>
     <string name="addon_title">Addoni</string>
     <string name="addon_readonly_notice">Koriste se addoni primarnog profila i ne mogu se mijenjati</string>
@@ -829,7 +829,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">P2P Streaming</string>
-    <string name="p2p_consent_body">Ovaj stream koristi peer-to-peer (P2P) tehnologiju. Omogućavanjem P2P-a, slažete se sa sljedećim:\n\n• Vaša IP adresa će biti vidljiva drugim učesnicima u mreži\n• Vi ste isključivo odgovorni za sadržaj kojem pristupate\n• Potvrđujete da imate zakonsko pravo streamati ovaj sadržaj u vašoj državi\n• Nuvio ne hosta, ne distribuira i ne kontroliše bilo kakav P2P sadržaj\n• Nuvio ne snosi odgovornost za bilo kakve pravne posljedice koje proizilaze iz vašeg korištenja P2P streaminga\n\nOvu funkciju koristite u potpunosti na vlastiti rizik. P2P možete isključiti bilo kada u Postavkama.</string>
+    <string name="p2p_consent_body">Ovaj stream koristi peer-to-peer (P2P) tehnologiju. Omogućavanjem P2P-a, slažete se sa sljedećim:\n\n• Vaša IP adresa će biti vidljiva drugim učesnicima u mreži\n• Vi ste isključivo odgovorni za sadržaj kojem pristupate\n• Potvrđujete da imate zakonsko pravo streamati ovaj sadržaj u vašoj državi\n• Rooster TV ne hosta, ne distribuira i ne kontroliše bilo kakav P2P sadržaj\n• Rooster TV ne snosi odgovornost za bilo kakve pravne posljedice koje proizilaze iz vašeg korištenja P2P streaminga\n\nOvu funkciju koristite u potpunosti na vlastiti rizik. P2P možete isključiti bilo kada u Postavkama.</string>
     <string name="p2p_consent_enable">Omogući P2P</string>
     <string name="p2p_consent_cancel">Otkaži</string>
     <string name="settings_p2p_title">P2P Streaming</string>
@@ -1144,11 +1144,11 @@
     <string name="catalog_see_all_from">od %1$s</string>
     <string name="catalog_see_all_empty_title">Nema dostupnih stavki</string>
     <string name="catalog_see_all_empty_subtitle">Pokušaj sa drugim katalogom ili provjeri kasnije</string>
-    <string name="layout_selection_welcome">Dobrodošli u Nuvio</string>
+    <string name="layout_selection_welcome">Dobrodošli u Rooster TV</string>
     <string name="layout_selection_subtitle">Odaberi raspored početnog ekrana</string>
     <string name="layout_selection_continue">Nastavi</string>
     <string name="update_title">Ažuriranje Aplikacije</string>
-    <string name="update_installer_required">Koristite Nuvio TV Installer za ažuriranje aplikacije na TV-u.</string>
+    <string name="update_installer_required">Koristite Rooster TV Installer za ažuriranje aplikacije na TV-u.</string>
     <string name="update_release_notes">Šta je novo</string>
     <string name="update_release_notes_unavailable">Opis izdanja nije dostupan.</string>
     <string name="update_downloading">Preuzimanje ažuriranja</string>
@@ -1156,7 +1156,7 @@
     <string name="update_downloading_ellipsis">Preuzimanje…</string>
     <string name="update_unknown_sources">Dozvoli instalacije iz nepoznatih izvora da bi nastavio/la.</string>
     <string name="account_title">Račun</string>
-    <string name="account_sign_in_description">Prijavi se za sinhronizaciju biblioteke, napretka gledanja, addona i plugina na svim uređajima. Sinhronizacija biblioteke koristi Nuvio Sync kada Trakt nije povezan, a napredak gledanja može koristiti i Trakt i Nuvio Sync.</string>
+    <string name="account_sign_in_description">Prijavi se za sinhronizaciju biblioteke, napretka gledanja, addona i plugina na svim uređajima. Sinhronizacija biblioteke koristi Rooster TV Sync kada Trakt nije povezan, a napredak gledanja može koristiti i Trakt i Rooster TV Sync.</string>
     <string name="account_sync_code_title">Sync Kod</string>
     <string name="account_sync_code_description">Sinhronizuj uređaje bez kreiranja računa.</string>
     <string name="account_linked_devices">Povezani Uređaji (%1$d)</string>
@@ -1280,7 +1280,7 @@
     <string name="cd_preview">Pregled</string>
     <string name="cd_test">Testiraj</string>
     <string name="cd_unlink">Odspoji</string>
-    <string name="cd_nuvio_logo">NuvioTV</string>
+    <string name="cd_nuvio_logo">Rooster TV</string>
     <string name="cd_trakt_logo">Trakt Logo</string>
     <string name="cd_trakt_qr">Trakt QR za aktivaciju</string>
     <string name="cd_imdb">IMDb</string>
@@ -1291,7 +1291,7 @@
     <string name="cd_expand">Proširi %1$s</string>
     <string name="cd_collapse">Skupi %1$s</string>
     <string name="cd_qr_login">QR kod za prijavu</string>
-    <string name="cd_nuvio">Nuvio</string>
+    <string name="cd_nuvio">Rooster TV</string>
     <string name="debug_signin_success">Uspješno prijavljeno</string>
     <string name="debug_generate_description">Debug generisana stavka %1$s broj %2$d</string>
     <string name="debug_generate_result_failed">Nije uspjelo: %1$s</string>
@@ -1381,7 +1381,7 @@
     <string name="autoplay_reuse_binge_group">Ponovo koristi Binge grupu</string>
     <string name="autoplay_reuse_binge_group_sub">Zapamti i ponovo koristi zadnju Binge grupu između sesija (Nastavi gledati, Detalji itd.).</string>
     <string name="unsupported_device_title">TV nije podržan</string>
-    <string name="unsupported_device_message">Ovaj TV ne ispunjava minimalne zahtjeve za ovu verziju aplikacije Nuvio TV.</string>
+    <string name="unsupported_device_message">Ovaj TV ne ispunjava minimalne zahtjeve za ovu verziju aplikacije Rooster TV.</string>
     <string name="unsupported_device_current_platform">Trenutna platforma</string>
     <string name="unsupported_device_current_firmware">Trenutni firmver</string>
     <string name="unsupported_device_required_platform">Potrebna platforma</string>
@@ -1411,7 +1411,7 @@
     <string name="debrid_device_auth_expired">Ovaj kod je istekao. Pokušajte ponovo.</string>
     <string name="debrid_device_auth_failed">Nije moguće pokrenuti prijavu.</string>
     <string name="debrid_device_auth_connected">%1$s je povezan na ovom uređaju.</string>
-    <string name="debrid_device_auth_instructions">Skenirajte QR kod i unesite ovaj kod da odobrite Nuvio.</string>
+    <string name="debrid_device_auth_instructions">Skenirajte QR kod i unesite ovaj kod da odobrite Rooster TV.</string>
     <string name="debrid_device_auth_missing_configuration">Ovaj način prijave nije konfiguriran u ovoj verziji.</string>
     <string name="debrid_disconnect">Prekini vezu</string>
     <string name="debrid_connected">Povezano</string>
@@ -1643,7 +1643,7 @@
     <string name="plugin_tv_model_unsupported">Plugini nisu dostupni na ovom modelu TV-a. Addoni, reprodukcija, biblioteka i sinhronizacija ostaju dostupni.</string>
     <string name="plugin_dex_unsupported">CloudStream/DEX plugini nisu podržani na Web TV-u.</string>
     <string name="plugin_unknown_preserved">Tip repozitorija nije poznat; sačuvan je i onemogućen dok se ne može bezbedno identifikovati.</string>
-    <string name="plugin_type_nuvio_js">Nuvio JS · izvršni</string>
+    <string name="plugin_type_nuvio_js">Rooster TV JS · izvršni</string>
     <string name="plugin_type_external_dex">CloudStream DEX · samo metapodaci</string>
     <string name="plugin_type_legacy">Zastarjeli URL predložak · samo sačuvan</string>
     <string name="plugin_type_unknown">Nepoznat tip · onemogućeno</string>
@@ -1652,10 +1652,10 @@
     <string name="plugin_runtime_checking">Provjera TV plugin runtimea…</string>
     <string name="plugin_runtime_unsupported">Izvršavanje nije dostupno na ovom TV runtimeu</string>
     <string name="plugin_runtime_limited">Podrška za plugine je ograničena na ovom TV-u. Neki provajderi mogu biti sporiji ili nedostupni.</string>
-    <string name="plugin_runtime_tv_only">Izvršavati se mogu samo Nuvio JS repozitoriji; eksterni DEX i naslijeđeni izvori ostaju samo metapodaci.</string>
+    <string name="plugin_runtime_tv_only">Izvršavati se mogu samo Rooster TV JS repozitoriji; eksterni DEX i naslijeđeni izvori ostaju samo metapodaci.</string>
     <string name="plugin_runtime_heading">TV runtime dodataka</string>
     <string name="plugin_settings_heading">Postavke plugina</string>
-    <string name="plugin_settings_subtitle">Globalne kontrole primjenjuju se samo na izvršne Nuvio JS provajdere.</string>
+    <string name="plugin_settings_subtitle">Globalne kontrole primjenjuju se samo na izvršne Rooster TV JS provajdere.</string>
     <string name="plugin_repository_add_subtitle">Dodajte javni URL manifesta ili .cs3 URL. DEX datoteke se ovdje nikad ne preuzimaju niti izvršavaju.</string>
     <string name="plugin_external_lists_count">%1$d eksternih lista plugina je sinhronizovano; binarni fajlovi se ne izvršavaju.</string>
     <string name="plugin_no_provider_code">Ovaj repozitorij nema dostupne izvršne provajdere.</string>
@@ -1685,7 +1685,7 @@
     <string name="plugin_group_by_repository_subtitle">U Streamovima prikaži jedan provajder po repozitoriju umjesto po izvoru</string>
     <string name="plugin_default_supported_types">film/TV</string>
     <string name="settings.plugins.addRepositoryPrompt">URL repozitorija za dodavanje</string>
-    <string name="settings.plugins.openSubtitle">Upravljaj izvršnim Nuvio JS provajderima i sačuvanim eksternim metapodacima</string>
+    <string name="settings.plugins.openSubtitle">Upravljaj izvršnim Rooster TV JS provajderima i sačuvanim eksternim metapodacima</string>
     <string name="settings.plugins.refreshRepository">Osvježi repozitorij</string>
     <string name="settings.plugins.removeRepository">Ukloni repozitorij</string>
     <string name="home.continueStatusWatchedPercent">Pogledano {{percent}}%</string>
@@ -1693,7 +1693,7 @@
 <string name="server_options_title">Opcije servera</string>
 <string name="server_options_content_description">Opcije servera</string>
 <string name="server_options_custom_active">Povezano na vlastiti server</string>
-<string name="server_options_official_active">Korištenje službenog Nuvio servera</string>
+<string name="server_options_official_active">Korištenje službenog Rooster TV servera</string>
 <string name="server_options_connect_custom">Poveži se na prilagođeni server</string>
 <string name="server_options_change_custom">Poveži se na drugi server</string>
 <string name="server_options_use_official">Koristite službeni server</string>
@@ -1754,7 +1754,7 @@
     <string name="auth_qr_terms_prefix">Prijavom / ulaskom pristajem na</string>
     <string name="auth_qr_terms_link">Pojmovi</string>
     <string name="auth_qr_manual_instruction">Ili idite na %1$s i unesite</string>
-    <string name="unsupported_device_warning">Možete pokušati pokrenuti Nuvio TV, ali aplikacija možda neće ispravno raditi na ovom televizoru. Ova konfiguracija nije zvanično podržana.</string>
+    <string name="unsupported_device_warning">Možete pokušati pokrenuti Rooster TV, ali aplikacija možda neće ispravno raditi na ovom televizoru. Ova konfiguracija nije zvanično podržana.</string>
     <string name="unsupported_device_try_anyway">Pokušaj ipak</string>
 
     <string name="player_post_play_because">Zato što ste gledali %1$s</string>
@@ -1778,7 +1778,7 @@
     <string name="party_start_title">Gledajte zajedno</string>
     <string name="party_start_description">Pozovite prijatelje. Svako reproducira iz vlastitih izvora i svi ostajete usklađeni.</string>
     <string name="party_start_action">Pokreni watch party</string>
-    <string name="party_sign_in_required">Prijavite se na Nuvio račun da biste koristili watch party.</string>
+    <string name="party_sign_in_required">Prijavite se na Rooster TV račun da biste koristili watch party.</string>
     <string name="party_unavailable">Watch party trenutno nije dostupan.</string>
     <string name="party_experimental">Watch party je eksperimentalna funkcija i možda neće raditi kako se očekuje.</string>
     <string name="party_code_label">Kod žurke</string>
@@ -1846,7 +1846,7 @@
     <string name="party_share_unavailable">Ovaj stream se ne može podijeliti.</string>
     <string name="party_shared_by">Podijelio/la %1$s</string>
     <string name="party_invite_scan">Skenirajte telefonom da biste se pridružili</string>
-    <string name="party_invite_share">Ili podijelite kod. Prijatelji ga mogu unijeti u Watch party u bilo kojoj Nuvio aplikaciji.</string>
+    <string name="party_invite_share">Ili podijelite kod. Prijatelji ga mogu unijeti u Watch party u bilo kojoj Rooster TV aplikaciji.</string>
     <string name="party_invite_qr">QR kod pozivnice za watch party</string>
     <string name="common.cantonese">Kantonski</string>
     <string name="layout_trailer_play_in_background">Reprodukcija u pozadini</string>
@@ -2006,7 +2006,7 @@
     <string name="settings_content_discovery_plugins_subtitle">Upravljanje repozitorijima i pružateljima streamova</string>
     <string name="experience_mode_essential">Osnovno</string>
     <string name="experience_mode_advanced">Napredno</string>
-    <string name="experience_mode_choose_title">Odaberite svoje iskustvo s aplikacijom Nuvio</string>
+    <string name="experience_mode_choose_title">Odaberite svoje iskustvo s aplikacijom Rooster TV</string>
     <string name="experience_mode_choose_subtitle">Počnite jednostavno ili otključajte sve mogućnosti prilagođavanja. Možete promijeniti u bilo kojem trenutku.</string>
     <string name="experience_mode_essential_card_subtitle">Fokusirana postavka, add-ons, osnove reprodukcije, Trakt i postavke računa.</string>
     <string name="experience_mode_advanced_card_subtitle">Potpuna podešavanja, kontrole rasporeda, redoslijed kataloga, kolekcije, dodatci i dijagnostika.</string>
@@ -2073,7 +2073,7 @@
     <string name="advanced_section_dv_diagnostics">DV dijagnostika</string>
     <string name="advanced_fast_horizontal_navigation">Brza horizontalna navigacija</string>
     <string name="advanced_fast_horizontal_navigation_subtitle">Povećajte brzinu ponavljanja na D-padu u redovima, uz zadržavanje omogućene kontrole ograničenja ponavljanja.</string>
-    <string name="advanced_nuvio_focus_scroll">Nuvio Focus Scrolling</string>
+    <string name="advanced_nuvio_focus_scroll">Rooster TV Focus Scrolling</string>
     <string name="advanced_nuvio_focus_scroll_subtitle">Koristite prilagođenu globalnu animaciju skrolanja fokusa i pozicioniranje kompanijeNuvio.</string>
     <string name="advanced_memory_only_vertical_scroll">Samo za memoriju: vertikalno skrolanje</string>
     <string name="advanced_memory_only_vertical_scroll_subtitle">Preskoči zahtjeve za disk i mrežne slike dok vertikalno skrolate redove početne stranice.</string>
@@ -2261,9 +2261,9 @@
     <string name="trakt_library_source_dialog_title">Izvor biblioteke</string>
     <string name="trakt_library_source_dialog_subtitle">Odaberite gdje pohraniti i upravljati stavkama svoje biblioteke</string>
     <string name="trakt_library_source_trakt">Trakt</string>
-    <string name="trakt_library_source_nuvio">Nuvio biblioteka</string>
+    <string name="trakt_library_source_nuvio">Rooster TV biblioteka</string>
     <string name="trakt_library_source_trakt_selected">Traktbiblioteka odabrana</string>
-    <string name="trakt_library_source_nuvio_selected">Nuvio biblioteka odabrana</string>
+    <string name="trakt_library_source_nuvio_selected">Rooster TV biblioteka odabrana</string>
     <string name="trakt_more_like_this_source_title">Više sličnih sadržaja iz ovog izvora</string>
     <string name="trakt_more_like_this_source_subtitle">Odaberite odakle dolaze preporuke na stranicama s detaljima</string>
     <string name="trakt_more_like_this_source_dialog_title">Više sličnih sadržaja iz ovog izvora</string>
@@ -2272,12 +2272,12 @@
     <string name="trakt_more_like_this_source_tmdb">TMDB</string>
     <string name="debug_buffer_logs_title">Omogući BUFFER dnevnike</string>
     <string name="debug_buffer_logs_subtitle">Emitujte periodičnu dijagnostiku međuspremnika playera u logcat (po zadanom onemogućeno)</string>
-    <string name="profile_custom_avatar_web_panel_note">Prilagođene URL adrese avatara mogu se konfigurisati na panelu računa Nuvio.</string>
+    <string name="profile_custom_avatar_web_panel_note">Prilagođene URL adrese avatara mogu se konfigurisati na panelu računa Rooster TV.</string>
     <string name="profile_avatar_category_supporter">Podržavatelj</string>
     <string name="profile_editor_tab_avatar">Avatar</string>
     <string name="profile_editor_tab_background">Pozadina</string>
     <string name="profile_choose_background">Odaberite pozadinu profila</string>
-    <string name="profile_background_member_note">Prilagođene URL adrese pozadine mogu se konfigurisati u panelu računa Nuvio.</string>
+    <string name="profile_background_member_note">Prilagođene URL adrese pozadine mogu se konfigurisati u panelu računa Rooster TV.</string>
     <string name="profile_background_normal">Normalno</string>
     <string name="profile_background_custom">Prilagođeno</string>
     <string name="profile_pin_overlay_delete_verify_heading">Unesite trenutni PIN za brisanje %1$s.</string>
@@ -2477,7 +2477,7 @@
     <string name="collections_editor_tmdb_list_helper">Primjer: https://www.themoviedb.org/list/8504994 ili 8504994.</string>
     <string name="collections_editor_tmdb_person_id">ID osobe</string>
     <string name="collections_editor_tmdb_person_helper">Primjer: https://www.themoviedb.org/person/31-tom-hanks ili 31.</string>
-    <string name="collections_editor_tmdb_title_helper">Prikazano kao naziv reda/kartice. Ako je prazno, Nuvio ga kreira iz izvora.</string>
+    <string name="collections_editor_tmdb_title_helper">Prikazano kao naziv reda/kartice. Ako je prazno, Rooster TV ga kreira iz izvora.</string>
     <string name="collections_editor_tmdb_quick_genres">Brzi žanrovi</string>
     <string name="collections_editor_tmdb_quick_languages">Brzi jezici</string>
     <string name="collections_editor_tmdb_quick_countries">Brze zemlje</string>
@@ -2634,7 +2634,7 @@
     <string name="autoplay_regex_preset_english">Engleski</string>
     <string name="autoplay_regex_preset_no_cam_ts">Nema CAM/TS</string>
     <string name="autoplay_regex_preset_no_remux_hdr">Nema REMUX/HDR</string>
-    <string name="playback_player_internal_desc">Koristite ugrađeni player NuvioTV-a</string>
+    <string name="playback_player_internal_desc">Koristite ugrađeni player Rooster TV-a</string>
     <string name="player_torrent_peer_info">%1$d sjemenki · %2$d vršnjaka</string>
     <string name="player_torrent_buffered_status">%1$s bufferirano · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
@@ -2996,7 +2996,7 @@
     <string name="tracking_status_connected">Povezano</string>
     <string name="tracking_status_disconnected">Nije povezano</string>
     <string name="tracking_status_waiting">Čekanje na odobrenje…</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Odaberite servis koji Nuvio koristi za nastavak gledanja i nastavak praćenja. Scrobbling ostaje aktivan za svaki povezani servis.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Odaberite servis koji Rooster TV koristi za nastavak gledanja i nastavak praćenja. Scrobbling ostaje aktivan za svaki povezani servis.</string>
     <string name="tracking_library_source_dialog_subtitle">Odaberite servis kojNuvio čita za vašu biblioteku. Prikaz reprodukcije se skroblja na svaki povezani servis.</string>
     <string name="tracking_trakt_features_title">Traktove značajke</string>
     <string name="tracking_simkl_anime_id_title">Preferencija Anime ID-a</string>
@@ -3009,7 +3009,7 @@
     <string name="simkl_visit">Posjetite Simkl</string>
     <string name="simkl_sync_info_action">Kako sinhronizacija radi</string>
     <string name="simkl_sync_info_title">Kako funkcioniše sinhronizacija u aplikaciji Simkl</string>
-    <string name="simkl_sync_info_description">Nuvio automatski provjerava Simkl najviše jednom svake %1$d minute. Promjene napravljene putem druge aplikacije ili web stranice Simkl mogu potrajati toliko da se pojave.</string>
+    <string name="simkl_sync_info_description">Rooster TV automatski provjerava Simkl najviše jednom svake %1$d minute. Promjene napravljene putem druge aplikacije ili web stranice Simkl mogu potrajati toliko da se pojave.</string>
     <string name="simkl_sync_info_activity">Svako osvježavanje prvo provjerava da li Simkl prijavljuje bilo kakve promjene i preuzima samo ažuriranja.</string>
     <string name="simkl_sync_info_manual">Promjene napravljene u Nuviou odmah se šalju u Simkl. Koristite Sync now da prije provjerite udaljene promjene.</string>
     <string name="simkl_sync_info_library_statuses">Epizode dodane na liste "On Hold" ili "Dropped" u aplikacijiSimkl skrivene su iz odjeljka "Nastavi gledati".</string>
@@ -3030,7 +3030,7 @@
     <string name="settings_style_zen_desc">Jednostavan, ravan izgled</string>
     <string name="settings_style_horizon_desc">Navigacijske kartice na vrhu</string>
     <string name="tracking_accounts_subtitle">Povežite i upravljajte uslugama praćenja</string>
-    <string name="tracking_sources_subtitle">Odaberite gdje Nuvio čita vašu biblioteku i pratite napredak gledanja. Reprodukcija šalje scrobble podacima na sve povezane servise.</string>
+    <string name="tracking_sources_subtitle">Odaberite gdje Rooster TV čita vašu biblioteku i pratite napredak gledanja. Reprodukcija šalje scrobble podacima na sve povezane servise.</string>
     <string name="tracking_trakt_features_subtitle">Trakt-specifična historija, recenzije i preporuke</string>
     <string name="tracking_simkl_features_title">Simklove značajke</string>
     <string name="tracking_simkl_features_subtitle">Simkl-specifična podešavanja</string>
@@ -3124,7 +3124,7 @@
     <string name="player_post_play_manual_subtitle">Pusti</string>
     <string name="player_audio_dts_conversion_warning">DTS audio možda neće raditi na ovom televizoru jer automatska konverzija za ovaj zapis nije dostupna.</string>
     <string name="player_audio_conversion_warning">Audio možda neće raditi na ovom TV-u jer automatska konverzija za ovaj zapis nije dostupna.</string>
-    <string name="addon_remote_title">Nuvio TV - Upravljanje Addons</string>
+    <string name="addon_remote_title">Rooster TV - Upravljanje Addons</string>
     <string name="addon_remote_signed_in">Prijavljeno. Promjene Addona i kućnog kataloga mogu se proslijediti putem pozadinskog servisa za web sinhronizaciju.</string>
     <string name="addon_remote_signed_out">Odjavljeno. Promjene se spremaju samo u ovom pregledniku, osim ako se ne prijavite na ovom telefonu.</string>
     <string name="addon_remote_checking_account">Provjera stanja računa...</string>

@@ -36,7 +36,7 @@ export function syncBrandWordmarks(themeName) {
   });
 }
 
-export function renderBrandWordmarkImage({ className = "", alt = "Nuvio" } = {}) {
+export function renderBrandWordmarkImage({ className = "", alt = "Rooster TV" } = {}) {
   const safeClassName = className ? ` ${escapeHtml(className)}` : "";
   return `<img src="${getBrandWordmarkAsset()}" class="theme-brand-wordmark${safeClassName}" data-theme-brand-wordmark alt="${escapeHtml(alt)}" />`;
 }

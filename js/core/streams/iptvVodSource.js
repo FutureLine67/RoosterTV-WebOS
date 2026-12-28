@@ -153,7 +153,7 @@ function editionOf(title) {
   return match ? LANGUAGE_EDITIONS[match[1].toLowerCase()] : "";
 }
 
-function sourceTitleKey(title) {
+export function sourceTitleKey(title) {
   return normalizeVodTitle(String(title || "").replace(LANGUAGE_SUFFIX, ""))
     .replace(/^dc s legends of tomorrow$/, "legends of tomorrow");
 }

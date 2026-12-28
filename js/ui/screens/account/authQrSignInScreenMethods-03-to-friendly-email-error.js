@@ -1,3 +1,4 @@
+import { shouldOpenSources } from "../../../core/profile/sourceRouting.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./authQrSignInScreen.js";
 
@@ -141,7 +142,7 @@ export function createAuthQrSignInScreenMethods03() {
         Router.back({ skipConsume: true });
         return;
       }
-      Router.navigate("home", {}, { replaceHistory: true, skipStackPush: true });
+      await openStartPage(Router);
     },
     leaveAuthScreen() {
       if (this.isLeaving) return;
@@ -266,4 +267,13 @@ export function createAuthQrSignInScreenMethods03() {
       this.container = null;
     }
   };
+}
+
+async function openStartPage(Router) {
+  const setup = await shouldOpenSources();
+  await Router.navigate(
+    setup ? "settings" : "home",
+    setup ? { section: "contentDiscovery", addSource: true } : {},
+    { replaceHistory: true, skipStackPush: true }
+  );
 }

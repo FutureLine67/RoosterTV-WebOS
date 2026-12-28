@@ -1,4 +1,5 @@
 import { findIptvVodStreams } from "../../core/streams/iptvVodSource.js";
+import { requestStreamResult, streamFailure, streamOutcomes } from "./streamFailures.js";
 import { MediaServerRepository, isMediaServerBase } from "../mediaserver/mediaServerRepository.js";
 import { safeApiCall } from "../../core/network/safeApiCall.js";
 import { addonRepository } from "./addonRepository.js";
@@ -19,6 +20,19 @@ import { DebridStreamPresentation } from "../../core/debrid/directDebridStreamPr
 import { PluginStore, getEffectivePluginProfileId } from "../local/pluginStore.js";
 import { DebridSettingsStore } from "../local/debridSettingsStore.js";
 import { StreamSearchSessionCache } from "./streamSearchSessionCache.js";
+import { mapWithConcurrency } from "../../core/network/mapWithConcurrency.js";
+import {
+  CONSTRAINED_ADDON_STREAM_CONCURRENCY,
+  getConstrainedRequestConcurrency
+} from "./constrainedFanout.js";
+import {
+  UsenetSourcesStore,
+  usenetSourceIsReady
+} from "../local/usenetSourcesStore.js";
+import {
+  BuiltInUsenetService,
+  builtInUsenetCanSearch
+} from "../../core/usenet/builtInUsenetService.js";
 
 const STREAM_SOURCE_REQUEST_TIMEOUT_MS = 60_000;
 const PLUGIN_STREAM_REQUEST_TIMEOUT_MS = 120_000;
@@ -109,7 +123,8 @@ function buildStreamSourceConfiguration(installedAddons) {
             : [],
         scraperSettings: pluginState?.settings?.scraperSettings || {}
       },
-      debrid: DebridSettingsStore.get()
+      debrid: DebridSettingsStore.get(),
+      usenet: UsenetSourcesStore.get()
     })
   );
 }
@@ -125,6 +140,10 @@ class StreamRepository {
     this.localPluginSearchPaused = false;
     this.pluginPauseWaiters = new Set();
     this.activePluginAttemptControllers = new Set();
+  }
+
+  getAddonRequestConcurrency() {
+    return getConstrainedRequestConcurrency(CONSTRAINED_ADDON_STREAM_CONCURRENCY);
   }
 
   setLocalPluginSearchPaused(paused) {
@@ -169,7 +188,7 @@ class StreamRepository {
     if (isMediaServerBase(baseUrl))
       return MediaServerRepository.streams(baseUrl, type, videoId, signal);
     const url = this.buildStreamUrl(baseUrl, type, videoId);
-    const result = await safeApiCall(() =>
+    const result = await requestStreamResult(() =>
       StreamApi.getStreams(url, { timeoutMs: STREAM_SOURCE_REQUEST_TIMEOUT_MS, signal })
     );
     if (result.status !== "success") {
@@ -185,7 +204,8 @@ class StreamRepository {
       await addonRepository.getInstalledAddons({ includeMediaServers: true })
     ).map((addon, index) => ({
       ...addon,
-      orderIndex: index
+      // Leave every odd rank for built-in Usenet so it can sit between addons.
+      orderIndex: index * 2 + 2
     }));
     const activeProfileId = String(ProfileManager.getActiveProfileId() || "1");
     const requestKey = {
@@ -226,7 +246,7 @@ class StreamRepository {
       : (await addonRepository.getInstalledAddons({ includeMediaServers: true })).map(
           (addon, index) => ({
             ...addon,
-            orderIndex: index
+            orderIndex: index * 2 + 2
           })
         );
     const onAddon = typeof options?.onAddon === "function" ? options.onAddon : null;
@@ -311,7 +331,8 @@ class StreamRepository {
     };
 
     const addonSourceAddons = options.preferredPluginOnly === true ? [] : installedAddons;
-    const addonTasks = addonSourceAddons.map(async (addon) => {
+    const outcomes = streamOutcomes();
+    const runAddonTask = async (addon) => {
       try {
         // Match Android's stream capability filter: an addon is eligible only
         // when its stream resource supports the requested type and ID prefix.
@@ -357,6 +378,7 @@ class StreamRepository {
             videoId,
             { signal: options.signal }
           );
+          outcomes.record(streamsResult);
           if (streamsResult.status === "success") {
             streamRequestSucceeded = true;
             if (streamsResult.data.length) {
@@ -420,10 +442,25 @@ class StreamRepository {
           }))
         };
         return prepareDebridGroup(group);
-      } catch (_) {
+      } catch (error) {
+        outcomes.record(streamFailure(error));
         return null;
       }
-    });
+    };
+    const addonResultsPromise = (async () => {
+      const concurrency = Math.trunc(Number(this.getAddonRequestConcurrency?.() || 0));
+      if (concurrency > 0) {
+        const results = await mapWithConcurrency(addonSourceAddons, concurrency, runAddonTask);
+        return results.filter(Boolean);
+      }
+      const settled = await Promise.allSettled(
+        addonSourceAddons.map((addon) => runAddonTask(addon))
+      );
+      return settled
+        .filter((result) => result.status === "fulfilled")
+        .map((result) => result.value)
+        .filter(Boolean);
+    })();
 
     let acceptPluginChunks = true;
     const pluginAbortController =
@@ -470,6 +507,69 @@ class StreamRepository {
     if (options.signal?.aborted) abortPluginWork();
     const forwardCallerAbort = () => abortPluginWork();
     options.signal?.addEventListener?.("abort", forwardCallerAbort, { once: true });
+    const usenetConfig = UsenetSourcesStore.get();
+    const usenetEnabled =
+      usenetSourceIsReady(usenetConfig) &&
+      options.preferredPluginOnly !== true &&
+      builtInUsenetCanSearch(type, videoId);
+    const usenetOrderIndex = (() => {
+      const addonUrls = installedAddons.map((addon) => String(addon?.baseUrl || ""));
+      const above = Array.isArray(usenetConfig.addonsAbove)
+        ? usenetConfig.addonsAbove.map((url) => String(url || "").trim().replace(/\/+$/, "").toLowerCase())
+        : null;
+      const index = above == null
+        ? addonUrls.length
+        : addonUrls.reduce((found, url, addonIndex) => {
+            const key = String(url || "").trim().replace(/\/+$/, "").toLowerCase();
+            return above.includes(key) ? addonIndex : found;
+          }, -1) + 1;
+      return index * 2 + 1;
+    })();
+    const annotateUsenetGroups = (groups = []) =>
+      groups.map((group) => ({
+        ...group,
+        addonOrderIndex: usenetOrderIndex,
+        streamOrigin: { ...(group.streamOrigin || {}), kind: "usenet" },
+        streams: (group.streams || []).map((stream) => ({
+          ...stream,
+          addonOrderIndex: usenetOrderIndex,
+          addonName: stream.addonName || group.addonName,
+          streamOrigin: { ...(stream.streamOrigin || {}), kind: "usenet", addonName: stream.addonName || group.addonName }
+        }))
+      }));
+    const usenetTaskPromise = (async () => {
+      if (!usenetEnabled) return [];
+      let lastGroups = [];
+      try {
+        const result = await BuiltInUsenetService.search(usenetConfig, type, videoId, {
+          season: options?.season ?? null,
+          episode: options?.episode ?? null,
+          contentId: options?.contentId || options?.itemId || null,
+          signal: options?.signal || null,
+          onGroups: (groups) => {
+            if (options?.signal?.aborted) return;
+            const annotated = annotateUsenetGroups(groups);
+            lastGroups = annotated;
+            annotated.forEach((group) => {
+              if (acceptPluginChunks) notifyChunk(group);
+            });
+          },
+          onFailure: () => {}
+        });
+        const finalGroups = annotateUsenetGroups(result?.groups || lastGroups);
+        finalGroups.forEach((group) => {
+          if (!emittedGroups.some((entry) => entry?.addonName === group.addonName && entry?.isBuiltInUsenet)) {
+            if (acceptPluginChunks) notifyChunk(group);
+          }
+        });
+        return finalGroups;
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.warn("Built-in Usenet search failed", error?.message || error);
+        }
+        return [];
+      }
+    })();
     const pluginTask = (async () => {
       try {
         const progressivePluginGroups = [];
@@ -565,19 +665,16 @@ class StreamRepository {
     const episodeParts = String(videoId || "").match(/:(\d+):(\d+)$/);
     const providerVodTask = options.preferredPluginOnly === true ? Promise.resolve([]) :
       findIptvVodStreams({
-        type,
-        title: options.title,
-        year: options.year,
+        type, title: options.title, year: options.year,
         season: options.season ?? episodeParts?.[1],
         episode: options.episode ?? episodeParts?.[2],
         signal: options.signal
       }, notifyChunk).catch(() => []);
-    const settledResults = await Promise.allSettled(addonTasks);
-    const addonsWithStreams = settledResults
-      .filter((result) => result.status === "fulfilled")
-      .map((result) => result.value)
-      .filter(Boolean);
-    const pluginStreams = await pluginStreamsPromise;
+    const [addonsWithStreams, pluginStreams, usenetGroups] = await Promise.all([
+      addonResultsPromise,
+      pluginStreamsPromise,
+      usenetTaskPromise
+    ]);
     if (pluginTimeoutId) {
       clearTimeout(pluginTimeoutId);
     }
@@ -586,8 +683,8 @@ class StreamRepository {
     // returns groups without calling notifyChunk. Current add-on and plugin
     // paths both notify at completion, so this normally preserves the exact
     // Android-like completion order above.
-    [...addonsWithStreams, ...pluginStreams, ...await providerVodTask].forEach(recordEmittedGroup);
-    return { status: "success", data: emittedGroups };
+    [...addonsWithStreams, ...pluginStreams, ...(Array.isArray(usenetGroups) ? usenetGroups : []), ...await providerVodTask].forEach(recordEmittedGroup);
+    return outcomes.finish(emittedGroups);
   }
 
   async getPluginStreams(type, videoId, options = {}) {

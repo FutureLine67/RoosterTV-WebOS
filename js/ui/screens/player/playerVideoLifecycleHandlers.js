@@ -1,5 +1,7 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
+import { UsenetResolver } from "../../../core/usenet/usenetResolver.js";
+import { recordLiveGuideHistory } from "../../../core/profile/liveGuideHistory.js";
 
 export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback) {
   const { PlayerController, PlayerSettingsStore, Environment, TrackingScrobbleService, getUsableAudioTrackLanguageValue } = internals;
@@ -43,6 +45,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     }
     this.schedulePlaybackStallGuard();
     this.updateUiTick();
+    this.connectPlaybackNotify?.("buffering", { state: "buffering" });
   };
 
   const onPlaying = () => {
@@ -63,7 +66,13 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
       this.loadingVisible = true;
     }
     this.playbackRecoveryActive = false;
+    this.connectPlaybackNotify?.("playing", { state: "playing" });
+    void recordLiveGuideHistory(this);
     this.playbackRecoveryAttempts = 0;
+    const usenetCandidate = this.getCurrentStreamCandidate?.();
+    if (usenetCandidate && UsenetResolver.isUsenetStream(usenetCandidate)) {
+      UsenetResolver.recordPlaybackStarted?.(this.activePlaybackUrl, usenetCandidate.nzbUrl || usenetCandidate.raw?.nzbUrl || "");
+    }
     this.beginPlaybackEngineValidation();
     this.bufferingActive = false;
     this.clearBufferingSpinnerTimer();
@@ -166,7 +175,8 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
 
   const onPause = () => {
     if (this.startupAudioGateActive) {
-      this.paused = false;
+      // A gate-induced native pause must not flip the OSD, but a pause the user
+      // requested right before this async event has to stick.
       this.updateMediaSessionPlaybackState();
       return;
     }
@@ -213,6 +223,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.updateUiTick();
     this.renderControlButtons();
     this.schedulePauseOverlay();
+    this.connectPlaybackNotify?.("paused", { state: "paused" });
   };
 
   // High-frequency sources coalesce; one-shot lifecycle events keep the direct tick.
@@ -252,6 +263,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.renderHtmlSubtitleOverlayAtCurrentTime();
     this.updateMediaSessionPositionState();
     requestCoalescedUiTick();
+    this.connectPlaybackNotify?.("tick", {});
   };
 
   const onProgress = () => {
@@ -349,6 +361,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
     this.renderHtmlSubtitleOverlayAtCurrentTime();
     this.updateMediaSessionPositionState();
     this.updateUiTick();
+    this.connectPlaybackNotify?.("seekSettled", {});
   };
 
   const onTrackListChanged = () => {
@@ -370,6 +383,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
       this.clearTrackDiscoveryTimer();
       this.refreshTrackDialogs();
     }
+    this.connectPlaybackNotify?.("trackChanged", this.connectPlaybackTracksPayload?.() || {});
   };
 
   return {

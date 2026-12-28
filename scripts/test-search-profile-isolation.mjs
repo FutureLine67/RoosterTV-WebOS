@@ -89,7 +89,7 @@ async function setup(platform = "browser") {
           // Keep the real composition, helpers, route snapshots, profiles, history,
           // search requests and cancellation. Replace only unrelated screens and
           // UI/platform/repository imports in the two composition modules.
-          b.onLoad({ filter: /\/(?:searchScreen|router)\.js$/ }, async ({ path }) => ({
+          b.onLoad({ filter: /[\\/](?:searchScreen|router)\.js$/ }, async ({ path }) => ({
             contents: (await readFile(path, "utf8")).replace(
               /import\s+(\{[^}]+\})\s+from\s+["']([^"']+)["'];/g,
               (statement, bindings, source) =>
@@ -101,14 +101,14 @@ async function setup(platform = "browser") {
             ),
             loader: "js"
           }));
-          b.onLoad({ filter: /\/localStore\.js$/ }, () => ({
+          b.onLoad({ filter: /[\\/]localStore\.js$/ }, () => ({
             contents: "export const { LocalStore } = fixtures;",
             loader: "js"
           }));
           b.onLoad(
             {
               filter:
-                /\/(?:pluginCodeStore|pluginStore|homeCatalogSettingsSyncService|profileScopedStore)\.js$/
+                /[\\/](?:pluginCodeStore|pluginStore|homeCatalogSettingsSyncService|profileScopedStore)\.js$/
             },
             () => ({
               contents: `
@@ -116,11 +116,30 @@ async function setup(platform = "browser") {
               export const PluginStore = { clearProfile() {} };
               export const HomeCatalogSettingsSyncService = { clearProfile() {} };
               export const cancelProfileSettingsCloudSync = () => {};
+              const profileStores = {};
+              export const createProfileScopedStore = ({ key, normalize = (value) => value }) => {
+                const bucket = () => profileStores[key] || (profileStores[key] = {});
+                const read = (profileId) => normalize(bucket()[String(profileId)] || {});
+                const write = (profileId, value) => {
+                  bucket()[String(profileId)] = value;
+                  return value;
+                };
+                return {
+                  get: () => read("1"),
+                  getForProfile: (profileId) => read(profileId),
+                  set: (partial) => write("1", { ...read("1"), ...partial }),
+                  setForProfile: (profileId, partial) =>
+                    write(profileId, { ...read(profileId), ...partial }),
+                  replaceForProfile: (profileId, value) => write(profileId, value),
+                  subscribe: () => () => {},
+                  clearProfile: (profileId) => delete bucket()[String(profileId)]
+                };
+              };
             `,
               loader: "js"
             })
           );
-          b.onLoad({ filter: /\/customPoster\.js$/ }, () => ({
+          b.onLoad({ filter: /[\\/]customPoster\.js$/ }, () => ({
             contents:
               "export const customPosterForItem = item => item; export const posterFallbackAttributes = () => '';",
             loader: "js"
@@ -142,8 +161,8 @@ async function setup(platform = "browser") {
     },
     console,
     AbortController,
-    document: { getElementById: () => container },
-    window: {},
+    document: { getElementById: () => container, addEventListener() {}, removeEventListener() {} },
+    window: { addEventListener() {}, removeEventListener() {} },
     setTimeout: (fn) => {
       const id = ++nextId;
       timers.set(id, fn);

@@ -14,6 +14,7 @@ export const ENV_PROPERTY_KEYS = [
   "IMDB_RATINGS_API_BASE_URL",
   "AVATAR_PUBLIC_BASE_URL",
   "UNIQUE_CONTRIBUTIONS_BASE_URL",
+  "CONTRIBUTIONS_URL",
   "SUPPORTERS_API_BASE_URL",
   "SUPPORT_URL",
   "SPONSOR_NAMES",
@@ -30,16 +31,17 @@ const DEFAULT_ENV_VALUES = {
   NUVIO_SUPABASE_URL: "",
   NUVIO_SUPABASE_ANON_KEY: "",
   NUVIO_SUPABASE_FALLBACK_URL: "",
-  TV_LOGIN_WEB_BASE_URL: "https://nuvio.tv/tv-login",
-  DEVICE_LOGIN_WEB_BASE_URL: "https://nuvio.tv/link",
+  TV_LOGIN_WEB_BASE_URL: "https://roostertv.app/link",
+  DEVICE_LOGIN_WEB_BASE_URL: "https://roostertv.app/link",
   YOUTUBE_PROXY_URL: "youtube-proxy.html",
   TRAILER_API_URL: "",
   INTRODB_API_URL: "https://api.introdb.app/",
   IMDB_RATINGS_API_BASE_URL: "",
   AVATAR_PUBLIC_BASE_URL: "",
   UNIQUE_CONTRIBUTIONS_BASE_URL: "",
+  CONTRIBUTIONS_URL: "",
   SUPPORTERS_API_BASE_URL: "https://nuvio.tv/",
-  SUPPORT_URL: "https://nuvio.tv/support",
+  SUPPORT_URL: "https://roostertv.app/about",
   SPONSOR_NAMES: "ragmehos.",
   TMDB_API_KEY: "",
   TRAKT_CLIENT_ID: "",
@@ -102,6 +104,11 @@ export function normalizeEnvProperties(properties = {}) {
       (key === "INTRODB_API_URL" || key === "SPONSOR_NAMES") && !normalizedValue.trim();
     env[key] = shouldUseDefault ? DEFAULT_ENV_VALUES[key] : normalizedValue;
   });
+  // RoosterTV production endpoints are fixed, including when an older local.properties remains on disk.
+  env.NUVIO_SUPABASE_URL = "https://api.roostertv.app";
+  env.NUVIO_SUPABASE_FALLBACK_URL = "";
+  env.TV_LOGIN_WEB_BASE_URL = "https://roostertv.app/link";
+  env.DEVICE_LOGIN_WEB_BASE_URL = "https://roostertv.app/link";
   return env;
 }
 

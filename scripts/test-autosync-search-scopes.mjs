@@ -9,6 +9,16 @@ import { fileURLToPath } from "node:url";
 // same-language peers, SELECTED_THEN_SEARCH searches only when the restored one
 // does not fit, SELECTED_ONLY never swaps a manual pick.
 
+import {
+  AUTO_SYNC_ANALYSIS_OUTCOME,
+  AUTO_SYNC_UPGRADE_DECISION,
+  AUTO_SYNC_FINAL_STATUS,
+  AutoSyncProgressiveSession,
+  makeAutoSyncProposal,
+  proposalSignature,
+  validateAutoSyncLocalAlignment
+} from "../js/core/player/subtitleAutoSyncProgressive.js";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function load(qualityByUrl, { noFit = false } = {}) {
@@ -33,6 +43,13 @@ function load(qualityByUrl, { noFit = false } = {}) {
     Object,
     AUTO_SYNC_TOLERANCE_OPTIONS_MS: [0],
     AUTO_SYNC_DEFAULT_TOLERANCE_MS: 300,
+    AUTO_SYNC_ANALYSIS_OUTCOME,
+    AUTO_SYNC_UPGRADE_DECISION,
+    AUTO_SYNC_FINAL_STATUS,
+    AutoSyncProgressiveSession,
+    makeAutoSyncProposal,
+    proposalSignature,
+    validateAutoSyncLocalAlignment,
     retimeAutoSyncSubtitleText: () => "",
     confirmsAutoSyncNoFit: () => false,
     isConfirmedAutoSyncNoFit: () => noFit,
@@ -94,7 +111,7 @@ async function runScope(
     selectedAddonSubtitleId: "a",
     activePlaybackUrl: "https://video.example/v.mkv",
     currentAddonSubtitleSource: { subtitleId: "a", subtitleUrl: "a", cues: cuesFor("a") },
-    getAutomaticSubtitleSyncSettings: () => ({ enabled: true, thorough: false, toleranceMs }),
+    getAutomaticSubtitleSyncSettings: () => ({ enabled: true, toleranceMs }),
     isLivePlayback: () => false,
     getTrackProbeUrl: () => "https://video.example/v.mkv",
     getSubtitleAutoSyncReferenceRequests: () => referenceRequests,
@@ -107,7 +124,9 @@ async function runScope(
   };
   screen.maybeRunAutomaticSubtitleSync(selected, { scope });
   const startState = screen.autoSyncStatus?.state || null;
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (let turn = 0; turn < 100 && screen.autoSyncStatus?.state === "in_progress" && !switched.length; turn++) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
   const option = (url, selectedOption = true) => ({
     selected: selectedOption,
     entry: { track: { url } }

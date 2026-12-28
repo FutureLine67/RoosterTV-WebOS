@@ -45,7 +45,7 @@ function send(res, statusCode, headers, body) {
 
 function isAllowedSupabaseHost(hostname) {
   var host = String(hostname || "").toLowerCase();
-  return host === "roostertv-api.nolanslab.cc";
+  return host === "api.roostertv.app";
 }
 
 function isAllowedDebridTarget(parsed) {

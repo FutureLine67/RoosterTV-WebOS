@@ -1,8 +1,9 @@
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
+import { unregisterConnectPlayerScreen } from "../../../integrations/connectPlayerHost.js";
 
 export function createPlayerScreenMethods73() {
-  const { PlayerController, streamRepository, TrackingScrobbleService, ENGINEFS_NAVIGATION_CLEANUP_GRACE_MS } = internals;
+  const { PlayerController, streamRepository, TrackingScrobbleService, UsenetResolver, ENGINEFS_NAVIGATION_CLEANUP_GRACE_MS } = internals;
 
   return {
     stopTrackingBeforeTeardown() {
@@ -13,7 +14,11 @@ export function createPlayerScreenMethods73() {
       }
     },
     cleanup() {
+      if (this.connectPlayback) {
+        unregisterConnectPlayerScreen(this);
+      }
       this.closeStreamInfo({ restore: false });
+      this.stopPlayerStatsHud?.();
       this.stopTrackingBeforeTeardown();
       try {
         this.leavePartyPlayback();
@@ -52,6 +57,24 @@ export function createPlayerScreenMethods73() {
         this.clearPostPlayFocusTimer();
         this.clearPostPlayLongPressTimer();
         this.clearEpisodePanelLongPressTimer?.();
+        if (this.subtitleOptionHoldPending?.timer) {
+          clearTimeout(this.subtitleOptionHoldPending.timer);
+        }
+        this.subtitleOptionHoldPending = null;
+        if (this.subtitleControlHoldPending?.timer) {
+          clearTimeout(this.subtitleControlHoldPending.timer);
+        }
+        this.subtitleControlHoldPending = null;
+        this.autoSyncProgressiveSession?.cancel?.();
+        this.autoSyncProgressiveSession = null;
+        if (this.audioSyncFallbackPending?.timer) {
+          clearTimeout(this.audioSyncFallbackPending.timer);
+        }
+        this.audioSyncFallbackPending = null;
+        this.audioSyncSpeechSampler?.stop?.();
+        this.audioSyncSpeechSampler = null;
+        this.audioSyncAudioSamplerStarted = false;
+        this.subtitleSyncPanelVisible = false;
         this.episodePanelPendingSelect = false;
         this.episodePanelLongPressTriggered = false;
         this.closeEpisodeOptionsDialog?.();
@@ -76,6 +99,7 @@ export function createPlayerScreenMethods73() {
         }
         TrackingScrobbleService.cancel();
         this.unbindPlayerExitCleanup();
+        UsenetResolver?.recordPlaybackStopped?.();
         this.releaseCurrentEngineFsStreamBestEffort("player-cleanup", {
           removeTorrent: true,
           deferRemoveMs: ENGINEFS_NAVIGATION_CLEANUP_GRACE_MS

@@ -36,7 +36,12 @@ for (const nativeAbort of [false, true]) {
       this.text = value;
     }
   });
-  const screen = { applyFocus() {} };
+  let focusRestored = 0;
+  let trailersStopped = 0;
+  const screen = {
+    applyFocus() { focusRestored++; },
+    stopTrailerPlayback() { trailersStopped++; }
+  };
   const context = vm.createContext({
     ...(nativeAbort ? { AbortController } : {}),
     Event,
@@ -82,7 +87,7 @@ for (const nativeAbort of [false, true]) {
       dispatchEvent() {}
     },
     CustomEvent: Event,
-    Platform: { isWebOS: () => false, isTizen: () => false },
+    Platform: { isWebOS: () => false, isTizen: () => true },
     TizenScreenSaver: { block() {}, unblock() {} },
     isAmbientTrailerPlaying: () => false,
     Router: { getCurrent: () => "home", getCurrentScreen: () => screen },
@@ -94,105 +99,22 @@ for (const nativeAbort of [false, true]) {
   });
   vm.runInContext(source, context);
   const ambient = context.subject;
-  ambient.signature = "A";
-  const slide = { title: "Title", backdropUrl: "backdrop", logoUrl: "logo", genres: ["Drama"] };
-  const flush = async () => {
-    for (let i = 0; i < 8; i++) await Promise.resolve();
-  };
-  const first = ambient.refresh();
-  assert.equal(Boolean(loads[0].signal), nativeAbort);
-  await ambient.refresh();
-  assert.equal(loads.length, 1, "deduplicate preload and on-show refresh");
-  loads[0].resolve([slide]);
-  await first;
-  assert.equal(ambient.slides.length, 1);
   ambient.show();
-  assert.equal(images.length, 2, "load backdrop and logo concurrently without AbortController");
-  assert.ok(images[0].attributes.style, "stage the backdrop in the document while loading");
-  assert.ok(
-    context.document.body.children.includes(images[0]),
-    "attach the staging image to the document body"
-  );
-  // Legacy TV engines can report zero intrinsic width after a successful load.
-  images[0].naturalWidth = 0;
-  images[0].onload();
-  images[1].onerror();
-  assert.equal(images[0].attributes.style, undefined, "remove the staging style after load");
-  assert.equal(images[0].removed, true, "remove the staging image after load");
-  assert.equal(images[1].removed, true, "remove the staging image after error");
-  await flush();
-  assert.equal(ambient.root.children.length, 1, "render first slide");
-  const copy = ambient.root.children[0].children[2];
-  assert.equal(copy.children[0].text, "Title", "missing logo uses title");
-  assert.equal(copy.children[1].text, "Drama");
-  assert.ok([...timers.values()].some(({ delay }) => delay === 13250));
-  const paintCheck = [...timers.entries()].find(([, timer]) => timer.delay === 500);
-  assert.ok(paintCheck, "schedule the Ambient paint fallback check");
-  timers.delete(paintCheck[0]);
-  paintCheck[1].fn();
-  assert.equal(
-    ambient.root.children[0].classList.contains("ambient-static"),
-    true,
-    "show the loaded slide when the fade stays at zero opacity"
-  );
+  const overlay = ambient.root;
+  assert.equal(ambient.showing, true);
+  assert.equal(overlay.children.length, 1);
+  assert.equal(overlay.children[0].src, "./assets/brand/app_logo_mark.png");
+  assert.equal(overlay.children[0].alt, "");
+  assert.match(overlay.children[0].style.cssText, /opacity:\.14/);
+  assert.match(overlay.style.cssText, /background:rgba\(34,35,38,\.94\)/);
+  ambient.show();
+  assert.equal(ambient.root, overlay);
+  assert.equal(loads.length, 0, "idle overlay must not request any catalog");
+  assert.equal(images.length, 0, "idle overlay must not preload backdrops");
   ambient.dismiss();
-  assert.equal(timers.size, 0, "dismiss clears slideshow and image timers");
-
-  ambient.show();
-  const pending = images.slice(-2);
-  const signal = ambient.slideSignal;
-  ambient.dismiss();
-  assert.equal(signal.aborted, true);
-  for (const image of pending) {
-    assert.equal(image.url, "", "cancel pending image downloads");
-    assert.equal(image.onload, null);
-    assert.equal(image.onerror, null);
-  }
-  await flush();
-  assert.equal(timers.size, 0, "cancelled images cannot schedule another slide");
-
-  ambient.show();
-  for (const image of images.slice(-2)) image.onerror();
-  await flush();
-  assert.equal(ambient.root.children.length, 0, "failed backdrop is never rendered");
-  assert.ok([...timers.values()].some(({ delay }) => delay === 15000));
-  let swallowed = 0;
-  const key = {
-    keyCode: 13,
-    preventDefault() {
-      swallowed++;
-    },
-    stopImmediatePropagation() {}
-  };
-  ambient.key(key, false);
-  ambient.key(key, true);
-  assert.equal(swallowed, 2, "dismissal consumes both keydown and keyup");
   assert.equal(ambient.showing, false);
-  assert.equal(timers.size, 0);
-
-  // Settings/profile may change away and back while a legacy request is still running.
-  const stale = ambient.refresh();
-  ambient.signature = undefined;
-  ambient.tick();
-  ambient.signature = "A";
-  const current = ambient.refresh();
-  assert.equal(loads.length, 3);
-  if (nativeAbort) assert.equal(loads[1].signal.aborted, true);
-  loads[1].resolve([{ ...slide, title: "Stale" }]);
-  await stale;
-  assert.equal(ambient.slides.length, 0, "discard stale results even if signature matches again");
-  assert.equal(ambient.loadingSignature, "A", "stale completion cannot unlock current load");
-  loads[2].resolve([slide]);
-  await current;
-  assert.equal(ambient.slides[0].title, "Title");
-  assert.equal(ambient.loadingSignature, null);
-  const failed = ambient.refresh();
-  loads[3].reject(new Error("offline"));
-  await failed;
-  assert.equal(
-    ambient.slides[0].title,
-    "Title",
-    "retain successful selection on transient failure"
-  );
+  assert.equal(ambient.root, null);
+  assert.equal(trailersStopped, 1);
+  assert.equal(focusRestored, 1);
+  assert.equal(timers.size, 0, "no pending slideshow timers after wake");
 }
-console.log("Ambient legacy and native cancellation checks passed");

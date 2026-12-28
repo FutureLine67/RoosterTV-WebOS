@@ -1,7 +1,22 @@
 function normalizeUrl(value) {
-  return String(value || "")
-    .trim()
-    .replace(/\/+$/, "");
+  const input = String(value || "").trim();
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return input.replace(/\/+$/, "");
+    const hosts = {
+      "roostertv-api.nolanslab.cc": "api.roostertv.app",
+      "api.roostertv.nolanslab.cc": "api.roostertv.app",
+      "roostertv.nolanslab.cc": "roostertv.app",
+      "roostertv-app.nolanslab.cc": "webapp.roostertv.app"
+    };
+    if (hosts[url.hostname]) {
+      const legacy = url.hostname;
+      url.hostname = hosts[legacy];
+      if (legacy === "roostertv.nolanslab.cc" && url.pathname === "/tv") url.pathname = "/link";
+      return url.href.replace(/\/+$/, "");
+    }
+  } catch (_) { /* Existing parser handles invalid input. */ }
+  return input.replace(/\/+$/, "");
 }
 
 export function parseServerUrl(value) {

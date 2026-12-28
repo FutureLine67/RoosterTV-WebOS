@@ -7,8 +7,17 @@ import {
   watchProgressCompletedThreshold
 } from "./watchProgress.js";
 
-test("Simkl playback at 80 percent counts as completed", () => {
+test("an open Simkl playback position remains resumable even at 80 percent", () => {
+  // SimklSyncService maps open sessions as simkl_playback. Completion arrives
+  // separately as provider history, consistent with playerContentEndPolicy.
   const progress = { source: "simkl_playback", progressPercent: 80 };
+  assert.equal(watchProgressCompletedThreshold(progress), Number.POSITIVE_INFINITY);
+  assert.equal(isWatchProgressCompleted(progress), false);
+  assert.equal(isWatchProgressInProgress(progress), true);
+});
+
+test("a saved local completion threshold of 80 percent is honored", () => {
+  const progress = { source: "local", completionThresholdOverride: 0.8, progressPercent: 80 };
 
   assert.equal(watchProgressCompletedThreshold(progress), 0.8);
   assert.equal(isWatchProgressCompleted(progress), true);

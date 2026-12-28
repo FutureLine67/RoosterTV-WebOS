@@ -187,8 +187,16 @@ function loadProgressItems() {
 }
 
 function persistProgressItems(items) {
-  LocalStore.set(WATCH_PROGRESS_KEY, items);
-  listAllCacheRaw = readStoredProgressRaw();
+  try {
+    const raw = JSON.stringify(items);
+    LocalStore.setRaw(WATCH_PROGRESS_KEY, raw);
+    listAllCacheRaw = raw;
+  } catch (_) {
+    // Fall back to the normal setter if serialization fails; the cache will
+    // re-read on the next load.
+    LocalStore.set(WATCH_PROGRESS_KEY, items);
+    listAllCacheRaw = readStoredProgressRaw();
+  }
   resetCaches(items);
 }
 
@@ -207,11 +215,14 @@ export const WatchProgressStore = {
 
   listForProfile(profileId) {
     const pid = String(profileId || "1");
+    // The backup/sync layer can replace storage while a profile memo exists.
+    // Check the raw-value memo before returning that profile's cached rows.
+    const all = this.listAll();
     const cached = profileListCache.get(pid);
     if (cached) {
       return cached;
     }
-    const items = this.listAll().filter((item) => String(item.profileId || "1") === pid);
+    const items = all.filter((item) => String(item.profileId || "1") === pid);
     profileListCache.set(pid, items);
     return items;
   },

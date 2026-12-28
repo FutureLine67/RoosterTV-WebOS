@@ -90,7 +90,11 @@ test("Stream keeps addon logo and backdrop payloads inside their intended attrib
   }
 
   const $ = cheerio.load(container.innerHTML);
-  assert.equal($("img").length, 1, "backdrop must not create an injected image element");
+  const reaction = $(".stream-route-empty > img");
+  assert.equal(reaction.length, 1);
+  assert.equal(reaction.attr("src"), "assets/brand/rooster_confused.png");
+  assert.equal($("img[onerror]").length, 0);
+  assert.equal($("img").length, 2, "only the logo and empty-state illustration should render");
   const logo = $(".stream-route-logo");
   assert.equal(logo.length, 1);
   assert.equal(logo.attr("src"), logoPayload);

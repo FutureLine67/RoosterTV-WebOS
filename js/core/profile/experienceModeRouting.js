@@ -1,23 +1,10 @@
-import { addonRepository } from "../../data/repository/addonRepository.js";
+import { shouldOpenSources } from "./sourceRouting.js";
 import { ExperienceModeStore } from "../../data/local/experienceModeStore.js";
 import { LayoutPreferences } from "../../data/local/layoutPreferences.js";
 
-export function resolveExperienceRoute(profileId) {
+export async function resolveExperienceRoute(profileId) {
+  if (await shouldOpenSources(profileId)) return "settings";
   const experience = ExperienceModeStore.getForProfile(profileId);
   const layout = LayoutPreferences.getForProfile(profileId);
-  const effectiveMode = experience.mode || (layout.hasChosenLayout ? "ADVANCED" : null);
-
-  if (!effectiveMode) {
-    return "experienceModeSelection";
-  }
-  if (effectiveMode === "ESSENTIAL" && !experience.addonSetupSkipped) {
-    const cachedAddons = addonRepository.getCachedInstalledAddons();
-    const hasConfiguredAddon = addonRepository
-      .getInstalledAddonUrls()
-      .some((url) => addonRepository.isAddonEnabled(url));
-    if (!cachedAddons.length && !hasConfiguredAddon) {
-      return "essentialAddonSetup";
-    }
-  }
-  return "home";
+  return experience.mode || layout.hasChosenLayout ? "home" : "experienceModeSelection";
 }

@@ -50,6 +50,7 @@ function createFolderDetailHarness() {
   const api = buildMethods01(
     {
       Router: { getCurrent: () => "folderDetail" },
+      I18n: { t: (key, params, options) => options?.fallback || key },
       ScreenUtils: { show() {} },
       addonRepository: { getInstalledAddons: async () => [] },
       watchedItemsRepository: { getAll: async () => [] },

@@ -265,9 +265,9 @@ export function createAuthQrSignInScreenMethods01() {
     renderTermsAcknowledgement() {
       return `
           <div class="qr-terms">
-            <span>${escapeHtml(I18n.t("auth_qr_terms_prefix"))}</span>
+            <span>RoosterTV</span>
             <button type="button" class="qr-terms-link focusable" data-action="terms">
-              ${escapeHtml(I18n.t("auth_qr_terms_link"))}
+              Privacy policy
             </button>
           </div>
         `;

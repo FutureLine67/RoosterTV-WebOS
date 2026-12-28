@@ -190,8 +190,13 @@ export function createPlayerScreenMethods17() {
       ) {
         return;
       }
+      PlayerController?.cancelProxyRedirectObservation?.();
+      if (PlayerController) {
+        PlayerController.cancelProxyRedirectObservation = null;
+      }
       this.startupErrorMessage = String(message || "").trim() || t("player_error_playback_fallback", {}, "Playback error");
       this.startupErrorMediaCode = Number(mediaErrorCode || 0);
+      this.startupErrorFocusIndex = 0;
       this.startupErrorDetails = Array.isArray(details)
         ? details.map((line) => cleanPlaybackDiagnosticValue(line)).filter(Boolean)
         : this.getPlaybackErrorDetailLines({
@@ -205,6 +210,7 @@ export function createPlayerScreenMethods17() {
             resolverStatus,
             resolverDetail
           });
+      this.connectPlaybackNotify?.("error", { code: "UNSUPPORTED_MEDIA", state: "error" });
       this.lastPlaybackErrorAt = 0;
       this.loadingVisible = false;
       this.bufferingActive = false;

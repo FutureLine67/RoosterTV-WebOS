@@ -3,14 +3,22 @@ import { MediaServerSyncService } from "./core/profile/mediaServerSyncService.js
 import { installCustomPosterFallback } from "./core/poster/customPoster.js";
 import { installWebOsImgurImageFallback } from "./core/media/imageProxy.js";
 import { startTvArtworkLazyLoader } from "./ui/images/tvArtworkLazyLoader.js";
+import { getHomeArtworkJobStats } from "./ui/images/tvPosterRescaler.js";
 import { installFrameBudgetSampler } from "./core/diagnostics/frameBudget.js";
 import { AmbientMode } from "./ui/ambient/ambientMode.js";
+import { isAmbientTrailerPlaying } from "./ui/ambient/ambientPlaybackPolicy.js";
 /* global __NUVIO_APP_VERSION__ */
 
 import "./core/diagnostics/consoleDebugBuffer.js";
 import { markBootTiming } from "./core/diagnostics/bootTiming.js";
+import {
+  buildHomeActivitySnapshot,
+  readHomeActivitySnapshot,
+  recordFramePaceDemotion,
+  setFramePaceHomeActivityProvider
+} from "./core/diagnostics/framePaceDiagnostics.js";
 import { detailWatchedEnrichmentService } from "./data/repository/detailWatchedEnrichmentService.js";
-import { NON_BACKSTACK_ROUTES, Router } from "./ui/navigation/router.js";
+import { HomeScreen, NON_BACKSTACK_ROUTES, Router } from "./ui/navigation/router.js";
 import { FocusEngine } from "./ui/navigation/focusEngine.js";
 import { PlayerController } from "./core/player/playerController.js";
 import { AuthManager } from "./core/auth/authManager.js";
@@ -36,20 +44,39 @@ import {
 } from "./platform/tvRuntimePerformance.js";
 import {
   createFramePaceMonitor,
+  getRecoveryTrialDelayMs,
+  shouldAttemptTvRecoveryTrial,
   storeMeasuredTvTier,
   clearMeasuredTvTier,
   readForcedTvTier,
-  TV_FRAME_PACE_POLICY
+  TV_FRAME_PACE_POLICY,
+  TV_RECOVERY_TRIAL_POLICY
 } from "./platform/tvAdaptiveTier.js";
+import { getDeviceMemoryGb, isLowMemoryDevice } from "./platform/tvPerformancePolicy.js";
 import { LocalStore } from "./core/storage/localStore.js";
 import { LocalStoreBackup } from "./core/storage/localStoreBackup.js";
 import { I18n } from "./i18n/index.js";
+import { SubtitleFontStore } from "./core/player/subtitleFonts.js";
 import { getLatestAppUpdateWithRetry } from "./core/update/appUpdateService.js";
 import { shouldShowUpdate } from "./core/update/updateBannerPolicy.js";
 import { showAppUpdatePrompt } from "./ui/components/appUpdatePrompt.js";
+import { autoUpdate } from "./core/update/tizenSelfUpdate.js";
+import { hasHomebrewChannel } from "./core/update/homebrewUpdateInstaller.js";
+import { isWebOsDirectUpdaterSupported } from "./core/update/webosDirectInstaller.js";
+import { initUpdateController } from "./core/update/updateController.js";
+import { syncWebOsDevModeRenewal } from "./platform/webos/webosDevModeRenewal.js";
+import { startLibraryStatusAutomation } from "./core/library/libraryStatusAutomation.js";
+import { savedLibraryRepository } from "./data/repository/savedLibraryRepository.js";
 import { resolveExperienceRoute } from "./core/profile/experienceModeRouting.js";
 import { PluginRuntime } from "./core/player/pluginRuntime.js";
 import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
+import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
+import {
+  buildConnectPlayerRouteParams,
+  consumePendingConnectPlayback,
+  hasConnectPlaybackWork,
+  installConnectPlayerHost
+} from "./integrations/connectPlayerHost.js";
 import {
   hasPendingLaunchDeepLink,
   openPendingLaunchDeepLink,
@@ -61,6 +88,9 @@ import {
 // uses the stable grid algorithm and simulator detection automatically.
 LocalStore.remove("strictDpadGridNavigation");
 LocalStore.remove("rotatedDpadMapping");
+void SubtitleFontStore.get()
+  .load()
+  .catch(() => null);
 
 (function applyLegacyPatches() {
   const originalGetElementById = document.getElementById;
@@ -78,14 +108,12 @@ LocalStore.remove("rotatedDpadMapping");
 // boot-guard mark to this one is the bundle fetch + parse + compile cost.
 markBootTiming("app-bundle-evaluated");
 
-// Web fonts used to be `@import`ed at the top of the stylesheet, which made
-// first paint wait for fonts.googleapis.com (DNS + TLS, or a long failure on
-// offline TVs). Load the same stylesheets from here instead: the CSSOM no
-// longer blocks on them, the fonts still swap in once available, and the
-// Material Icons ligature names stay hidden until that font is ready.
+// Text web fonts used to be `@import`ed at the top of the stylesheet, which
+// made first paint wait for fonts.googleapis.com (DNS + TLS, or a long failure
+// on offline TVs). Load the same stylesheet from here instead so the CSSOM no
+// longer blocks on it. Material Icons is bundled in css/base.css.
 const REMOTE_FONT_STYLESHEETS = Object.freeze({
-  text: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap",
-  icons: "https://fonts.googleapis.com/icon?family=Material+Icons"
+  text: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
 });
 
 function loadRemoteStylesheet(href) {
@@ -101,8 +129,8 @@ function loadRemoteStylesheet(href) {
       link.href = href;
       link.onload = () => resolve(true);
       link.onerror = () => resolve(false);
-      // Before the local sheets, like the old @imports: they rely on source
-      // order to size `.material-icons` (Google's sheet sets 24px).
+      // Before the local sheets, like the old @imports, so Google's text font
+      // defaults never override the app stylesheet rules.
       head.insertBefore(link, head.querySelector('link[rel="stylesheet"]'));
     } catch (_) {
       resolve(false);
@@ -110,7 +138,6 @@ function loadRemoteStylesheet(href) {
   });
 }
 
-const materialIconsStylesheetLoaded = loadRemoteStylesheet(REMOTE_FONT_STYLESHEETS.icons);
 void loadRemoteStylesheet(REMOTE_FONT_STYLESHEETS.text);
 
 const GUEST_QR_BYPASS_KEY = "skipAuthQrGate";
@@ -121,6 +148,7 @@ const SIGNED_OUT_ALLOWED_ROUTES = new Set([
   "serverConnection"
 ]);
 let hasSelectedProfileThisSession = false;
+let connectPlaybackRouteActive = false;
 let appShellRendered = false;
 let updateCheckStarted = false;
 
@@ -128,23 +156,19 @@ const APP_VERSION = typeof __NUVIO_APP_VERSION__ !== "undefined" ? __NUVIO_APP_V
 const UPDATE_DISMISSED_TAG_KEY = "app_update_dismissed_tag";
 const UPDATE_ROUTE_WAIT_TIMEOUT_MS = 60_000;
 
-// Settings icons are Material Icons ligatures from Google Fonts. The font only
-// downloads on first use, so the first Settings open painted "grid_view",
-// "palette"... as text. Fetch it at startup and keep ligatures hidden until it
-// is ready; after 3 s (offline) the names show again as before.
+// Icons are Material Icons ligatures from the bundled font (css/base.css).
+// Keep ligature names hidden until the font is ready; after 3 s show them as
+// before.
 function preloadMaterialIconFont() {
   const root = document.documentElement;
   const markReady = () => root.classList.add("material-icons-ready");
   const timer = setTimeout(markReady, 3000);
-  // The icon stylesheet is injected asynchronously (see REMOTE_FONT_STYLESHEETS);
-  // the @font-face only exists once it has loaded, so wait for that first.
-  materialIconsStylesheetLoaded
-    .then((loaded) => {
-      if (!loaded) {
-        return null;
-      }
-      return document.fonts?.load?.('24px "Material Icons"', "home");
-    })
+  if (!document.fonts?.load) {
+    clearTimeout(timer);
+    markReady();
+    return;
+  }
+  Promise.resolve(document.fonts.load('24px "Material Icons"', "home"))
     .then((faces) => {
       if (Array.isArray(faces) && faces.length) {
         clearTimeout(timer);
@@ -196,20 +220,43 @@ async function checkForAppUpdateOnStartup() {
       return;
     }
 
-    const update = await getLatestAppUpdateWithRetry({ currentVersion: APP_VERSION });
-    if (!update) {
+    if (Platform.isTizen()) {
+      initUpdateController({
+        currentVersion: APP_VERSION,
+        isBusy: () => Router.getCurrent() === "player",
+        isPlayerRoute: () => Router.getCurrent() === "player"
+      });
       return;
     }
-    const dismissedTag = LocalStore.get(UPDATE_DISMISSED_TAG_KEY, null);
-    if (!shouldShowUpdate({ isRemoteNewer: true, dismissedTag, updateTag: update.tag })) {
+    if (Platform.isWebOS() && (isWebOsDirectUpdaterSupported() || (await hasHomebrewChannel()))) {
+      initUpdateController({
+        currentVersion: APP_VERSION,
+        isBusy: () => Router.getCurrent() === "player",
+        isPlayerRoute: () => Router.getCurrent() === "player"
+      });
       return;
     }
-    showAppUpdatePrompt(update, {
-      onClose: () => LocalStore.set(UPDATE_DISMISSED_TAG_KEY, update.tag)
-    });
+    await checkRelease();
   } catch (error) {
     console.warn("App update check failed", error);
   }
+}
+
+async function checkRelease() {
+  const update = await getLatestAppUpdateWithRetry({ currentVersion: APP_VERSION });
+  if (!update) {
+    return;
+  }
+  if (await autoUpdate(update, { isBusy: () => Router.getCurrent() === "player" })) {
+    return;
+  }
+  const dismissedTag = LocalStore.get(UPDATE_DISMISSED_TAG_KEY, null);
+  if (!shouldShowUpdate({ isRemoteNewer: true, dismissedTag, updateTag: update.tag })) {
+    return;
+  }
+  showAppUpdatePrompt(update, {
+    onClose: () => LocalStore.set(UPDATE_DISMISSED_TAG_KEY, update.tag)
+  });
 }
 
 function isSignedOutRouteAllowed() {
@@ -310,13 +357,18 @@ function applyPerformanceMode() {
 // windows of twelve keys loses the effect set; once the same windows, measured
 // without it, stay calm it gets it back. Each fall back in a session doubles
 // the calm stretch needed before the next try, so a TV that cannot hold the
-// effects does not flip between the two. Launches start from the stored
-// measurement (tvAdaptiveTier.js), which a steady session clears.
+// effects does not flip between the two. A demoted session also retries the
+// full profile after Home input stops, because fast browsing never produces
+// the calm key windows the recovery monitor needs. Launches start from the
+// stored measurement (tvAdaptiveTier.js), which a steady session clears.
 function watchTvFramePace() {
   const profile = getTvRuntimePerformanceProfile();
   if (!profile.isTvRuntime || profile.isLegacyTvRuntime || readForcedTvTier() === "constrained") {
     return;
   }
+  setFramePaceHomeActivityProvider(() =>
+    buildHomeActivitySnapshot(HomeScreen, getHomeArtworkJobStats())
+  );
   const FAST_BURST_KEY_GAP_MS = 380;
   const FAST_BURST_SUPPRESS_MS = 450;
   let lastHomeKeyAt = 0;
@@ -332,24 +384,75 @@ function watchTvFramePace() {
     consecutiveSlowWindows: 2
   };
   let monitor = null;
+  const lowMemoryTv = isLowMemoryDevice(getDeviceMemoryGb());
+  // Only a demotion observed in this session opens an idle trial. A TV stored
+  // as measured slow across launches keeps the two-session rule (and its
+  // startup warm-up) instead of trialling the effects on every launch.
   let demotions = 0;
   let storedSlowSession = false;
+  let recoveryTrialTimer = null;
+
+  const clearRecoveryTrial = () => {
+    if (recoveryTrialTimer !== null) {
+      clearTimeout(recoveryTrialTimer);
+      recoveryTrialTimer = null;
+    }
+  };
   const setTier = (tier) => {
     setSessionTvTier(tier);
     applyPerformanceMode();
   };
+  const attemptRecoveryTrial = () => {
+    recoveryTrialTimer = null;
+    const screen = Router.getCurrentScreen?.() || null;
+    const retryAfterMs = Math.max(1000, Number(TV_RECOVERY_TRIAL_POLICY.retryWhenBusyMs) || 5000);
+    const canTrial =
+      !lowMemoryTv &&
+      shouldAttemptTvRecoveryTrial({
+        route: Router.getCurrent?.(),
+        hidden: Boolean(document.hidden || document.webkitHidden),
+        ambientShowing: Boolean(AmbientMode.showing),
+        trailerPlaying: isAmbientTrailerPlaying(screen),
+        loading: Boolean(screen?.isInitialHomeLoading),
+        nowMs: Date.now(),
+        lastInputAt: Number(screen?.lastHomeInputAt || 0)
+      });
+    if (!canTrial) {
+      recoveryTrialTimer = setTimeout(attemptRecoveryTrial, retryAfterMs);
+      return;
+    }
+    monitor?.stop?.();
+    setTier("full");
+    console.warn("TV retrying the full profile after idle");
+    watchFull(0);
+  };
+  const scheduleRecoveryTrial = () => {
+    clearRecoveryTrial();
+    if (lowMemoryTv || demotions <= 0) {
+      return;
+    }
+    recoveryTrialTimer = setTimeout(attemptRecoveryTrial, getRecoveryTrialDelayMs(demotions));
+  };
   const watchFull = (warmupMs) => {
+    clearRecoveryTrial();
     monitor = createFramePaceMonitor({
       shouldSample: shouldSampleFramePace,
       policy: { ...pacePolicy, warmupMs },
       onSlow: (lostMs) => {
+        const context = recordFramePaceDemotion({
+          lostMs,
+          stats: monitor?.getStats?.(),
+          homeActivity: readHomeActivitySnapshot()
+        });
         demotions += 1;
         if (!storedSlowSession) {
           storedSlowSession = true;
           storeMeasuredTvTier({ tier: "constrained", appVersion: APP_VERSION, lostMs });
         }
         setTier("constrained");
-        console.warn(`TV moved to the constrained profile (${Math.round(lostMs)} ms lost per key)`);
+        console.warn(
+          `TV moved to the constrained profile (${Math.round(lostMs)} ms lost per key)\n${context}`
+        );
         watchRecovery();
       },
       onSteady: () => clearMeasuredTvTier()
@@ -361,12 +464,16 @@ function watchTvFramePace() {
       shouldSample: shouldSampleFramePace,
       policy: {
         ...pacePolicy,
+        // After an in-session demotion, recovery must be able to sample the
+        // first calm presses. Startup keeps the warm-up through pacePolicy.
+        warmupMs: demotions > 0 ? 0 : pacePolicy.warmupMs,
         slowLostMs: Infinity,
         steadyLostMs: TV_FRAME_PACE_POLICY.recoverLostMs,
         steadyWindows: Math.min(8, 2 * 2 ** Math.max(0, demotions - 1))
       },
       onSteady: () => {
         recovery.stop();
+        clearRecoveryTrial();
         setTier("full");
         console.warn("TV moved back to the full profile");
         watchFull(0);
@@ -374,6 +481,7 @@ function watchTvFramePace() {
     });
     monitor = recovery;
     globalThis.__NUVIO_FRAME_PACE__ = monitor;
+    scheduleRecoveryTrial();
   };
   if (profile.isPerformanceConstrained) {
     watchRecovery();
@@ -446,6 +554,15 @@ function enforceLateProfileLock(lockStatePull, profileId) {
     .catch(() => {});
 }
 
+function launchRequestsProfileSelection() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("profile") === "select";
+  } catch (_) {
+    return false;
+  }
+}
+
 async function shouldShowProfileSelection() {
   const profiles = await ProfileManager.getProfiles();
   const activeProfileId = ProfileManager.getActiveProfileId();
@@ -470,6 +587,12 @@ async function shouldShowProfileSelection() {
     }
   }
   const activeProfileHasPin = hasProfilePin(pinStates, activeProfileId);
+
+  // The Connect guest gate opens the picker explicitly. Show it even when the
+  // TV remembers a last profile or only has one profile.
+  if (launchRequestsProfileSelection()) {
+    return { show: true, pinStates, liveStateKnown };
+  }
 
   if (hasSelectedProfileThisSession) {
     return { show: false, pinStates, liveStateKnown };
@@ -537,7 +660,7 @@ async function enterWithLastProfile({ restoreWebOsRoute = false } = {}) {
   const isHomeResumeRoute = resumeRoute?.route === "home";
 
   if (experienceRoute !== "home") {
-    await Router.navigate(experienceRoute, {}, { replaceHistory: true, skipStackPush: true });
+    await Router.navigate(experienceRoute, { addSource: experienceRoute === "settings" }, { replaceHistory: true, skipStackPush: true });
   } else if (resumeRoute?.route && !isHomeResumeRoute) {
     // Keep Home under the restored screen so Back returns into the app.
     Router.seedWebOsResumeBackStack?.();
@@ -553,7 +676,49 @@ async function enterWithLastProfile({ restoreWebOsRoute = false } = {}) {
   }
 }
 
+// Connect playback (full product) opens the app's Nuvio player directly and
+// keeps the Connect receiver in the same page. The player route owns the UI
+// and reports state back through the bridge; auth/profile routing must not
+// replace it while that session is active.
+async function openConnectPlaybackRoute(request) {
+  const params = buildConnectPlayerRouteParams(request);
+  if (!params) {
+    return { status: "failed", error: { code: "INVALID_REQUEST", message: "The stream item is not valid." } };
+  }
+  connectPlaybackRouteActive = true;
+  hasSelectedProfileThisSession = true;
+  try {
+    await Router.navigate("player", params, { replaceHistory: true, skipStackPush: true });
+    return { status: "applied", result: { ready: true } };
+  } catch (error) {
+    console.warn("Failed to open Connect playback", error);
+    return { status: "failed", error: { code: "UNAVAILABLE", message: "The TV could not open the player." } };
+  }
+}
+
+async function openPendingConnectPlaybackRoute() {
+  const request = consumePendingConnectPlayback();
+  if (!request) return false;
+  const result = await openConnectPlaybackRoute(request);
+  if (result && result.status === "applied") return true;
+  connectPlaybackRouteActive = false;
+  return false;
+}
+
+// Connect-only builds hide the full app UI. The full app code is in the
+// package only so Connect playback can use its player.
+function isConnectOnlyProduct() {
+  return typeof globalThis !== "undefined" && globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect";
+}
+
+function returnToConnectEntry() {
+  try {
+    globalThis.location.replace("index.html");
+  } catch (_) {}
+}
+
 async function routeAfterAuthentication() {
+  if (connectPlaybackRouteActive) return;
   loginTrace("authenticated route begin", { currentRoute: Router.getCurrent() || "" });
   const profileRoute = await shouldShowProfileSelection();
   loginTrace("authenticated route profile decision", { show: profileRoute.show === true });
@@ -855,11 +1020,28 @@ function setupPluginServiceLifecycle() {
 }
 
 async function bootstrapApp() {
+  installConnectFullBridge(globalThis);
+  installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
+  if (isConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
+    // No Connect playback request: never show the full app in Connect-only.
+    returnToConnectEntry();
+    return;
+  }
   markBootStage("Rendering application shell");
   renderAppShell();
   appShellRendered = true;
   markBootStage("Initializing TV platform");
   Platform.init();
+  // On legacy/1 GB webOS the TV treats the app as idle during the first Home
+  // bootstrap and freezes the renderer. Start the existing 1 s Ambient Mode
+  // tick before the heavy work on those sets; the later call is idempotent.
+  const coldStartRuntimeProfile = getTvRuntimePerformanceProfile();
+  if (
+    Platform.isWebOS() &&
+    (coldStartRuntimeProfile.isLegacyTvRuntime || isLowMemoryDevice(getDeviceMemoryGb()))
+  ) {
+    AmbientMode.start();
+  }
   setupPluginServiceLifecycle();
   if (shouldDisableTizenPluginSupport()) {
     markBootStage("PluginService disabled on Tizen below 6.0");
@@ -908,15 +1090,35 @@ async function bootstrapApp() {
   // sole main thread. Constrained runtimes load libs lazily on first
   // playback intent instead (see loadStreamingLibs callers).
   if (!getTvRuntimePerformanceProfile().isPerformanceConstrained) {
-    warmStreamingLibs({ delayMs: 1400 });
+    // Avoid parsing optional HLS/DASH scripts during the launch animation.
+    // Playback can still load either library on demand.
+    if (globalThis.NuvioBootGuard?.isSplashVisible?.()) {
+      runAfterFirstHomePaint(() => warmStreamingLibs({ delayMs: 2000 }));
+    } else {
+      warmStreamingLibs({ delayMs: 1400 });
+    }
   }
   runAfterFirstHomePaint(() => {
+    startLibraryStatusAutomation(savedLibraryRepository);
     void checkForAppUpdateOnStartup();
+    if (Platform.isWebOS()) {
+      void syncWebOsDevModeRenewal(APP_VERSION);
+    }
   });
 
   markBootStage("Restoring session");
+  if (await openPendingConnectPlaybackRoute()) {
+    markBootStage("Opening Connect playback");
+  } else if (isConnectOnlyProduct()) {
+    // Connect playback failed to open. Never leave the viewer in the full app.
+    returnToConnectEntry();
+    return;
+  }
   DeviceSessionRegistration.start();
   AuthManager.subscribe((state) => {
+    if (connectPlaybackRouteActive) {
+      return;
+    }
     if (state === AuthState.LOADING) {
       StartupSyncService.stop();
       ProviderCredentialSyncService.cancelForegroundPull();
@@ -1001,6 +1203,7 @@ async function bootstrapApp() {
 
 async function bootstrapAddonRemoteMode() {
   await renderAddonRemotePage();
+  globalThis.NuvioBootGuard?.ready();
   appShellRendered = true;
 }
 

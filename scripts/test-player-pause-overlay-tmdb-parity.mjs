@@ -101,11 +101,18 @@ async function setup({ settings, metaRepository }) {
         setup(b) {
           b.onLoad(
             {
-              filter: /(?:config|tmdbSettingsStore|pluginServiceClient)\.js$|platform\/index\.js$/
+              filter: /(?:config|tmdbSettingsStore|pluginServiceClient)\.js$|platform[\\/]index\.js$/
             },
             ({ path }) => {
               const contents = path.endsWith("config.js")
-                ? 'export const TMDB_API_KEY = "fixture-key";'
+                ? `export const TMDB_API_KEY = "fixture-key";
+export const TRAILER_API_URL = "";
+export const AVATAR_PUBLIC_BASE_URL = "";
+export const DEVICE_LOGIN_WEB_BASE_URL = "";
+export const SUPABASE_ANON_KEY = "";
+export const SUPABASE_FALLBACK_URL = "";
+export const SUPABASE_URL = "";
+export const TV_LOGIN_WEB_BASE_URL = "";`
                 : path.endsWith("tmdbSettingsStore.js")
                   ? "export const { TmdbSettingsStore, normalizeTmdbLanguageCode } = fixtures;"
                   : path.endsWith("pluginServiceClient.js")

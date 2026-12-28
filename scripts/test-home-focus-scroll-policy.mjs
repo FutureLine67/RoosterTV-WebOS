@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { isModernTvProfile } from "../js/platform/tvPerformancePolicy.js";
 import test from "node:test";
 
 function setup({ platform = "browser", constrained = false, legacyTizen = false } = {}) {
   const frames = new Map();
   let nextFrame = 0;
   const context = vm.createContext({
+    isModernTvProfile,
+    getTvRuntimePerformanceProfile: () => ({ platform, isPerformanceConstrained: constrained }),
     internals: {
       getTvRuntimePerformanceProfile: () => ({ platform, isPerformanceConstrained: constrained }),
-      MODERN_HOME_CONSTANTS: { springScrollStiffness: 100, springScrollDampingRatio: 1 }
+      MODERN_HOME_CONSTANTS: { springScrollStiffness: 100, springScrollDampingRatio: 1, constrainedVerticalScrollDurationMs: 90 },
+      MODERN_CAMERA_PAN_EASING: (value) => value
     },
     document: {
       body: { classList: { contains: (name) => name === "legacy-tizen" && legacyTizen } }
@@ -28,7 +32,7 @@ function setup({ platform = "browser", constrained = false, legacyTizen = false 
     ["homeScreenMethods-17-end-modern-vertical-fast-scroll.js", "createHomeScreenMethods17"]
   ]) {
     const source = readFileSync(new URL(`../js/ui/screens/home/${file}`, import.meta.url), "utf8")
-      .replace(/^import .*;\r?\n/m, "")
+      .replace(/^import .*;\r?\n/gm, "")
       .replace("export function", "function");
     Object.assign(screen, vm.runInContext(`${source}\n${factory}()`, context));
   }
@@ -39,7 +43,7 @@ for (const options of [
   { constrained: true },
   { platform: "tizen", constrained: true, legacyTizen: true }
 ]) {
-  test(`Home immediate policy cancels both cameras and clamps both axes: ${JSON.stringify(options)}`, () => {
+  test(`Home on constrained TVs snaps horizontally and uses a bounded vertical tween: ${JSON.stringify(options)}`, () => {
     const { screen, frames, context } = setup(options);
     const container = {
       scrollWidth: 500,
@@ -62,7 +66,17 @@ for (const options of [
           [container, { [axis]: tween, [otherKey]: otherAxis }]
         ]);
         screen.springScrollAnimations = new WeakMap([[container, { [axis]: { raf: spring } }]]);
+        container[property] = 30;
         screen[method](container, axis, target);
+        if (axis === "y") {
+          assert.equal(container.scrollTop, 30);
+          const frame = screen.scrollAnimations.get(container).y;
+          const tick = frames.get(frame);
+          assert.equal(typeof tick, "function");
+          frames.delete(frame);
+          tick(method === "animateScroll" ? 150 : 90);
+          assert.equal(screen.scrollAnimations.get(container).y, null);
+        }
         assert.equal(container[property], expected);
         assert.equal(frames.has(tween), false);
         assert.equal(frames.has(spring), false);

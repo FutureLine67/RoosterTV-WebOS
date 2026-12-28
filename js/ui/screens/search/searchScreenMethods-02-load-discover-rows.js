@@ -9,6 +9,7 @@ export function createSearchScreenMethods02() {
     I18n,
     contentTextDirection,
     isTitleItemWatched,
+    renderTitleStatusBadge,
     renderTitleWatchedBadge,
     filterReleasedItems,
     buildSearchScheduleIndices,
@@ -23,6 +24,7 @@ export function createSearchScreenMethods02() {
     getSearchDiscoverResultsPerRow,
     getSearchCatalogBatchSize,
     getSearchCatalogTimeoutMs,
+    SEARCH_ROW_PUBLISH_THROTTLE_MS,
     formatReleaseYear,
     withTimeout,
     buildRowStateKey
@@ -30,7 +32,9 @@ export function createSearchScreenMethods02() {
 
   return {
     async loadDiscoverRows() {
+      const token = this.loadToken;
       const addons = await addonRepository.getInstalledAddons({ includeMediaServers: true });
+      if (token !== this.loadToken) return [];
       const sections = [];
       const itemLimit = getSearchDiscoverResultsPerRow();
       addons.forEach((addon) => {
@@ -62,6 +66,9 @@ export function createSearchScreenMethods02() {
       const batchSize = getSearchCatalogBatchSize();
       const resolved = [];
       const loadSection = async (section) => {
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const controllers = (this.activeSearchControllers ||= new Set());
+        if (controller) controllers.add(controller);
         try {
           const result = await withTimeout(
             catalogRepository.getCatalog({
@@ -73,10 +80,12 @@ export function createSearchScreenMethods02() {
               type: section.type,
               skip: 0,
               skipStep: section.skipStep,
-              supportsSkip: section.supportsSkip !== false
+              supportsSkip: section.supportsSkip !== false,
+              signal: controller?.signal || null
             }),
             getSearchCatalogTimeoutMs(),
-            { status: "error", message: "timeout" }
+            { status: "error", message: "timeout" },
+            () => controller?.abort()
           );
           return { ...section, result };
         } catch (err) {
@@ -85,11 +94,14 @@ export function createSearchScreenMethods02() {
             ...section,
             result: { status: "error", message: "fetch_failed" }
           };
+        } finally {
+          if (controller) controllers.delete(controller);
         }
       };
 
       if (batchSize > 0 && picked.length > batchSize) {
         for (let index = 0; index < picked.length; index += batchSize) {
+          if (token !== this.loadToken) return [];
           const batch = picked.slice(index, index + batchSize);
           resolved.push(...(await Promise.all(batch.map(loadSection))));
           if (index + batchSize < picked.length) {
@@ -134,7 +146,7 @@ export function createSearchScreenMethods02() {
       this.activeSearchControllers = new Set();
       controllers?.forEach((controller) => controller.abort());
     },
-    async searchRows(query, { token = this.loadToken, onFirstResults = null } = {}) {
+    async searchRows(query, { token = this.loadToken, onRowsPublished = null } = {}) {
       const addons = await addonRepository.getInstalledAddons({ includeMediaServers: true });
       if (token !== this.loadToken) return [];
       const searchableCatalogs = buildSearchTargets(addons);
@@ -143,7 +155,8 @@ export function createSearchScreenMethods02() {
       const itemLimit = getSearchResultsPerRow();
       const responses = new Array(searchableCatalogs.length);
       let nextScheduleIndex = 0;
-      let publishedFirstResults = false;
+      let publishedRowCount = 0;
+      let publishTimer = null;
       const runCatalogSearch = async (catalog) => {
         const controller = typeof AbortController === "function" ? new AbortController() : null;
         const controllers = (this.activeSearchControllers ||= new Set());
@@ -210,14 +223,31 @@ export function createSearchScreenMethods02() {
           })
           .filter((row) => row.items.length);
 
-      const publishFirstResults = () => {
-        if (publishedFirstResults || token !== this.loadToken || typeof onFirstResults !== "function") {
+      const publishResults = () => {
+        if (publishTimer !== null) {
+          clearTimeout(publishTimer);
+          publishTimer = null;
+        }
+        if (token !== this.loadToken || typeof onRowsPublished !== "function") {
           return;
         }
         const rows = buildRows();
-        if (!rows.length) return;
-        publishedFirstResults = true;
-        onFirstResults(rows);
+        if (!rows.length || rows.length === publishedRowCount) return;
+        publishedRowCount = rows.length;
+        onRowsPublished(rows);
+      };
+
+      const schedulePublish = () => {
+        if (publishTimer !== null) return;
+        publishTimer = setTimeout(publishResults, SEARCH_ROW_PUBLISH_THROTTLE_MS);
+      };
+
+      const publishAfterCatalog = () => {
+        if (publishedRowCount === 0) {
+          publishResults();
+        } else {
+          schedulePublish();
+        }
       };
 
       const runWorker = async () => {
@@ -226,20 +256,23 @@ export function createSearchScreenMethods02() {
           nextScheduleIndex += 1;
           if (typeof index !== "number") return;
           responses[index] = await runCatalogSearch(searchableCatalogs[index]);
-          publishFirstResults();
+          publishAfterCatalog();
         }
       };
       const workerCount = Math.min(batchSize > 0 ? batchSize : searchableCatalogs.length, searchableCatalogs.length);
       await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
 
+      if (publishTimer !== null) {
+        clearTimeout(publishTimer);
+        publishTimer = null;
+      }
       return buildRows();
     },
     renderRows() {
       if (!Array.isArray(this.rows) || !this.rows.length) {
         if (this.mode === "search") {
           return `
-              <div class="search-empty-state search-empty-state-results">
-                <span class="search-empty-icon material-icons" aria-hidden="true">search</span>
+              <div class="search-empty-state search-empty-state-results"><img src="assets/brand/rooster_confused.png" alt="" style="width:12vh;height:12vh;object-fit:contain;margin:0 auto 1vh;display:block">
                 <h2>${escapeHtml(t("search_no_results_title", {}, "No Results"))}</h2>
                 <p>${escapeHtml(t("search_no_results_subtitle", {}, "Try searching with different keywords"))}</p>
               </div>
@@ -261,15 +294,20 @@ export function createSearchScreenMethods02() {
           `;
       }
 
-      return this.rows
-        .map((row, rowIndex) => {
-          const rowKey = row.stateKey || buildRowStateKey(row, rowIndex);
-          const seeAllLabel = t("action_see_all", {}, "See All");
-          const seeAllArrowClass = I18n.isRtl() ? " is-rtl" : "";
-          const seeAllItems = Array.isArray(row.initialItems) ? row.initialItems : row.items || [];
-          const hasEnoughForSeeAll = seeAllItems.length >= 15;
-          return `
-          <section class="search-results-row" data-row-key="${escapeHtml(rowKey)}">
+      return this.rows.map((row, rowIndex) => renderRowHtml(this, row, rowIndex)).join("");
+    },
+    renderRow(row = {}, rowIndex = 0) {
+      return renderRowHtml(this, row, rowIndex);
+    }
+  };
+  function renderRowHtml(screen, row = {}, rowIndex = 0) {
+    const rowKey = row.stateKey || buildRowStateKey(row, rowIndex);
+    const seeAllLabel = t("action_see_all", {}, "See All");
+    const seeAllArrowClass = I18n.isRtl() ? " is-rtl" : "";
+    const seeAllItems = Array.isArray(row.initialItems) ? row.initialItems : row.items || [];
+    const hasEnoughForSeeAll = seeAllItems.length >= 15;
+    return `
+          <section class="search-results-row" data-row-key="${escapeHtml(rowKey)}" data-results-query="${escapeHtml(screen.resultsQuery || "")}">
             <h3 class="search-results-title" dir="${contentTextDirection(row.title)}">${escapeHtml(row.title || "")}</h3>
             ${row.subtitle ? `<div class="search-results-subtitle" dir="${contentTextDirection(row.subtitle)}">${escapeHtml(row.subtitle)}</div>` : ""}
             <div class="search-results-track">
@@ -291,7 +329,13 @@ export function createSearchScreenMethods02() {
                          data-row-key="${escapeHtml(rowKey)}">
                   <div class="search-result-poster-wrap">
                     ${item.poster ? `<img class="search-result-poster" ${posterFallbackAttributes(item)} src="${escapeHtml(item.poster)}" alt="" loading="lazy" decoding="async" />` : `<div class="search-result-poster placeholder"></div>`}
-                    ${isTitleItemWatched(item, this.watchedTitleIds) ? renderTitleWatchedBadge() : ""}
+                    ${
+                      typeof renderTitleStatusBadge === "function"
+                        ? renderTitleStatusBadge(item, screen.watchedTitleIds)
+                        : isTitleItemWatched(item, screen.watchedTitleIds)
+                          ? renderTitleWatchedBadge()
+                          : ""
+                    }
                   </div>
                   <div class="search-result-name" dir="${contentTextDirection(item.name || "Untitled")}">${escapeHtml(item.name || "Untitled")}</div>
                   <div class="search-result-date">${escapeHtml(formatReleaseYear(item))}</div>
@@ -323,8 +367,5 @@ export function createSearchScreenMethods02() {
             </div>
           </section>
         `;
-        })
-        .join("");
-    }
-  };
+  }
 }

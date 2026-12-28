@@ -1,9 +1,10 @@
+import { localSettings } from "../../../localTv.js";
 import { renderMediaServersSection } from "./settingsMediaServersSection.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
 export function createSettingsScreenMethods07() {
-  const { Router, ExperienceModeStore, PluginManager, SECTION_META, t, arePluginsSupported, escapeHtml } = internals;
+  const { Router, ExperienceModeStore, PluginManager, SECTION_META, t, arePluginsSupported, escapeHtml, addonRepository } = internals;
 
   return {
     renderPluginsSection(model = {}) {
@@ -42,6 +43,7 @@ export function createSettingsScreenMethods07() {
     },
     renderContentDiscoverySection() {
       if (this.mediaServersView) return renderMediaServersSection.call(this);
+      localSettings(this);
       this.actionMap.set("contentDiscovery:servers", () => {
         this.mediaServersView = "list";
         this.contentFocusKey = "mediaServers:back";
@@ -49,25 +51,55 @@ export function createSettingsScreenMethods07() {
       this.actionMap.set("contentDiscovery:addons", async () => {
         await Router.navigate("plugin");
       });
+      if (this.addSource) {
+        this.actionMap.set("contentDiscovery:skip", () =>
+          Router.navigate("home", {}, { replaceHistory: true, skipStackPush: true })
+        );
+      }
       if (arePluginsSupported()) {
         this.actionMap.set("contentDiscovery:plugins", async () => {
           await Router.navigate("plugins");
         });
       }
 
+      const advanced = !ExperienceModeStore.isEssential();
+      const canEditAddons = typeof addonRepository?.canEdit === "function" ? addonRepository.canEdit() : true;
+      const showCatalogOrder = advanced && canEditAddons;
+      const showCollections = advanced;
+      if (showCatalogOrder) {
+        this.actionMap.set("contentDiscovery:catalogOrder", () => Router.navigate("catalogOrder"));
+      }
+      if (showCollections) {
+        this.actionMap.set("contentDiscovery:collections", () => Router.navigate("collections"));
+      }
       return `
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "contentDiscovery"))}
           <div class="settings-group-card">
+            <div class="settings-group-heading"><div class="settings-group-title">${this.addSource ? "Add Source" : escapeHtml(t("settings_content_discovery_section_sources", {}, "Sources"))}</div></div>
+            ${this.addSource ? '<p class="settings-row-subtitle">Choose a source to start watching.</p>' : ""}
             <div class="settings-stack">
-              ${this.renderActionRow({ focusKey: "contentDiscovery:servers", title: t("settings_media_servers"), subtitle: t("settings_media_servers_subtitle"), leadingIcon: "dns" })}
+              ${this.renderActionRow({
+                focusKey: "contentDiscovery:iptv",
+                title: "IPTV playlists",
+                subtitle: "Add a playlist, browse channels or manage your sources",
+                leadingIcon: "live_tv"
+              })}
+              ${this.renderActionRow({
+                focusKey: "contentDiscovery:local",
+                title: "Local TV",
+                subtitle: "Find stations and play matching channels from your playlists",
+                leadingIcon: "tv"
+              })}
               ${this.renderActionRow({
                 focusKey: "contentDiscovery:addons",
                 title: t("addon_title", {}, "Addons"),
-                subtitle: t("settings.contentDiscovery.addonsSubtitle", {}, "Manage add-ons, catalog order, and collections"),
-                leadingIcon: "grid_view"
+                subtitle: t("settings_content_discovery_addons_list_subtitle", {}, "Install, remove, and order your add-ons"),
+                leadingIcon: "extension"
               })}
+              ${this.renderActionRow({ focusKey: "contentDiscovery:servers", title: t("settings_media_servers"), subtitle: t("settings_media_servers_subtitle"), leadingIcon: "dns" })}
+              ${this.addSource ? this.renderActionRow({ focusKey: "contentDiscovery:skip", title: "Skip for now", icon: "chevron" }) : ""}
               ${
-                ExperienceModeStore.isEssential() || !arePluginsSupported()
+                !advanced || !arePluginsSupported()
                   ? ""
                   : this.renderActionRow({
                       focusKey: "contentDiscovery:plugins",
@@ -78,24 +110,59 @@ export function createSettingsScreenMethods07() {
               }
             </div>
           </div>
+          ${
+            advanced
+              ? `
+            <div class="settings-group-card">
+              <div class="settings-group-heading"><div class="settings-group-title">${escapeHtml(t("settings_content_discovery_section_home", {}, "Home"))}</div></div>
+              <div class="settings-stack">
+                ${
+                  showCatalogOrder
+                    ? this.renderActionRow({
+                        focusKey: "contentDiscovery:catalogOrder",
+                        title: t("addon_reorder_title"),
+                        subtitle: t("addon_reorder_subtitle"),
+                        leadingIcon: "reorder"
+                      })
+                    : ""
+                }
+                ${
+                  showCollections
+                    ? this.renderActionRow({
+                        focusKey: "contentDiscovery:collections",
+                        title: t("collections_card_title"),
+                        subtitle: t("collections_card_subtitle"),
+                        leadingIcon: "folder"
+                      })
+                    : ""
+                }
+              </div>
+            </div>`
+              : ""
+          }
         `;
     },
     renderIntegrationHub() {
       this.actionMap.set("integration:hub:debrid", () => {
         this.integrationView = "debrid";
-        this.contentFocusKey = "integration:back";
+        this.contentFocusKey = null;
       });
       this.actionMap.set("integration:hub:tmdb", () => {
         this.integrationView = "tmdb";
-        this.contentFocusKey = "integration:back";
+        this.contentFocusKey = null;
       });
       this.actionMap.set("integration:hub:mdblist", () => {
         this.integrationView = "mdblist";
-        this.contentFocusKey = "integration:back";
+        this.contentFocusKey = null;
       });
       this.actionMap.set("integration:hub:animeskip", () => {
         this.integrationView = "animeskip";
-        this.contentFocusKey = "integration:back";
+        this.contentFocusKey = null;
+      });
+      this.actionMap.set("integration:hub:usenet", () => {
+        this.integrationView = "usenet";
+        this.usenetView = "hub";
+        this.contentFocusKey = null;
       });
 
       return `
@@ -104,23 +171,33 @@ export function createSettingsScreenMethods07() {
               <div class="settings-stack">
                 ${this.renderActionRow({
                   focusKey: "integration:hub:debrid",
-                  title: t("settings.integration.debrid.label", {}, "Debrid"),
-                  subtitle: t("settings.integration.debrid.subtitle", {}, "Connect accounts for links and library access")
+                  leadingIcon: "cloud_download",
+                  title: t("debrid_title"),
+                  subtitle: t("settings_debrid_subtitle")
+                })}
+                ${this.renderActionRow({
+                  focusKey: "integration:hub:usenet",
+                  leadingIcon: "dns",
+                  title: t("usenet_title"),
+                  subtitle: t("settings_usenet_subtitle")
                 })}
                 ${this.renderActionRow({
                   focusKey: "integration:hub:tmdb",
-                  title: t("settings.integration.tmdb.label"),
-                  subtitle: t("settings.integration.tmdb.subtitle")
+                  leadingIconSrc: "assets/icons/mdblist_tmdb.svg",
+                  title: "TMDB",
+                  subtitle: t("settings_tmdb_subtitle")
                 })}
                 ${this.renderActionRow({
                   focusKey: "integration:hub:mdblist",
-                  title: t("settings.integration.mdblist.label"),
-                  subtitle: t("settings.integration.mdblist.subtitle")
+                  leadingIconSrc: "assets/icons/mdblist_logo.svg",
+                  title: t("mdblist_title"),
+                  subtitle: t("settings_mdblist_subtitle")
                 })}
                 ${this.renderActionRow({
                   focusKey: "integration:hub:animeskip",
-                  title: t("settings.integration.animeskip.label"),
-                  subtitle: t("settings.integration.animeskip.subtitle")
+                  leadingIcon: "fast_forward",
+                  title: "Anime-Skip",
+                  subtitle: t("settings_animeskip_subtitle")
                 })}
               </div>
             </div>

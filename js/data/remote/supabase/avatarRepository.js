@@ -392,6 +392,8 @@ export const AvatarRepository = {
 
   getAvatarImageUrl(avatarId, catalog = cachedStandardCatalog || []) {
     const normalizedId = String(avatarId || "").trim();
+    const rooster = /^avatar_rooster_(happy|laughing|love|hyped|shocked|confused|unimpressed|angry|sad|sleepy|nervous|dizzy)$/.exec(normalizedId);
+    if (rooster) return "./assets/brand/rooster_" + rooster[1] + ".png";
     if (!normalizedId) {
       return null;
     }

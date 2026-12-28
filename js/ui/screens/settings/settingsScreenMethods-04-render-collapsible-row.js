@@ -1,3 +1,4 @@
+import { openProfileSettings } from "../../../core/profile/activeProfileSettings.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./settingsScreenContext.js";
 
@@ -5,7 +6,7 @@ export function createSettingsScreenMethods04() {
   const { Router, AuthManager, renderLoadingIndicator, SECTION_META, ROW_ICONS, t, escapeHtml, iconSvg } = internals;
 
   return {
-    renderCollapsibleRow({ focusKey, title, subtitle, expanded, bodyHtml = "", classes = "" }) {
+    renderCollapsibleRow({ focusKey, title, subtitle, expanded, leadingIcon = "", bodyHtml = "", classes = "" }) {
       return `
           <div class="settings-collapsible${classes ? ` ${classes}` : ""}${expanded ? " is-open" : ""}">
             <button class="settings-action-row settings-collapsible-trigger settings-content-focusable focusable${expanded ? " is-open" : ""}"
@@ -13,6 +14,7 @@ export function createSettingsScreenMethods04() {
                     ${this.registerAction(focusKey, this.actionMap.get(focusKey))}
                     aria-expanded="${expanded ? "true" : "false"}"
                     data-role="section-toggle">
+              ${leadingIcon ? `<span class="settings-row-leading-icon material-icons" aria-hidden="true">${escapeHtml(leadingIcon)}</span>` : ""}
               <span class="settings-row-copy">
                 <span class="settings-row-title">${escapeHtml(title)}</span>
                 ${subtitle ? `<span class="settings-row-subtitle">${escapeHtml(subtitle)}</span>` : ""}
@@ -39,6 +41,11 @@ export function createSettingsScreenMethods04() {
     renderAccountSection(model) {
       const signedIn = model.authState === "authenticated";
       const loading = model.authState === "loading";
+      this.actionMap.set("account:profileSettings", () => openProfileSettings(() => {
+        this.accountSyncOverviewLoaded = false;
+        this.accountSyncOverview = null;
+        void this.render();
+      }));
       this.actionMap.set("account:signin", () => Router.navigate("authQrSignIn"));
       this.actionMap.set("account:signout", () => {
         this.openOptionDialog({
@@ -69,6 +76,15 @@ export function createSettingsScreenMethods04() {
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "account"))}
           <div class="settings-group-card settings-group-card-fill settings-account-card">
             <div class="settings-account-list">
+            ${signedIn ? `
+              <h3>Profile &amp; Sync</h3>
+              ${this.renderAccountActionButton({
+                focusKey: "account:profileSettings",
+                icon: "key",
+                title: "Profile Settings",
+                subtitle: "Edit your name, PIN and profile icon"
+              })}` : ""}
+
               ${
                 loading
                   ? `

@@ -107,6 +107,14 @@ export function createSettingsScreenMethods01() {
           ? this.navIndex
           : SECTION_META.findIndex((section) => section.id === this.activeSection);
       this.contentFocusKey = persistedUiState.contentFocusKey || this.contentFocusKey || null;
+      this.addSource = _params.addSource === true;
+      if (this.addSource) {
+        this.mediaServersView = null;
+        this.activeSection = "contentDiscovery";
+        this.navIndex = null;
+        this.focusZone = "content";
+        this.contentFocusKey = "contentDiscovery:iptv";
+      }
       this.appearanceThemeFocusKey = persistedUiState.appearanceThemeFocusKey || this.appearanceThemeFocusKey || null;
       this.pluginDraft = this.pluginDraft || "";
       this.integrationView = persistedUiState.integrationView || this.integrationView || "hub";
@@ -344,7 +352,11 @@ export function createSettingsScreenMethods01() {
         .join("");
     },
     renderSectionHeader(section) {
-      const copy = translateSectionCopy(section);
+      const copy = translateSectionCopy(
+        section.id === "layout" || section.id === "playback"
+          ? { ...section, labelKey: `${section.id}_title`, subtitleKey: `${section.id}_subtitle` }
+          : section
+      );
       return `
           <header class="settings-content-header">
             <h1 class="settings-title">${escapeHtml(copy.label)}</h1>

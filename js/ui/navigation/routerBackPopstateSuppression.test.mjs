@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { startSidebarExitTransition } from "./sidebarExitTransition.js";
 
 const stripModule = (source) =>
   source
@@ -19,6 +20,7 @@ const [methods01Source, methods02Source, methods03Source] = await Promise.all(
 
 function loadFactory(source, factoryName, internals, globals = {}) {
   const sandbox = {
+    startSidebarExitTransition,
     internals,
     console,
     Date,
@@ -189,6 +191,7 @@ async function createRouterHarness({
       supportersContributors: makeScreen(),
       authQrSignIn: makeScreen(),
       detail: makeScreen(),
+      stream: makeScreen(),
       player: makeScreen()
     },
     ...loadFactory(methods01Source, "createRouterMethods01", internals, globals)(),
@@ -523,4 +526,64 @@ test("resuming a pending history return without a traversal keeps the stack entr
     resumeSeconds: 120
   });
   assert.equal(router.routes.detail.mountCalls.at(-1).params.playerTitle, undefined);
+});
+
+test("auto-play drops the source entry so Back from the player restores the origin directly", async () => {
+  const { router, history } = await createRouterHarness({ historyOptions: { mode: "sync" } });
+
+  await router.navigate("home", {});
+  await router.navigate("detail", { itemId: "tt1", itemType: "movie" });
+  await router.navigate("stream", { itemId: "tt1", itemType: "movie", videoId: "tt1" });
+  await router.navigate(
+    "player",
+    { itemId: "tt1", itemType: "movie", returnToStreamOnBack: false, autoPlayNav: true },
+    { dropCurrentRoute: true, replaceHistory: true }
+  );
+
+  assert.deepEqual(
+    router.stack.map((entry) => entry.route),
+    ["home", "detail"]
+  );
+  assert.deepEqual(
+    history.entries.map((entry) => entry.route),
+    ["home", "detail", "player"]
+  );
+  assert.equal(history.state.previousRoute, "detail");
+
+  assert.equal(router.popToExistingRoute("detail", { itemId: "tt1", itemType: "movie" }), true);
+  assert.equal(router.current, "detail");
+  assert.equal(history.index, 1);
+  assert.deepEqual(
+    router.stack.map((entry) => entry.route),
+    ["home"]
+  );
+});
+
+test("the source list reopened after a playback error replaces the failed player entry", async () => {
+  const { router, history } = await createRouterHarness({ historyOptions: { mode: "sync" } });
+
+  await router.navigate("home", {});
+  await router.navigate("detail", { itemId: "tt1", itemType: "movie" });
+  await router.navigate("stream", { itemId: "tt1", itemType: "movie", videoId: "tt1" });
+  await router.navigate(
+    "player",
+    { itemId: "tt1", itemType: "movie", returnToStreamOnBack: false, autoPlayNav: true },
+    { dropCurrentRoute: true, replaceHistory: true }
+  );
+  await router.navigate(
+    "stream",
+    { itemId: "tt1", itemType: "movie", videoId: "tt1", manualSelection: true },
+    { skipStackPush: true, replaceHistory: true, isBackNavigation: true, dropCurrentRoute: true }
+  );
+
+  assert.deepEqual(
+    history.entries.map((entry) => entry.route),
+    ["home", "detail", "stream"]
+  );
+  assert.equal(history.state.previousRoute, "detail");
+  assert.equal(history.state.params.manualSelection, true);
+
+  assert.equal(router.popToExistingRoute("detail", { itemId: "tt1", itemType: "movie" }), true);
+  assert.equal(router.current, "detail");
+  assert.equal(history.index, 1);
 });

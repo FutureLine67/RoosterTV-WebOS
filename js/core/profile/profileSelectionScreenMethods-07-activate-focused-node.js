@@ -1,6 +1,9 @@
 import * as internals from "./profileSelectionScreen.js";
 import { ProfileSettingsSyncService } from "./profileSettingsSyncService.js";
 
+// shortcut: fixed 3 s wait, measured pull is ~1 s on a healthy server; tune if it is often slower.
+const PROFILE_SETTINGS_PULL_WAIT_MS = 3000;
+
 export function createProfileSelectionScreenMethods07() {
   const {
     Router,
@@ -172,9 +175,35 @@ export function createProfileSelectionScreenMethods07() {
         // results into the newly selected profile's stream screen.
         PluginRuntime.cancelAll();
         await ProfileManager.setActiveProfile(profileId);
+        // A deliberate local profile choice clears the Connect guest gate through
+        // the combined-product bridge. This is never called from remote input.
+        try {
+          if (globalThis.NuvioConnectFullBridge && typeof globalThis.NuvioConnectFullBridge.completeProfileSelection === "function") {
+            void globalThis.NuvioConnectFullBridge.completeProfileSelection(profileId).catch(() => {});
+          } else if (typeof globalThis.NuvioConnectCompleteProfileSelection === "function") {
+            void Promise.resolve(globalThis.NuvioConnectCompleteProfileSelection(profileId)).catch(() => {});
+          }
+        } catch (_) {}
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get("profile") === "select") {
+            url.searchParams.delete("profile");
+            window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+          }
+        } catch (_) {}
+        void import("../library/libraryStatusAutomation.js")
+          .then(({ scheduleLibraryStatusAutomation }) =>
+            scheduleLibraryStatusAutomation(profileId)
+          )
+          .catch(() => {});
         // The account wins at sign-in. Load its settings before Home so an
-        // edit made right after login cannot be pushed over them first.
-        await ProfileSettingsSyncService.pull(profileId).catch(() => false);
+        // edit made right after login cannot be pushed over them first, but
+        // never hold the profile screen on a slow server: past the limit the
+        // pull goes on in the background, as on auto-entry.
+        await Promise.race([
+          ProfileSettingsSyncService.pull(profileId).catch(() => false),
+          new Promise((resolve) => setTimeout(resolve, PROFILE_SETTINGS_PULL_WAIT_MS))
+        ]);
         StartupSyncService.enableProfileScopedSync();
         detailWatchedEnrichmentService.invalidateAllCache();
         await I18n.init();
@@ -189,7 +218,7 @@ export function createProfileSelectionScreenMethods07() {
         });
         await Router.navigate(
           experienceRoute,
-          experienceRoute === "home" ? { forceReload: true } : {},
+          experienceRoute === "home" ? { forceReload: true } : { addSource: experienceRoute === "settings" },
           experienceRoute === "home" ? {} : { replaceHistory: true, skipStackPush: true }
         );
       } catch (error) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { isLiveContinueWatchingItem } from "./liveContinueWatching.js";
 
 const dpadSource = await readFile(
   new URL("./homeScreenMethods-19-handle-home-dpad.js", import.meta.url),
@@ -45,6 +46,7 @@ function buildCombinedHarness({ constants = {}, useManualRaf = false } = {}) {
     clearTimeout,
     requestAnimationFrame: nextRaf,
     cancelAnimationFrame: cancelRaf,
+    isLiveContinueWatchingItem,
     internals: {
       MODERN_HOME_CONSTANTS: {
         smartTvLazyHydrationDebounceMs: 10,
@@ -307,7 +309,9 @@ test("non-animated track scroll events hydrate immediately without waiting for s
   incomingImg.left = 1400;
   screen.bindHomeViewportEvents();
   listeners.get("scroll")({ target: track });
-  await new Promise((r) => setTimeout(r, 15));
+  // Let the scroll event and its queued animation frame complete separately.
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
 
   assert.equal(hydrationRuns, 2);
   assert.equal(incomingImg.src, "https://art/incoming.jpg");
@@ -820,6 +824,7 @@ test("boundHomeViewportScrollHandler avoids rAF/timer churn mid-spring and passe
       return setTimeout(cb, 0);
     },
     cancelAnimationFrame: (id) => clearTimeout(id),
+    isLiveContinueWatchingItem,
     internals: {
       MODERN_HOME_CONSTANTS: {
         smartTvLazyHydrationDebounceMs: 10,

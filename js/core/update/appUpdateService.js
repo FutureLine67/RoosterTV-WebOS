@@ -1,6 +1,6 @@
 import { withRequestTimeout } from "../network/requestTimeout.js";
 
-const LATEST_RELEASE_URL = "https://api.github.com/repos/NuvioMedia/NuvioTVSmart/releases/latest";
+const LATEST_RELEASE_URL = "https://api.github.com/repos/FutureLine67/RoosterTV-WebOS/releases?per_page=30";
 const DEFAULT_TIMEOUT_MS = 8000;
 const DEFAULT_RETRY_DELAY_MS = 2000;
 const DEFAULT_MAX_ATTEMPTS = 2;
@@ -57,20 +57,47 @@ function releaseTag(release) {
 // The release's webOS package, only when GitHub lists a checksum for it.
 export function parseWebosPackage(release, tag) {
   const rawTag = String(tag || "").trim();
-  const names = new Set([`NuvioTV-webOS-${normalizeAppVersion(tag)}.ipk`]);
-  // Release tags are usually bare (1.5.4), but accept a v-prefixed tag too:
-  // the release workflow names the asset from the tag as published.
-  if (rawTag) {
-    names.add(`NuvioTV-webOS-${rawTag}.ipk`);
-  }
+  if (!/^v?\d+\.\d+\.\d+$/.test(rawTag)) return null;
+  const name = `cc.nolanslab.roostertv.webos_${normalizeAppVersion(rawTag)}_all.ipk`;
+  const url = `https://github.com/FutureLine67/RoosterTV-WebOS/releases/download/${rawTag}/${name}`;
+  const assets = Array.isArray(release?.assets) ? release.assets : [];
+  const asset = assets.find((item) => item?.name === name && item.browser_download_url === url);
+  const digest = String(asset?.digest || "").match(/^sha256:([0-9a-f]{64})$/i);
+  if (!digest) return null;
+  return { url, sha256: digest[1].toLowerCase() };
+}
+
+// The release's unsigned Tizen WGT: Tizen self-update reads its files with
+// HTTP Range requests and checks each one against the update.json inside it.
+export function parseTizenPackage(release, tag) {
+  const names = new Set([
+    `NuvioTV-Tizen-${normalizeAppVersion(tag)}.wgt`,
+    `NuvioTV-Tizen-${String(tag || "").trim()}.wgt`
+  ]);
   const assets = Array.isArray(release?.assets) ? release.assets : [];
   const asset = assets.find((item) => names.has(item?.name));
-  const url = String(asset?.browser_download_url || "");
-  const digest = String(asset?.digest || "").match(/^sha256:([0-9a-f]{64})$/i);
-  if (!digest || !/^https:\/\/github\.com\/NuvioMedia\//i.test(url)) {
-    return null;
+  if (!asset || !/^v?\d+\.\d+\.\d+$/i.test(tag)) return null;
+  const base = "https://github.com/NuvioMedia/NuvioTVSmart/releases/download/" + tag + "/";
+  function verifiedAsset(item, limit) {
+    const size = Number(item?.size);
+    const digest = /^sha256:([a-f0-9]{64})$/i.exec(item?.digest || "");
+    if (
+      !digest ||
+      !Number.isSafeInteger(size) ||
+      size <= 0 ||
+      size > limit ||
+      item.browser_download_url !== base + item.name
+    )
+      return null;
+    return { url: item.browser_download_url, size, sha256: digest[1].toLowerCase() };
   }
-  return { url, sha256: digest[1].toLowerCase() };
+  const wgt = verifiedAsset(asset, 64 * 1024 * 1024);
+  if (!wgt) return null;
+  const manifest = verifiedAsset(
+    assets.find((item) => item.name === asset.name + ".json"),
+    256 * 1024
+  );
+  return { ...wgt, manifest };
 }
 
 export function parseLatestRelease(release) {
@@ -88,7 +115,8 @@ export function parseLatestRelease(release) {
     title: String(release.name || tag).trim() || tag,
     notes: String(release.body || "").trim(),
     releaseUrl: String(release.html_url || "").trim() || null,
-    webosPackage: parseWebosPackage(release, tag)
+    webosPackage: parseWebosPackage(release, tag),
+    tizenPackage: parseTizenPackage(release, tag)
   };
 }
 
@@ -118,11 +146,18 @@ export async function getLatestAppUpdate({
         throw error;
       }
 
-      const release = parseLatestRelease(await response.json());
-      if (!release || !isRemoteAppVersionNewer(release.tag, currentVersion)) {
-        return null;
+      // RoosterTV can publish previews or metadata-only releases between stable IPKs.
+      // Keep the stable channel and require a verified package for this application.
+      const releases = await response.json();
+      if (!Array.isArray(releases)) return null;
+      let latest = null;
+      for (const item of releases) {
+        const release = parseLatestRelease(item);
+        if (release?.webosPackage && isRemoteAppVersionNewer(release.tag, latest?.tag || currentVersion)) {
+          latest = release;
+        }
       }
-      return release;
+      return latest;
     },
     Math.max(1, Number(timeoutMs) || DEFAULT_TIMEOUT_MS)
   );

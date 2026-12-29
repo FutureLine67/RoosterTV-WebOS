@@ -1,4 +1,15 @@
 const connectedPlayback = new Set();
+let startedPlayback;
+
+export function markLanPlaybackStarted(params, playToken) {
+    if (!params?.lanConnectItemId) return;
+    startedPlayback = { itemId: params.lanConnectItemId, videoId: params.videoId, playToken };
+}
+
+export function hasLanPlaybackStarted(params, playToken) {
+    return Boolean(params?.lanConnectItemId && startedPlayback?.itemId === params.lanConnectItemId &&
+        startedPlayback.videoId === params.videoId && startedPlayback.playToken === playToken);
+}
 
 export function markLanPlaybackConnected(itemId, connected) {
     if (!itemId) return;

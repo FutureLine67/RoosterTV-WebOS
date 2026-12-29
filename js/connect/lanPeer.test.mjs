@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canAutoplayLanPlayback, markLanPlaybackConnected } from "./lanPlayback.js";
+import { canAutoplayLanPlayback, hasLanPlaybackStarted, markLanPlaybackConnected, markLanPlaybackStarted } from "./lanPlayback.js";
 import { localPairingDescription } from "./lanPeer.js";
 import { serveApprovedLanChannel } from "./lanCommands.js";
 
@@ -47,4 +47,16 @@ test("disconnect disarms only the associated LAN playback", () => {
     } finally {
         markLanPlaybackConnected("second", false);
     }
+});
+test("first-frame confirmation belongs to the current LAN episode and playback attempt", () => {
+    const episode = { lanConnectItemId: "handoff", videoId: "series:1:1" };
+    const successor = { ...episode, videoId: "series:1:2" };
+    assert.equal(hasLanPlaybackStarted(episode, 8), false);
+    markLanPlaybackStarted(episode, 8);
+    assert.equal(hasLanPlaybackStarted(episode, 8), true);
+    assert.equal(hasLanPlaybackStarted(episode, 9), false);
+    assert.equal(hasLanPlaybackStarted(successor, 8), false);
+    markLanPlaybackStarted(successor, 9);
+    assert.equal(hasLanPlaybackStarted(successor, 9), true);
+    assert.equal(hasLanPlaybackStarted(episode, 8), false);
 });

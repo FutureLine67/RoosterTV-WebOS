@@ -109,6 +109,16 @@ export function createFetchTransport(win, options = {}) {
 }
 
 export function createConnectTransport(win, options = {}) {
+  if (win && win.__NUVIO_CONNECT_LAN_ONLY__ === true) {
+    return {
+      kind: "lan-only",
+      request() {
+        const result = Promise.reject(new Error("Rooster TV Connect uses the local network."));
+        result.abort = () => {};
+        return result;
+      }
+    };
+  }
   if (win && typeof win.fetch === "function" && typeof win.AbortController === "function") {
     return createFetchTransport(win, options);
   }

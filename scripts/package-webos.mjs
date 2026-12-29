@@ -241,6 +241,7 @@ async function stageApp(resolution) {
     buildWebOsConnectIndexHtml({
       product,
       appTitle: identity.title,
+      lanOnly: process.env.ROOSTERTV_CONNECT_LAN_ONLY === "true",
       webOsScriptPath,
       pluginServiceId: product === PRODUCT_CONNECT ? "" : webOsPluginServiceId
     }),

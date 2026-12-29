@@ -484,7 +484,10 @@ async function stagePackage({
     ),
     writeFile(
       path.join(stagingDir, "main.js"),
-      buildTizenConnectMainJs({ product, packageId, includeEngineFsService, includePluginService }),
+      buildTizenConnectMainJs({
+        product, packageId, includeEngineFsService, includePluginService,
+        lanOnly: process.env.ROOSTERTV_CONNECT_LAN_ONLY === "true"
+      }),
       "utf8"
     ),
     writeFile(

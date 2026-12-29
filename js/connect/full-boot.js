@@ -37,6 +37,9 @@ function ensureStylesheet(doc, href, id) {
 async function completeProfileSelection(win, profileId) {
   const numeric = Number(profileId);
   const safeProfileId = Number.isFinite(numeric) && numeric > 0 ? Math.trunc(numeric) : null;
+  if (win.__NUVIO_CONNECT_LAN_ONLY__ === true) {
+    return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
+  }
   const existing = win.NuvioConnect && win.NuvioConnect.receiver;
   if (existing && typeof existing.completeLocalProfileSelection === "function") {
     return existing.completeLocalProfileSelection(safeProfileId);

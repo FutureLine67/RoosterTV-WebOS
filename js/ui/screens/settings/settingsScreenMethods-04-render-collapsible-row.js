@@ -47,6 +47,8 @@ export function createSettingsScreenMethods04() {
         void this.render();
       }));
       this.actionMap.set("account:signin", () => Router.navigate("authQrSignIn"));
+      this.actionMap.set("account:lanConnect", () => import("../../../connect/lanPairingPanel.js")
+        .then(({ openLanPairingPanel }) => openLanPairingPanel()));
       this.actionMap.set("account:signout", () => {
         this.openOptionDialog({
           title: t("account_sign_out_confirm_title", {}, "Sign out?"),
@@ -76,6 +78,12 @@ export function createSettingsScreenMethods04() {
           ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "account"))}
           <div class="settings-group-card settings-group-card-fill settings-account-card">
             <div class="settings-account-list">
+            ${this.renderAccountActionButton({
+              focusKey: "account:lanConnect",
+              icon: "tv",
+              title: "Local Connect preview",
+              subtitle: "Pair a controller on this network"
+            })}
             ${signedIn ? `
               <h3>Profile &amp; Sync</h3>
               ${this.renderAccountActionButton({

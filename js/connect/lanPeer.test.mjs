@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { localPairingDescription } from "./lanPeer.js";
+import { serveApprovedLanChannel } from "./lanCommands.js";
+
+test("out-of-band pairing keeps only local host candidates", () => {
+    const sdp = [
+        "v=0",
+        "a=candidate:1 1 udp 100 192.168.4.50 40000 typ host",
+        "a=candidate:2 1 udp 100 203.0.113.1 40000 typ host",
+        "a=candidate:3 1 udp 100 192.168.4.51 40000 typ relay",
+        ""
+    ].join("\r\n");
+    const result = localPairingDescription({ type: "offer", sdp }, "offer");
+    assert.match(result.sdp, /192\.168\.4\.50/);
+    assert.doesNotMatch(result.sdp, /203\.0\.113\.1|typ relay/);
+    assert.throws(() => localPairingDescription({ type: "offer", sdp: result.sdp.replace("192.168.4.50", "8.8.8.8") }, "offer"));
+});
+
+test("an approved channel closes on a replay and does not apply it", async () => {
+    const channel = new EventTarget();
+    let applied = 0;
+    let closed = 0;
+    let reply;
+    channel.close = () => { closed++; };
+    channel.send = value => { reply = JSON.parse(value); };
+    serveApprovedLanChannel(channel, { apply: () => { applied++; return { status: "applied" }; } });
+    const data = JSON.stringify({ v: 1, seq: 1, requestId: "seek", type: "seekTo", body: { positionMs: 2000 } });
+    channel.dispatchEvent(new MessageEvent("message", { data }));
+    await Promise.resolve();
+    assert.equal(reply.body.status, "applied");
+    channel.dispatchEvent(new MessageEvent("message", { data }));
+    assert.equal(applied, 1);
+    assert.equal(closed, 1);
+});

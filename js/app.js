@@ -71,6 +71,8 @@ import { resolveExperienceRoute } from "./core/profile/experienceModeRouting.js"
 import { PluginRuntime } from "./core/player/pluginRuntime.js";
 import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
 import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
+import { serveApprovedLanChannel } from "./connect/lanCommands.js";
+import { createLanPlaybackCommands } from "./connect/lanPlayback.js";
 import {
   buildConnectPlayerRouteParams,
   consumePendingConnectPlayback,
@@ -696,6 +698,51 @@ async function openConnectPlaybackRoute(request) {
   }
 }
 
+function attachApprovedLanPlayer(channel, approveReplacement) {
+  let active = null;
+  const snapshot = () => {
+    if (Router.getCurrent() !== "player") return null;
+    const params = Router.currentParams || {};
+    if (params.connectPlayback) return { sessionId: "legacy", itemId: "occupied", state: "unavailable" };
+    const identity = active && params.lanConnectItemId === active.itemId
+      ? active : { sessionId: "local", itemId: String(params.videoId || params.itemId || "player") };
+    const playing = PlayerController.isPlaying === true;
+    const seconds = Number(PlayerController.getCurrentTimeSeconds?.());
+    return {
+      ...identity,
+      live: PlayerController.currentPlaybackIsLive === true,
+      state: playing ? "playing" : "paused",
+      positionMs: Number.isFinite(seconds) ? Math.max(0, Math.round(seconds * 1000)) : 0,
+      firstFrame: playing && seconds > 0
+    };
+  };
+  return serveApprovedLanChannel(channel, {
+    apply: createLanPlaybackCommands({
+      snapshot,
+      approveReplacement: title => Router.currentParams?.connectPlayback ? false : approveReplacement(title),
+      async open(params) {
+        const next = { sessionId: "lan-" + crypto.randomUUID(), itemId: crypto.randomUUID() };
+        await Router.navigate("player", { ...params, lanConnectItemId: next.itemId });
+        active = next;
+        return { status: "opening", ...next };
+      },
+      async applyControl(type, body) {
+        if (Router.currentParams?.connectPlayback) return { status: "rejected" };
+        if (type === "setPaused") {
+          if (body.paused) PlayerController.pause();
+          else if (PlayerController.resume() === false) return { status: "rejected" };
+        } else if (type === "seekTo") {
+          if (PlayerController.seekToSeconds(body.positionMs / 1000) === false) return { status: "rejected" };
+        } else if (type === "stop") {
+          PlayerController.stop();
+          await Router.navigate("home");
+        }
+        return { status: "applied" };
+      }
+    })
+  });
+}
+
 async function openPendingConnectPlaybackRoute() {
   const request = consumePendingConnectPlayback();
   if (!request) return false;
@@ -1022,6 +1069,7 @@ function setupPluginServiceLifecycle() {
 async function bootstrapApp() {
   installConnectFullBridge(globalThis);
   installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
+  globalThis.NuvioLanConnectPlayer = { attachApprovedChannel: attachApprovedLanPlayer };
   if (isConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
     // No Connect playback request: never show the full app in Connect-only.
     returnToConnectEntry();

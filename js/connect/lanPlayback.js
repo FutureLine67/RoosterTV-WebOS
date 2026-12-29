@@ -1,3 +1,15 @@
+const connectedPlayback = new Set();
+
+export function markLanPlaybackConnected(itemId, connected) {
+    if (!itemId) return;
+    if (connected) connectedPlayback.add(itemId);
+    else connectedPlayback.delete(itemId);
+}
+
+export function canAutoplayLanPlayback(itemId) {
+    return !itemId || connectedPlayback.has(itemId);
+}
+
 function label(value, max = 256) {
     return typeof value === "string" && value.length <= max && !/[\u0000-\u001f\u007f]/.test(value)
         ? value.trim() : "";

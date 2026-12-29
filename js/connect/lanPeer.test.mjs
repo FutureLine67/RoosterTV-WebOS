@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { canAutoplayLanPlayback, markLanPlaybackConnected } from "./lanPlayback.js";
 import { localPairingDescription } from "./lanPeer.js";
 import { serveApprovedLanChannel } from "./lanCommands.js";
 
@@ -32,4 +33,18 @@ test("an approved channel closes on a replay and does not apply it", async () =>
     channel.dispatchEvent(new MessageEvent("message", { data }));
     assert.equal(applied, 1);
     assert.equal(closed, 1);
+});
+
+test("disconnect disarms only the associated LAN playback", () => {
+    assert.equal(canAutoplayLanPlayback(undefined), true);
+    assert.equal(canAutoplayLanPlayback("first"), false);
+    markLanPlaybackConnected("first", true);
+    markLanPlaybackConnected("second", true);
+    markLanPlaybackConnected("first", false);
+    try {
+        assert.equal(canAutoplayLanPlayback("first"), false);
+        assert.equal(canAutoplayLanPlayback("second"), true);
+    } finally {
+        markLanPlaybackConnected("second", false);
+    }
 });

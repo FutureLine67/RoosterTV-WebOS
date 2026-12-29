@@ -3,6 +3,7 @@ import { scraperIdFromPluginBingeGroup } from "../../../core/streams/pluginBinge
 import { USENET_GROUP_NAME } from "../../../core/usenet/builtInUsenetService.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
+import { canAutoplayLanPlayback } from "../../../connect/lanPlayback.js";
 
 export function createPlayerScreenMethods23() {
   const {
@@ -24,6 +25,7 @@ export function createPlayerScreenMethods23() {
 
   return {
     maybeAutoplayNextEpisode() {
+      if (!canAutoplayLanPlayback(this.params?.lanConnectItemId)) return false;
       const isAvPlayPlayback = typeof PlayerController.isUsingAvPlay === "function" && PlayerController.isUsingAvPlay();
       const isVideoPaused = !isAvPlayPlayback && Boolean(PlayerController.video?.paused);
       // Android: a dismissed card keeps auto-play off until the episode really ends.

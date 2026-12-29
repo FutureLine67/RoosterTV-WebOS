@@ -72,7 +72,7 @@ import { PluginRuntime } from "./core/player/pluginRuntime.js";
 import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
 import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
 import { serveApprovedLanChannel } from "./connect/lanCommands.js";
-import { createLanPlaybackCommands } from "./connect/lanPlayback.js";
+import { createLanPlaybackCommands, markLanPlaybackConnected } from "./connect/lanPlayback.js";
 import {
   buildConnectPlayerRouteParams,
   consumePendingConnectPlayback,
@@ -705,25 +705,31 @@ function attachApprovedLanPlayer(channel, approveReplacement) {
     const params = Router.currentParams || {};
     if (params.connectPlayback) return { sessionId: "legacy", itemId: "occupied", state: "unavailable" };
     const identity = active && params.lanConnectItemId === active.itemId
-      ? active : { sessionId: "local", itemId: String(params.videoId || params.itemId || "player") };
+      ? { ...active, itemId: params.videoId === active.videoId ? active.itemId : String(params.videoId) }
+      : { sessionId: "local", itemId: String(params.videoId || params.itemId || "player") };
     const playing = PlayerController.isPlaying === true;
     const seconds = Number(PlayerController.getCurrentTimeSeconds?.());
+    const duration = Number(PlayerController.getDurationSeconds?.());
     return {
       ...identity,
       live: PlayerController.currentPlaybackIsLive === true,
       state: playing ? "playing" : "paused",
       positionMs: Number.isFinite(seconds) ? Math.max(0, Math.round(seconds * 1000)) : 0,
+      durationMs: Number.isFinite(duration) && duration > 0 ? Math.round(duration * 1000) : null,
       firstFrame: playing && seconds > 0
     };
   };
   return serveApprovedLanChannel(channel, {
+    disconnect: () => markLanPlaybackConnected(active?.itemId, false),
     apply: createLanPlaybackCommands({
       snapshot,
       approveReplacement: title => Router.currentParams?.connectPlayback ? false : approveReplacement(title),
       async open(params) {
         const next = { sessionId: "lan-" + crypto.randomUUID(), itemId: crypto.randomUUID() };
+        markLanPlaybackConnected(active?.itemId, false);
+        active = { ...next, videoId: params.videoId };
+        markLanPlaybackConnected(next.itemId, true);
         await Router.navigate("player", { ...params, lanConnectItemId: next.itemId });
-        active = next;
         return { status: "opening", ...next };
       },
       async applyControl(type, body) {
@@ -734,6 +740,7 @@ function attachApprovedLanPlayer(channel, approveReplacement) {
         } else if (type === "seekTo") {
           if (PlayerController.seekToSeconds(body.positionMs / 1000) === false) return { status: "rejected" };
         } else if (type === "stop") {
+          markLanPlaybackConnected(active?.itemId, false);
           PlayerController.stop();
           await Router.navigate("home");
         }

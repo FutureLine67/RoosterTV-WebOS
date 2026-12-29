@@ -2,6 +2,7 @@ import { syncHtmlSubtitleClearance } from "./subtitleOverlayClearance.js";
 import { ensureSubtitleFontFace } from "../../../core/player/subtitleFonts.js";
 /* eslint-disable no-unused-vars */
 import * as internals from "./playerScreenContext.js";
+import { canAutoplayLanPlayback } from "../../../connect/lanPlayback.js";
 
 export function createPlayerScreenMethods24() {
   const {
@@ -77,6 +78,9 @@ export function createPlayerScreenMethods24() {
       return true;
     },
     async playNextEpisode({ userInitiated = false } = {}) {
+      const lanConnectItemId = this.params?.lanConnectItemId;
+      const canProceed = () => userInitiated || canAutoplayLanPlayback(lanConnectItemId);
+      if (!canProceed()) return false;
       if (this.isPartyControlLocked?.()) {
         if (userInitiated) this.partyBlocksControl();
         return false;
@@ -98,6 +102,12 @@ export function createPlayerScreenMethods24() {
       const launchToken = Number(this.nextEpisodeLaunchToken || 0) + 1;
       this.nextEpisodeLaunchToken = launchToken;
       this.nextEpisodeLaunching = true;
+      const launchAllowed = () => {
+        if (!this.isNextEpisodeLaunchActive(launchToken)) return false;
+        if (canProceed()) return true;
+        this.cancelNextEpisodeLaunch();
+        return false;
+      };
       this.nextEpisodeCardTriggered = true;
       this.nextEpisodeCardSearching = true;
       this.nextEpisodeCardSourceName = "";
@@ -115,7 +125,7 @@ export function createPlayerScreenMethods24() {
 
       try {
         const resolution = await this.resolveNextEpisodeStreamByAutoPlayPolicy(nextEpisode, itemType, settings);
-        if (!this.isNextEpisodeLaunchActive(launchToken)) {
+        if (!launchAllowed()) {
           return false;
         }
         const streamItems = Array.isArray(resolution.streamItems) ? resolution.streamItems : [];
@@ -137,7 +147,7 @@ export function createPlayerScreenMethods24() {
         }
         const bestStreamCandidate = selectedStream;
         const bestStream = streamDirectPlaybackUrl(bestStreamCandidate) || null;
-        if (!(await this.runNextEpisodeCountdown(launchToken, bestStreamCandidate))) {
+        if (!(await this.runNextEpisodeCountdown(launchToken, bestStreamCandidate)) || !launchAllowed()) {
           return false;
         }
         const nextEpisodeIndex = this.episodes.findIndex((episode) => String(episode?.id || "") === String(nextEpisode.videoId || ""));
@@ -149,7 +159,7 @@ export function createPlayerScreenMethods24() {
         this.setControlsVisible(false);
         this.renderNextEpisodeCard();
         await PlayerController.flushCurrentProgress({ allowCloudSync: false });
-        if (!this.isNextEpisodeLaunchActive(launchToken)) {
+        if (!launchAllowed()) {
           return false;
         }
         void PlayerController.pushProgressIfDue?.(true);
@@ -161,6 +171,7 @@ export function createPlayerScreenMethods24() {
           "player",
           {
             streamUrl: bestStream,
+            lanConnectItemId,
             itemId: this.params?.itemId,
             itemType,
             imdbId: this.params?.imdbId || null,
@@ -200,7 +211,7 @@ export function createPlayerScreenMethods24() {
         );
         return true;
       } catch (error) {
-        if (!this.isNextEpisodeLaunchActive(launchToken)) {
+        if (!launchAllowed()) {
           return false;
         }
         console.warn("Next episode play failed", error);

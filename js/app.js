@@ -766,10 +766,9 @@ async function openPendingConnectPlaybackRoute() {
   return false;
 }
 
-// Connect-only builds hide the full app UI. The full app code is in the
-// package only so Connect playback can use its player.
-function isConnectOnlyProduct() {
-  return typeof globalThis !== "undefined" && globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect";
+// The legacy Connect-only receiver opens the full player only for a handoff.
+function isLegacyConnectOnlyProduct() {
+  return globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect" && globalThis.__NUVIO_CONNECT_LAN_ONLY__ !== true;
 }
 
 function returnToConnectEntry() {
@@ -1084,7 +1083,7 @@ async function bootstrapApp() {
   installConnectFullBridge(globalThis);
   installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
   globalThis.NuvioLanConnectPlayer = { attachApprovedChannel: attachApprovedLanPlayer };
-  if (isConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
+  if (isLegacyConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
     // No Connect playback request: never show the full app in Connect-only.
     returnToConnectEntry();
     return;
@@ -1171,7 +1170,7 @@ async function bootstrapApp() {
   markBootStage("Restoring session");
   if (await openPendingConnectPlaybackRoute()) {
     markBootStage("Opening Connect playback");
-  } else if (isConnectOnlyProduct()) {
+  } else if (isLegacyConnectOnlyProduct()) {
     // Connect playback failed to open. Never leave the viewer in the full app.
     returnToConnectEntry();
     return;

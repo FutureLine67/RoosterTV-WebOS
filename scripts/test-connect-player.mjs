@@ -403,12 +403,11 @@ test("wiring: both products use the Nuvio player and connect-only hides the full
   assert.match(fullBoot, /export function startConnectPlayback/);
   assert.match(fullBoot, /NuvioConnectFullBoot = \{ start: startFullApp, startConnectPlayback \}/);
   assert.match(fullBoot, /options\.connectPlayback !== true/);
-  assert.match(fullBoot, /if \(product !== "full" && options\.connectPlayback !== true\) return false;/);
   const app = await readFile(path.join(rootDir, "js/app.js"), "utf8");
   assert.match(app, /installConnectPlayerHost\(globalThis/);
   assert.match(app, /openPendingConnectPlaybackRoute/);
   assert.match(app, /if \(connectPlaybackRouteActive\) return;/);
-  assert.match(app, /isConnectOnlyProduct\(\) && !hasConnectPlaybackWork\(globalThis\)/);
+  assert.match(app, /isLegacyConnectOnlyProduct\(\) && !hasConnectPlaybackWork\(globalThis\)/);
   assert.match(app, /returnToConnectEntry\(\)/);
   const mount = await readFile(path.join(rootDir, "js/ui/screens/player/playerScreenMethods-01-mount.js"), "utf8");
   assert.match(mount, /registerConnectPlayerScreen\(this\)/);
@@ -423,4 +422,16 @@ test("startConnectPlayback opens the player for both products and startFullApp s
   const source = await readFile(path.join(rootDir, "js/connect/full-boot.js"), "utf8");
   const playbackBlock = source.slice(source.indexOf("export function startConnectPlayback"));
   assert.doesNotMatch(playbackBlock, /__NUVIO_CONNECT_PRODUCT__/);
+
+  const appended = [];
+  const body = { appendChild(node) { appended.push(node); } };
+  const doc = { body, head: body, createElement: tag => ({ tag }), getElementById: () => null };
+  const win = { document: doc, __NUVIO_CONNECT_PRODUCT__: "connect" };
+  assert.equal(fullBoot.startFullApp({ win, doc }), false);
+  win.__NUVIO_CONNECT_LAN_ONLY__ = true;
+  assert.equal(fullBoot.startFullApp({ win, doc }), true);
+  appended.find(node => node.src === "core-js.bundle.js").onload();
+  appended.find(node => node.src === "nuvio.env.js").onload();
+  assert.ok(appended.some(node => node.src === "app.bundle.js"));
+  assert.ok(!appended.some(node => node.id === "nv-return-connect"));
 });

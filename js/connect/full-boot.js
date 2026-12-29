@@ -4,10 +4,7 @@ import { createConnectTransport } from "./transport.js";
 import { createConnectClient } from "./client.js";
 import { resolveConnectApiBase } from "./constants.js";
 
-// Explicit full-app bootstrap for Connect + Full packages.
-// This tiny script is loaded only when the viewer chooses "Open full Rooster TV"
-// or when this run was started with ?mode=full. Connect-only packages never
-// contain it.
+// Start the ordinary player and account flow for explicit Full entry or LAN Connect.
 
 function loadScript(doc, win, src, onload, onerror) {
   const script = doc.createElement("script");
@@ -101,9 +98,9 @@ export function startFullApp(options = {}) {
   const doc = options.doc || (win && win.document);
   if (!win || !doc) return false;
   const product = win.__NUVIO_CONNECT_PRODUCT__ === "connect" ? "connect" : "full";
-  // Connect-only packages hide the full app UI, but the Connect player boot
-  // (options.connectPlayback) may still open the full app player.
-  if (product !== "full" && options.connectPlayback !== true) return false;
+  const lanOnly = win.__NUVIO_CONNECT_LAN_ONLY__ === true;
+  // Legacy Connect-only editions open the player only for a handoff.
+  if (product !== "full" && !lanOnly && options.connectPlayback !== true) return false;
   // Fixed in-package return destination; never derived from media data.
   const returnPath = "index.html";
   ensureStylesheet(doc, "css/bundle.css", "nv-full-bundle-css");
@@ -111,7 +108,7 @@ export function startFullApp(options = {}) {
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
   // Connect playback opens the Nuvio player directly and returns to Connect
   // through its own exit path, so the manual button is not added there.
-  if (options.connectPlayback !== true) {
+  if (!lanOnly && options.connectPlayback !== true) {
     const back = doc.createElement("button");
     back.id = "nv-return-connect";
     back.type = "button";
@@ -125,8 +122,7 @@ export function startFullApp(options = {}) {
     (doc.body || doc.documentElement).appendChild(back);
   }
 
-  // Full-app profile selection bridge: used only after local input in the
-  // combined product. Connect-only packages do not contain this script.
+  // Profile selection is still a local action on the TV.
   if (typeof win.NuvioConnectCompleteProfileSelection !== "function") {
     win.NuvioConnectCompleteProfileSelection = (profileId) => completeProfileSelection(win, profileId);
   }

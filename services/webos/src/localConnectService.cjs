@@ -9,6 +9,7 @@ const advertise = require("./localConnectDiscovery.cjs").advertise;
 function registerLocalConnect(service, product) {
     product = product || "LG";
     let receiver;
+    let boundAddress;
     let startup;
     let stopAdvert;
     let command;
@@ -21,6 +22,7 @@ function registerLocalConnect(service, product) {
         stopAdvert = undefined;
         if (receiver) receiver.close();
         receiver = undefined;
+        boundAddress = undefined;
         if (command) command.finish({ status: "unavailable" });
     }
 
@@ -31,12 +33,15 @@ function registerLocalConnect(service, product) {
 
     async function start() {
         if (startup) return startup;
-        if (receiver) return;
         const interfaces = os.networkInterfaces();
-        const address = Object.keys(interfaces).reduce((all, key) => all.concat(interfaces[key]), [])
-            .find((entry) => !entry.internal && privateIPv4(entry.address));
+        const localAddresses = Object.keys(interfaces).reduce((all, key) => all.concat(interfaces[key]), [])
+            .filter((entry) => !entry.internal && privateIPv4(entry.address))
+            .map((entry) => entry.address);
+        if (receiver && localAddresses.indexOf(boundAddress) !== -1) return;
+        if (receiver) stop();
+        const address = localAddresses[0];
         if (!address) throw new Error("No local network address");
-        const pending = createLocalConnectReceiver(address.address, (body) => new Promise((resolve) => {
+        const pending = createLocalConnectReceiver(address, (body) => new Promise((resolve) => {
             const id = ++sequence;
             const timeout = setTimeout(() => finish({ status: "unavailable" }), 8000);
             function finish(result) {
@@ -48,7 +53,8 @@ function registerLocalConnect(service, product) {
         }));
         startup = pending.listen().then(() => {
             receiver = pending;
-            stopAdvert = advertise(address.address, product);
+            boundAddress = address;
+            stopAdvert = advertise(address, product);
             refreshLease();
         }).catch((error) => {
             pending.close();

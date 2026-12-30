@@ -2,7 +2,7 @@ import { createLanPeer } from "./lanPeer.js";
 
 let disconnectActiveController;
 
-function openWebOsGuestPanel(doc, bridge) {
+function openNativeGuestPanel(doc, bridge) {
     const dialog = doc.createElement("dialog");
     dialog.id = "rooster-lan-pairing";
     if (typeof dialog.showModal !== "function") return false;
@@ -18,7 +18,7 @@ function openWebOsGuestPanel(doc, bridge) {
     guest.addEventListener("click", async () => {
         guest.disabled = true;
         try {
-            const { code } = await bridge.requestWebOsGuestCode();
+            const { code } = await bridge.requestNativeGuestCode();
             status.textContent = code;
             guest.textContent = "New guest code";
         } catch (_) {
@@ -29,7 +29,7 @@ function openWebOsGuestPanel(doc, bridge) {
     });
     dialog.querySelector("[data-disconnect]").addEventListener("click", async () => {
         try {
-            await bridge.disconnectWebOsController();
+            await bridge.disconnectNativeController();
             status.textContent = "Controller disconnected.";
         } catch (_) {
             status.textContent = "Could not disconnect the controller.";
@@ -46,7 +46,7 @@ export function openLanPairingPanel(doc = document) {
     if (doc.getElementById("rooster-lan-pairing")) return;
     const bridge = globalThis.NuvioLanConnectPlayer;
     if (!bridge) return;
-    if (bridge.webOsLanConnectAvailable?.() && openWebOsGuestPanel(doc, bridge)) return;
+    if (bridge.nativeLanConnectAvailable?.() && openNativeGuestPanel(doc, bridge)) return;
     const dialog = doc.createElement("dialog");
     dialog.id = "rooster-lan-pairing";
     if (typeof dialog.showModal !== "function") return;

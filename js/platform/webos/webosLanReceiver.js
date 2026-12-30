@@ -22,16 +22,21 @@ export function disconnectWebOsController() {
 }
 
 export function startWebOsLanReceiver(apply) {
-    if (!webOsLanConnectAvailable()) return;
+    if (webOsLanConnectAvailable()) startNativeLanReceiver(apply, request);
+}
+
+export function startNativeLanReceiver(apply, send, onAvailable = () => {}) {
     let lastResult = {};
     let stopped = false;
     globalThis.addEventListener("pagehide", () => { stopped = true; }, { once: true });
 
     async function tick() {
         if (stopped) return;
+        let delay = 500;
         if (!document.hidden) {
             try {
-                const { next } = await request("localConnectPoll", lastResult);
+                const { next } = await send("localConnectPoll", lastResult);
+                onAvailable(true);
                 if (next && next.id !== lastResult.id) {
                     let result;
                     try { result = await apply(next.body); }
@@ -41,10 +46,12 @@ export function startWebOsLanReceiver(apply) {
                     lastResult = {};
                 }
             } catch (_) {
+                onAvailable(false);
                 lastResult = {};
+                delay = 3000;
             }
         }
-        if (!stopped) setTimeout(tick, 500);
+        if (!stopped) setTimeout(tick, delay);
     }
 
     void tick();

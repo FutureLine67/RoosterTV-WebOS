@@ -22,10 +22,10 @@ function record(name, type, flush, data) {
     return Buffer.concat([dnsName(name), meta, data]);
 }
 
-function advertisement(address) {
+function advertisement(address, product) {
     const suffix = address.replace(/\./g, "-");
-    const instance = "RoosterTV LG " + suffix + "." + service;
-    const host = "roostertv-lg-" + suffix + ".local";
+    const instance = "RoosterTV " + product + " " + suffix + "." + service;
+    const host = "roostertv-" + product.toLowerCase() + "-" + suffix + ".local";
     const srv = Buffer.alloc(6);
     srv.writeUInt16BE(47654, 4);
     const txt = Buffer.concat(["v=1", "transport=roku-https-poll", "pairing=guest-code"].map((text) =>
@@ -42,8 +42,8 @@ function advertisement(address) {
     ]);
 }
 
-function advertise(address) {
-    const packet = advertisement(address);
+function advertise(address, product) {
+    const packet = advertisement(address, product);
     const query = dnsName(service);
     const socket = dgram.createSocket({ type: "udp4", reuseAddr: true });
     let interval;

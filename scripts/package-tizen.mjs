@@ -416,6 +416,17 @@ async function stageTizenPluginService() {
       path.join(stagingDir, tizenPluginServiceCaRelativePath)
     )
   ]);
+  await esbuildBuild({
+    entryPoints: [path.join(rootDir, "services/tizen/local-connect-port.cjs")],
+    outfile: path.join(stagingDir, "services/tizen/local-connect-service.cjs"),
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: "es2015",
+    supported: { "default-argument": false, destructuring: false, "rest-argument": false },
+    banner: { js: '"use strict";' },
+    logLevel: "silent"
+  });
 }
 
 async function copyDistFolder(folderName) {

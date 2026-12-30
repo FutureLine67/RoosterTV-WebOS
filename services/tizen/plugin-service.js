@@ -189,6 +189,17 @@ function bindServer(token, pluginHttp) {
   }
 }
 
+var stopConnect = null;
+
+function startLocalConnectPort() {
+  if (stopConnect || typeof tizen === "undefined" || !tizen.messageport) return;
+  try {
+    stopConnect = require("./local-connect-service.cjs").startTrustedPort(tizen.messageport);
+  } catch (_) {
+    // The local Connect port is optional on earlier Tizen service runtimes.
+  }
+}
+
 function start() {
   if (startRequested) {
     diagnostic("onStart ignored", { reason: "start already requested", activePort: activePort });
@@ -196,6 +207,7 @@ function start() {
   }
 
   startRequested = true;
+  startLocalConnectPort();
   activePort = 0;
   var token = ++lifecycleToken;
   diagnostic("onStart", { port: DEFAULT_PORT });
@@ -223,6 +235,7 @@ function start() {
 }
 
 function stop() {
+  if (stopConnect) { stopConnect(); stopConnect = null; }
   if (refreshWatch) {
     refreshWatch.stop();
     refreshWatch = null;

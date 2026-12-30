@@ -1,10 +1,13 @@
 "use strict";
 
 const os = require("os");
-const { createLocalConnectReceiver, privateIPv4 } = require("./localConnect.cjs");
-const { advertise } = require("./localConnectDiscovery.cjs");
+const transport = require("./localConnect.cjs");
+const createLocalConnectReceiver = transport.createLocalConnectReceiver;
+const privateIPv4 = transport.privateIPv4;
+const advertise = require("./localConnectDiscovery.cjs").advertise;
 
-function registerLocalConnect(service) {
+function registerLocalConnect(service, product) {
+    product = product || "LG";
     let receiver;
     let startup;
     let stopAdvert;
@@ -45,7 +48,7 @@ function registerLocalConnect(service) {
         }));
         startup = pending.listen().then(() => {
             receiver = pending;
-            stopAdvert = advertise(address.address);
+            stopAdvert = advertise(address.address, product);
             refreshLease();
         }).catch((error) => {
             pending.close();
@@ -84,6 +87,8 @@ function registerLocalConnect(service) {
         if (command) command.finish({ status: "unavailable" });
         message.respond({ returnValue: true });
     });
+
+    return stop;
 }
 
 module.exports = { registerLocalConnect };

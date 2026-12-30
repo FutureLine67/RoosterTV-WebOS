@@ -9,7 +9,9 @@ const maxBody = 16384;
 
 function privateIPv4(address) {
     if (net.isIP(address) !== 4) return false;
-    const [a, b] = address.split(".").map(Number);
+    const bytes = address.split(".").map(Number);
+    const a = bytes[0];
+    const b = bytes[1];
     return a === 10 || (a === 172 && b >= 16 && b <= 31) ||
         (a === 192 && b === 168) || (a === 169 && b === 254);
 }

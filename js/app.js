@@ -1,4 +1,7 @@
 import {
+  disconnectTizenController, requestTizenGuestCode, startTizenLanReceiver, tizenLanConnectAvailable
+} from "./platform/tizen/tizenLanReceiver.js";
+import {
   disconnectWebOsController, requestWebOsGuestCode, startWebOsLanReceiver, webOsLanConnectAvailable
 } from "./platform/webos/webosLanReceiver.js";
 import "./ui/components/serverWatchedNotice.js";
@@ -1095,9 +1098,9 @@ async function bootstrapApp() {
   installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
   globalThis.NuvioLanConnectPlayer = {
     attachApprovedChannel: attachApprovedLanPlayer,
-    webOsLanConnectAvailable,
-    requestWebOsGuestCode,
-    disconnectWebOsController
+    nativeLanConnectAvailable: () => Platform.isTizen() ? tizenLanConnectAvailable() : webOsLanConnectAvailable(),
+    requestNativeGuestCode: () => Platform.isTizen() ? requestTizenGuestCode() : requestWebOsGuestCode(),
+    disconnectNativeController: () => Platform.isTizen() ? disconnectTizenController() : disconnectWebOsController()
   };
   if (isLegacyConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
     // No Connect playback request: never show the full app in Connect-only.
@@ -1109,10 +1112,10 @@ async function bootstrapApp() {
   appShellRendered = true;
   markBootStage("Initializing TV platform");
   Platform.init();
-  if (Platform.isWebOS() && globalThis.__NUVIO_CONNECT_LAN_ONLY__ === true) {
-    startWebOsLanReceiver(lanPlayerCommands(title =>
-      globalThis.confirm("Replace TV playback with “" + title + "”?")
-    ));
+  if (globalThis.__NUVIO_CONNECT_LAN_ONLY__ === true && (Platform.isWebOS() || Platform.isTizen())) {
+    const apply = lanPlayerCommands(title => globalThis.confirm("Replace TV playback with “" + title + "”?"));
+    if (Platform.isTizen()) startTizenLanReceiver(apply);
+    else startWebOsLanReceiver(apply);
   }
   // On legacy/1 GB webOS the TV treats the app as idle during the first Home
   // bootstrap and freezes the renderer. Start the existing 1 s Ambient Mode

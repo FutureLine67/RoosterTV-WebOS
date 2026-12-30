@@ -2,10 +2,51 @@ import { createLanPeer } from "./lanPeer.js";
 
 let disconnectActiveController;
 
+function openWebOsGuestPanel(doc, bridge) {
+    const dialog = doc.createElement("dialog");
+    dialog.id = "rooster-lan-pairing";
+    if (typeof dialog.showModal !== "function") return false;
+    dialog.innerHTML = `
+      <h2>RoosterTV Connect</h2>
+      <p>Choose this TV from Nearby Devices, then enter the guest code.</p>
+      <p role="status"></p>
+      <button type="button" data-guest>Show guest code</button>
+      <button type="button" data-disconnect>Disconnect controller</button>
+      <button type="button" data-close>Close</button>`;
+    const status = dialog.querySelector("[role=status]");
+    const guest = dialog.querySelector("[data-guest]");
+    guest.addEventListener("click", async () => {
+        guest.disabled = true;
+        try {
+            const { code } = await bridge.requestWebOsGuestCode();
+            status.textContent = code;
+            guest.textContent = "New guest code";
+        } catch (_) {
+            status.textContent = "The local Connect service is unavailable.";
+        } finally {
+            guest.disabled = false;
+        }
+    });
+    dialog.querySelector("[data-disconnect]").addEventListener("click", async () => {
+        try {
+            await bridge.disconnectWebOsController();
+            status.textContent = "Controller disconnected.";
+        } catch (_) {
+            status.textContent = "Could not disconnect the controller.";
+        }
+    });
+    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    doc.body.appendChild(dialog);
+    dialog.showModal();
+    return true;
+}
+
 export function openLanPairingPanel(doc = document) {
     if (doc.getElementById("rooster-lan-pairing")) return;
     const bridge = globalThis.NuvioLanConnectPlayer;
     if (!bridge) return;
+    if (bridge.webOsLanConnectAvailable?.() && openWebOsGuestPanel(doc, bridge)) return;
     const dialog = doc.createElement("dialog");
     dialog.id = "rooster-lan-pairing";
     if (typeof dialog.showModal !== "function") return;

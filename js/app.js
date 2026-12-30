@@ -1,3 +1,6 @@
+import {
+  disconnectWebOsController, requestWebOsGuestCode, startWebOsLanReceiver, webOsLanConnectAvailable
+} from "./platform/webos/webosLanReceiver.js";
 import "./ui/components/serverWatchedNotice.js";
 import { MediaServerSyncService } from "./core/profile/mediaServerSyncService.js";
 import { installCustomPosterFallback } from "./core/poster/customPoster.js";
@@ -700,7 +703,7 @@ async function openConnectPlaybackRoute(request) {
 
 let activeLanPlayback = null;
 
-function attachApprovedLanPlayer(channel, approveReplacement) {
+function lanPlayerCommands(approveReplacement) {
   const snapshot = () => {
     if (Router.getCurrent() !== "player") return null;
     const params = Router.currentParams || {};
@@ -727,8 +730,7 @@ function attachApprovedLanPlayer(channel, approveReplacement) {
         : playing && seconds > 0
     };
   };
-  return serveApprovedLanChannel(channel, {
-    apply: createLanPlaybackCommands({
+  return createLanPlaybackCommands({
       snapshot,
       approveReplacement: title => Router.currentParams?.connectPlayback ? false : approveReplacement(title),
       async open(params) {
@@ -759,8 +761,11 @@ function attachApprovedLanPlayer(channel, approveReplacement) {
         }
         return { status: "applied" };
       }
-    })
   });
+}
+
+function attachApprovedLanPlayer(channel, approveReplacement) {
+  return serveApprovedLanChannel(channel, { apply: lanPlayerCommands(approveReplacement) });
 }
 
 async function openPendingConnectPlaybackRoute() {
@@ -1088,7 +1093,12 @@ function setupPluginServiceLifecycle() {
 async function bootstrapApp() {
   installConnectFullBridge(globalThis);
   installConnectPlayerHost(globalThis, { openPlayer: openConnectPlaybackRoute });
-  globalThis.NuvioLanConnectPlayer = { attachApprovedChannel: attachApprovedLanPlayer };
+  globalThis.NuvioLanConnectPlayer = {
+    attachApprovedChannel: attachApprovedLanPlayer,
+    webOsLanConnectAvailable,
+    requestWebOsGuestCode,
+    disconnectWebOsController
+  };
   if (isLegacyConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
     // No Connect playback request: never show the full app in Connect-only.
     returnToConnectEntry();
@@ -1099,6 +1109,11 @@ async function bootstrapApp() {
   appShellRendered = true;
   markBootStage("Initializing TV platform");
   Platform.init();
+  if (Platform.isWebOS() && globalThis.__NUVIO_CONNECT_LAN_ONLY__ === true) {
+    startWebOsLanReceiver(lanPlayerCommands(title =>
+      globalThis.confirm("Replace TV playback with “" + title + "”?")
+    ));
+  }
   // On legacy/1 GB webOS the TV treats the app as idle during the first Home
   // bootstrap and freezes the renderer. Start the existing 1 s Ambient Mode
   // tick before the heavy work on those sets; the later call is idempotent.

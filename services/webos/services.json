@@ -7,6 +7,21 @@
       "description": "Starts the local media runtime on demand and exposes health checks",
       "commands": [
         {
+          "name": "localConnectPoll",
+          "description": "Poll authenticated local Connect commands",
+          "public": false
+        },
+        {
+          "name": "localConnectGuestCode",
+          "description": "Create a guest pairing code",
+          "public": false
+        },
+        {
+          "name": "localConnectDisconnect",
+          "description": "Disconnect the local controller",
+          "public": false
+        },
+        {
           "name": "ping",
           "description": "Start the local runtime on demand and report service health",
           "public": true

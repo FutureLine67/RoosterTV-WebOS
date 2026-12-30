@@ -58,6 +58,7 @@ function createService() {
 }
 
 var service = createService();
+require("./localConnectService.cjs").registerLocalConnect(service);
 
 var runtimeState = {
   booted: false,

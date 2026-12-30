@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canAutoplayLanPlayback, markLanPlaybackConnected } from "./lanPlayback.js";
+import { canAutoplayLanPlayback, hasLanPlaybackStarted, setLanPlaybackAutoplay, markLanPlaybackStarted } from "./lanPlayback.js";
 import { localPairingDescription } from "./lanPeer.js";
 import { serveApprovedLanChannel } from "./lanCommands.js";
 
@@ -35,16 +35,30 @@ test("an approved channel closes on a replay and does not apply it", async () =>
     assert.equal(closed, 1);
 });
 
-test("disconnect disarms only the associated LAN playback", () => {
+test("only the active handoff is armed and canceling a stale handoff does not disarm it", () => {
     assert.equal(canAutoplayLanPlayback(undefined), true);
     assert.equal(canAutoplayLanPlayback("first"), false);
-    markLanPlaybackConnected("first", true);
-    markLanPlaybackConnected("second", true);
-    markLanPlaybackConnected("first", false);
+    setLanPlaybackAutoplay("first", true);
+    assert.equal(canAutoplayLanPlayback("first"), true);
+    setLanPlaybackAutoplay("second", true);
+    setLanPlaybackAutoplay("first", false);
     try {
         assert.equal(canAutoplayLanPlayback("first"), false);
         assert.equal(canAutoplayLanPlayback("second"), true);
     } finally {
-        markLanPlaybackConnected("second", false);
+        setLanPlaybackAutoplay("second", false);
     }
+    assert.equal(canAutoplayLanPlayback("second"), false);
+});
+test("first-frame confirmation belongs to the current LAN episode and playback attempt", () => {
+    const episode = { lanConnectItemId: "handoff", videoId: "series:1:1" };
+    const successor = { ...episode, videoId: "series:1:2" };
+    assert.equal(hasLanPlaybackStarted(episode, 8), false);
+    markLanPlaybackStarted(episode, 8);
+    assert.equal(hasLanPlaybackStarted(episode, 8), true);
+    assert.equal(hasLanPlaybackStarted(episode, 9), false);
+    assert.equal(hasLanPlaybackStarted(successor, 8), false);
+    markLanPlaybackStarted(successor, 9);
+    assert.equal(hasLanPlaybackStarted(successor, 9), true);
+    assert.equal(hasLanPlaybackStarted(episode, 8), false);
 });

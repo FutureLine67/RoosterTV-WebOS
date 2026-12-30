@@ -2,6 +2,7 @@
 import * as internals from "./playerScreenContext.js";
 import { UsenetResolver } from "../../../core/usenet/usenetResolver.js";
 import { recordLiveGuideHistory } from "../../../core/profile/liveGuideHistory.js";
+import { markLanPlaybackStarted } from "../../../connect/lanPlayback.js";
 
 export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback) {
   const { PlayerController, PlayerSettingsStore, Environment, TrackingScrobbleService, getUsableAudioTrackLanguageValue } = internals;
@@ -66,6 +67,7 @@ export function createPlayerVideoLifecycleHandlers(video, isTizenAvPlayPlayback)
       this.loadingVisible = true;
     }
     this.playbackRecoveryActive = false;
+    markLanPlaybackStarted(this.params, PlayerController.playRequestToken);
     this.connectPlaybackNotify?.("playing", { state: "playing" });
     void recordLiveGuideHistory(this);
     this.playbackRecoveryAttempts = 0;

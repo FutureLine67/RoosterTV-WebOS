@@ -1125,6 +1125,23 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   assert.match(fullMain, /resolveConnectBundle\(\)/);
 });
 
+test("LAN-only Connect editions boot the local player without the cloud receiver or full services", () => {
+  const webOS = buildWebOsConnectIndexHtml({ product: PRODUCT_CONNECT, lanOnly: true, pluginServiceId: "fixture.plugin" });
+  const tizen = buildTizenConnectMainJs({
+    product: PRODUCT_CONNECT, lanOnly: true, packageId: "NuvioTVC01",
+    includeEngineFsService: true, includePluginService: true
+  });
+  for (const entry of [webOS, tizen]) {
+    assert.match(entry, /__NUVIO_CONNECT_PRODUCT__ = "connect"/);
+    assert.match(entry, /__NUVIO_CONNECT_LAN_ONLY__ = true/);
+    assert.match(entry, /connect\/full-boot\.js/);
+    assert.doesNotMatch(entry, /resolveConnectBundle\(\)|mode=full/);
+    assert.doesNotMatch(entry, /(?:PLUGIN|ENGINEFS)_SERVICE_ENABLED__ = true/);
+  }
+  assert.match(webOS, /startFull\(\);/);
+  assert.match(tizen, /startFullNuvioApp\(\);/);
+});
+
 test("dist index keeps Connect entry first and the legacy full loader path", async () => {
   let index;
   try {

@@ -220,7 +220,7 @@ export function buildWebOsConnectIndexHtml({
   const pluginFlags = !connectOnly && pluginServiceId
     ? `  <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${pluginServiceId}";</script>\n`
     : "";
-  const fullBranch = connectOnly ? "" : `
+  const fullBranch = connectOnly && !lanOnly ? "" : `
         function startFull() {
           loadScript("connect/full-boot.js", function () {
             if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
@@ -230,7 +230,7 @@ export function buildWebOsConnectIndexHtml({
           window.NuvioBootGuard.writeCoreJsScript(false);
           window.NuvioBootGuard.writeAppBundleScript(false);
         }`;
-  const selection = lanOnly && !connectOnly ? "startFull();" : connectOnly
+  const selection = lanOnly ? "startFull();" : connectOnly
     ? "startConnect();"
     : "(/[?&]mode=full(?:&|$)/.test(String(window.location.search || \"\")) ? startFull() : startConnect());";
   const opening = connectOnly ? buildConnectOpeningHtml() : "";
@@ -248,7 +248,7 @@ export function buildWebOsConnectIndexHtml({
 <body>
 ${opening}  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
 ${webOsScriptTag}  <script src="boot-guard.js"></script>
-  <script>window.__NUVIO_PLATFORM__ = "webos"; window.__NUVIO_CONNECT_PRODUCT__ = "${product}"; window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly && !connectOnly};</script>
+  <script>window.__NUVIO_PLATFORM__ = "webos"; window.__NUVIO_CONNECT_PRODUCT__ = "${product}"; window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly};</script>
 ${pluginFlags}  <script src="nuvio.env.js"></script>
   <script>
     (function bootRoosterConnect() {
@@ -263,11 +263,12 @@ ${pluginFlags}  <script src="nuvio.env.js"></script>
         };
         (root.document.body || root.document.documentElement).appendChild(script);
       }
+      ${lanOnly ? "" : `
       function startConnect() {
         var boot = root.document.getElementById("nv-connect-boot");
         if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
         loadScript(root.NuvioBootGuard.resolveConnectBundle());
-      }${fullBranch}
+      }`}${fullBranch}
       var options = ${compatibilityOptions};
       if (root.NuvioBootGuard && typeof root.NuvioBootGuard.runCompatibilityGate === "function") {
         root.NuvioBootGuard.runCompatibilityGate(options, function () { ${selection} });
@@ -342,18 +343,18 @@ export function buildTizenConnectMainJs({
     minChrome: compatibilityPolicy.legacyChromiumVersion,
     requiredLabel: `Samsung Tizen ${compatibilityPolicy.tizenRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.tizenSupportYear}+)`
   });
-  const fullBranch = connectOnly ? "" : `
+  const fullBranch = connectOnly && !lanOnly ? "" : `
 function startFullNuvioApp() {
   loadScript("connect/full-boot.js", function () {
     if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
   });
 }`;
-  const selectStart = lanOnly && !connectOnly ? "startFullNuvioApp();" : connectOnly
+  const selectStart = lanOnly ? "startFullNuvioApp();" : connectOnly
     ? "startConnectReceiver();"
     : "(/[?&]mode=full(?:&|$)/.test(String(window.location.search || \"\")) ? startFullNuvioApp() : startConnectReceiver());";
   return `window.__NUVIO_PLATFORM__ = "tizen";
 window.__NUVIO_CONNECT_PRODUCT__ = "${product}";
-window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly && !connectOnly};
+window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly};
 window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${engineFsEnabled};
 window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(engineFsServiceId)};
 window.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${pluginEnabled};
@@ -385,10 +386,11 @@ function loadScript(src, callback) {
   (document.body || document.documentElement).appendChild(script);
 }
 
+${lanOnly ? "" : `
 function startConnectReceiver() {
   loadScript("nuvio.env.js");
   loadScript(window.NuvioBootGuard.resolveConnectBundle());
-}${fullBranch}
+}`}${fullBranch}
 
 function startNuvio() {
   ${selectStart}

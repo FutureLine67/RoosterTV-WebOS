@@ -1,5 +1,7 @@
 import { createLanPeer } from "./lanPeer.js";
 
+let disconnectActiveController;
+
 export function openLanPairingPanel(doc = document) {
     if (doc.getElementById("rooster-lan-pairing")) return;
     const bridge = globalThis.NuvioLanConnectPlayer;
@@ -7,6 +9,22 @@ export function openLanPairingPanel(doc = document) {
     const dialog = doc.createElement("dialog");
     dialog.id = "rooster-lan-pairing";
     if (typeof dialog.showModal !== "function") return;
+    if (disconnectActiveController) {
+        dialog.innerHTML = `
+          <h2>RoosterTV Connect</h2>
+          <p>A local controller is connected.</p>
+          <button type="button" data-lan-disconnect>Disconnect controller</button>
+          <button type="button" data-lan-close>Close</button>`;
+        dialog.querySelector("[data-lan-disconnect]").addEventListener("click", () => {
+            disconnectActiveController?.();
+            dialog.close();
+        });
+        dialog.querySelector("[data-lan-close]").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("close", () => dialog.remove(), { once: true });
+        doc.body.appendChild(dialog);
+        dialog.showModal();
+        return;
+    }
     dialog.innerHTML = `
       <h2>RoosterTV Connect local preview</h2>
       <label>Controller pairing offer <textarea rows="4" maxlength="34000"></textarea></label>
@@ -28,6 +46,7 @@ export function openLanPairingPanel(doc = document) {
     }, 120_000);
 
     function cleanup() {
+        if (disconnectActiveController === cleanup) disconnectActiveController = undefined;
         clearTimeout(expire);
         stopChannel?.();
         peer?.close();
@@ -55,6 +74,7 @@ export function openLanPairingPanel(doc = document) {
     approve.addEventListener("click", () => {
         if (!channel || approved) return;
         approved = true;
+        disconnectActiveController = cleanup;
         clearTimeout(expire);
         stopChannel = bridge.attachApprovedChannel(channel, approveReplacement);
         dialog.close();

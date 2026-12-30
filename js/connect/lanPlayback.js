@@ -1,13 +1,24 @@
-const connectedPlayback = new Set();
+let armedPlayback;
+let startedPlayback;
 
-export function markLanPlaybackConnected(itemId, connected) {
+export function markLanPlaybackStarted(params, playToken) {
+    if (!params?.lanConnectItemId) return;
+    startedPlayback = { itemId: params.lanConnectItemId, videoId: params.videoId, playToken };
+}
+
+export function hasLanPlaybackStarted(params, playToken) {
+    return Boolean(params?.lanConnectItemId && startedPlayback?.itemId === params.lanConnectItemId &&
+        startedPlayback.videoId === params.videoId && startedPlayback.playToken === playToken);
+}
+
+export function setLanPlaybackAutoplay(itemId, armed) {
     if (!itemId) return;
-    if (connected) connectedPlayback.add(itemId);
-    else connectedPlayback.delete(itemId);
+    if (armed) armedPlayback = itemId;
+    else if (armedPlayback === itemId) armedPlayback = undefined;
 }
 
 export function canAutoplayLanPlayback(itemId) {
-    return !itemId || connectedPlayback.has(itemId);
+    return !itemId || armedPlayback === itemId;
 }
 
 function label(value, max = 256) {
@@ -62,7 +73,7 @@ export function createLanPlaybackCommands({ snapshot, open, approveReplacement, 
         if (type === "seekTo" && Number.isSafeInteger(body.positionMs) && body.positionMs >= 0 && !current.live) {
             return applyControl(type, { positionMs: body.positionMs });
         }
-        if (type === "stop") return applyControl(type, {});
+        if (["armNext", "cancelNext", "stop"].includes(type)) return applyControl(type, {});
         return { status: "unsupported_command" };
     };
 }

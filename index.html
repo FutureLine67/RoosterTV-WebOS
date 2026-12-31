@@ -58,9 +58,8 @@
     <script>
       (function bootRoosterConnect() {
         var root = window;
-        var search = String((root.location && root.location.search) || "");
-        var requestedFull = /[?&]mode=full(?:&|$)/.test(search);
         root.__NUVIO_CONNECT_PRODUCT__ = root.__NUVIO_CONNECT_PRODUCT__ === "connect" ? "connect" : "full";
+        root.__NUVIO_CONNECT_LAN_ONLY__ = true;
         root.__NUVIO_PLATFORM__ = root.__NUVIO_PLATFORM__ || (/tizen/i.test(String((root.navigator && root.navigator.userAgent) || "")) ? "tizen" : "webos");
 
         function loadScript(src, callback) {
@@ -76,37 +75,20 @@
           (root.document.body || root.document.documentElement).appendChild(script);
         }
 
-        function startConnect() {
-          var boot = root.document.getElementById("nv-connect-boot");
-          if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
-          loadScript(root.NuvioBootGuard.resolveConnectBundle());
-        }
-
         function startFull() {
           loadScript("connect/full-boot.js", function () {
             if (root.NuvioConnectFullBoot) root.NuvioConnectFullBoot.start();
           });
         }
 
-        // Retained for old engines and bundle parity checks; the live path
-        // loads the selected bundle names dynamically.
-        root.__NuvioConnectLegacyFullScripts = function () {
-          root.NuvioBootGuard.writeCoreJsScript(false);
-          root.NuvioBootGuard.writeAppBundleScript(false);
-        };
-
         var targetPlatform = root.__NUVIO_PLATFORM__ === "tizen" ? "tizen" : "webos";
         var options = targetPlatform === "tizen"
           ? { platform: "tizen", minVersion: 3, minChrome: 47, requiredLabel: "Samsung Tizen 3.0+ / Chromium 47+" }
           : { platform: "webos", minVersion: 3, minChrome: 38, requiredLabel: "LG webOS 3.0+ / Chromium 38+" };
-        var begin = function () {
-          if (requestedFull && root.__NUVIO_CONNECT_PRODUCT__ === "full") startFull();
-          else startConnect();
-        };
         if (root.NuvioBootGuard && typeof root.NuvioBootGuard.runCompatibilityGate === "function") {
-          root.NuvioBootGuard.runCompatibilityGate(options, begin);
+          root.NuvioBootGuard.runCompatibilityGate(options, startFull);
         } else {
-          begin();
+          startFull();
         }
       })();
     </script>

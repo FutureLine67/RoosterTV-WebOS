@@ -1095,44 +1095,8 @@ export function assertConnectReceiverInputs(metafile, baseDir = rootDir) {
   return inputs.length;
 }
 
-async function buildConnectReceiver() {
-  console.log("building standalone Connect receiver bundles...");
+async function buildConnectBoot() {
   await mkdir(path.join(distDir, "connect"), { recursive: true });
-  const modern = await build({
-    entryPoints: [path.join(rootDir, "js", "connect", "main.js")],
-    outfile: path.join(distDir, "connect", "receiver.bundle.js"),
-    bundle: true,
-    minify: !debugBundle,
-    format: "iife",
-    sourcemap: debugBundle,
-    target: [`chrome${compatibilityPolicy.chromiumVersion}`],
-    metafile: true,
-    legalComments: "none",
-    define: { "process.env.NODE_ENV": '"production"' }
-  });
-  assertConnectReceiverInputs(modern.metafile, rootDir);
-
-  const legacy = await build({
-    entryPoints: [path.join(rootDir, "js", "connect", "main.js")],
-    outfile: path.join(distDir, "connect", "receiver.bundle.legacy.js"),
-    bundle: true,
-    minify: !debugBundle,
-    format: "iife",
-    sourcemap: debugBundle,
-    target: ["es5"],
-    supported: {
-      arrow: false,
-      "const-and-let": false,
-      "template-literal": false,
-      "object-extensions": false
-    },
-    plugins: [legacyBabelPlugin()],
-    metafile: true,
-    legalComments: "none",
-    define: { "process.env.NODE_ENV": '"production"' }
-  });
-  assertConnectReceiverInputs(legacy.metafile, rootDir);
-
   const fullBoot = await build({
     entryPoints: [path.join(rootDir, "js", "connect", "full-boot.js")],
     outfile: path.join(distDir, "connect", "full-boot.js"),
@@ -1147,7 +1111,7 @@ async function buildConnectReceiver() {
   });
   assertConnectReceiverInputs(fullBoot.metafile, rootDir);
   await cp(path.join(rootDir, "css", "connect.css"), path.join(distDir, "css", "connect.css"));
-  console.log("standalone Connect receiver bundles complete");
+  console.log("LAN Connect boot bundle complete");
 }
 
 async function runBuild() {
@@ -1216,7 +1180,7 @@ async function runBuild() {
     // js bundle processing (final step to ensure all transformations are applied correctly and we end up with a single, minified bundle file)
     await buildBundle();
     await buildLegacyBundle();
-    await buildConnectReceiver();
+    await buildConnectBoot();
 
     const sourceIndex = await readFile(path.join(rootDir, "index.html"), "utf8");
     // The build ships a single concatenated stylesheet. Rewrite any legacy

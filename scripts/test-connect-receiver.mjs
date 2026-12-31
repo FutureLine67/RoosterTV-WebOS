@@ -205,16 +205,11 @@ test("Connect receiver source graph stays independent from the full app", async 
   assert.throws(() => assertConnectReceiverInputs({
     inputs: { "js/core/player/playerRuntimeController.js": {} }
   }, rootDir), /independent of the full app graph/);
-  // Built output, when present, ships both bundles and no full-bundle canary.
+  // The generic build only needs the local entry loader.
   try {
-    const [modern, legacy] = await Promise.all([
-      readFile(path.join(rootDir, "dist/connect/receiver.bundle.js"), "utf8"),
-      readFile(path.join(rootDir, "dist/connect/receiver.bundle.legacy.js"), "utf8")
-    ]);
-    assert.ok(modern.length > 1000 && legacy.length > 1000);
-    assert.doesNotMatch(modern, /js\/app\.js/);
-    const legacyCheck = await readFile(path.join(rootDir, "dist/app.bundle.legacy.js"), "utf8");
-    assert.ok(legacyCheck.length > 0);
+    const output = await readdir(path.join(rootDir, "dist", "connect"));
+    assert.ok(output.includes("full-boot.js"));
+    assert.ok(!output.some((name) => name.startsWith("receiver.bundle")));
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
@@ -1128,7 +1123,7 @@ test("LAN-only Connect editions boot the local player without the cloud receiver
   assert.match(tizen, /startFullNuvioApp\(\);/);
 });
 
-test("dist index keeps Connect entry first and the legacy full loader path", async () => {
+test("dist index starts the LAN app through the full loader", async () => {
   let index;
   try {
     index = await readFile(path.join(rootDir, "dist", "index.html"), "utf8");
@@ -1137,10 +1132,9 @@ test("dist index keeps Connect entry first and the legacy full loader path", asy
     throw error;
   }
   assert.match(index, /css\/connect\.css/);
-  assert.match(index, /resolveConnectBundle\(\)/);
+  assert.match(index, /__NUVIO_CONNECT_LAN_ONLY__ = true/);
+  assert.doesNotMatch(index, /resolveConnectBundle\(\)/);
   assert.match(index, /connect\/full-boot\.js/);
-  assert.match(index, /writeCoreJsScript\(/);
-  assert.match(index, /writeAppBundleScript\(/);
   assert.doesNotMatch(index, /<link rel="stylesheet" href="css\/bundle\.css"/);
   assert.doesNotMatch(index, /<script[^>]+src="app\.bundle/);
 });

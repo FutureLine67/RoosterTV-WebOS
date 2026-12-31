@@ -41,6 +41,12 @@ export function createPlayerControllerMethods20() {
       const session = active.progressSession || (this.watchProgressSession ||= { completedKeys: new Set() });
       const progressKey = this.buildProgressSnapshotKey(active);
       if (!clear && session.completedKeys.has(progressKey)) return false;
+      const completionWrites = (session.completionWrites ||= new Map());
+      const pendingCompletion = completionWrites.get(progressKey);
+      if (!clear && pendingCompletion) {
+        await pendingCompletion;
+        return false;
+      }
 
       const safePosition = Number(positionMs || 0);
       const safeDuration = Number(durationMs || 0);
@@ -72,28 +78,23 @@ export function createPlayerControllerMethods20() {
       }
 
       if (isCompleted) {
-        session.completedKeys.add(progressKey);
-        // Playback scrobbling owns provider history, matching Android's
-        // broadcastTrackingHistory = false completion path. Keep this local
-        // completion from duplicating the provider history write.
-        await watchedItemsRepository.mark(
-          {
-            contentId: active.itemId,
-            contentType: active.itemType || "movie",
-            imdbId: active.imdbId || null,
-            tmdbId: active.tmdbId || null,
-            traktId: active.traktId || null,
-            title: active.episodeTitle || active.title || active.itemId,
-            season: active.season,
-            episode: active.episode,
-            watchedAt: Date.now()
-          },
-          { skipTrackingWrite: true }
-        );
-      }
-
-      if (clear || isCompleted) {
-        if (isCompleted) {
+        const writeCompletion = async () => {
+          // Playback scrobbling owns provider history, matching Android's
+          // broadcastTrackingHistory = false completion path.
+          await watchedItemsRepository.mark(
+            {
+              contentId: active.itemId,
+              contentType: active.itemType || "movie",
+              imdbId: active.imdbId || null,
+              tmdbId: active.tmdbId || null,
+              traktId: active.traktId || null,
+              title: active.episodeTitle || active.title || active.itemId,
+              season: active.season,
+              episode: active.episode,
+              watchedAt: Date.now()
+            },
+            { skipTrackingWrite: true }
+          );
           await watchProgressRepository.saveProgress(
             {
               contentId: active.itemId,
@@ -127,13 +128,21 @@ export function createPlayerControllerMethods20() {
                 console.warn("Series watched reconciliation failed", error);
               });
           }
-        } else {
-          await watchProgressRepository.removeProgress(active.itemId, active.videoId || null);
+        };
+        const completion = writeCompletion();
+        completionWrites.set(progressKey, completion);
+        try {
+          await completion;
+          session.completedKeys.add(progressKey);
+        } finally {
+          if (completionWrites.get(progressKey) === completion) completionWrites.delete(progressKey);
         }
-        if (!allowCloudSync) {
-          return true;
-        }
-        return this.pushProgressIfDue(true);
+        return allowCloudSync ? this.pushProgressIfDue(true) : true;
+      }
+
+      if (clear) {
+        await watchProgressRepository.removeProgress(active.itemId, active.videoId || null);
+        return allowCloudSync ? this.pushProgressIfDue(true) : true;
       }
 
       if (!Number.isFinite(safePosition) || safePosition <= 0) {

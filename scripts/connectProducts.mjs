@@ -292,7 +292,7 @@ export function buildTizenConnectIndexHtml({
   selfUpdate = false
 } = {}) {
   const connectOnly = product === PRODUCT_CONNECT;
-  const bridge = connectOnly ? "" : buildTizenServiceBridgeMarkup(includeEngineFsService || includePluginService);
+  const bridge = buildTizenServiceBridgeMarkup((!connectOnly && includeEngineFsService) || includePluginService);
   const updateLoader = !connectOnly && selfUpdate
     ? '  <script src="update-loader.js"></script>\n' : "";
   const opening = connectOnly ? buildConnectOpeningHtml() : "";
@@ -324,7 +324,7 @@ export function buildTizenConnectMainJs({
 } = {}) {
   const connectOnly = product === PRODUCT_CONNECT;
   const engineFsEnabled = !connectOnly && includeEngineFsService;
-  const pluginEnabled = !connectOnly && includePluginService;
+  const pluginEnabled = includePluginService;
   const engineFsServiceId = engineFsEnabled ? `${packageId}.EngineFsService` : "";
   const pluginServiceId = pluginEnabled ? `${packageId}.PluginService` : "";
   const compatibilityOptions = JSON.stringify({

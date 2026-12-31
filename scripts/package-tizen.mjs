@@ -175,8 +175,8 @@ function validateStoreServiceOptions({
   product = PRODUCT_FULL
 }) {
   if (product === PRODUCT_CONNECT) {
-    if (includeEngineFsService || includePluginService) {
-      throw new Error("Connect only Tizen packaging must not include EngineFS or Plugin services.");
+    if (includeEngineFsService || !includePluginService) {
+      throw new Error("Connect only Tizen packaging requires the native Plugin service for LAN Connect.");
     }
   } else if (storeBuild && !includeEngineFsService) {
     throw new Error(
@@ -727,10 +727,9 @@ function parseArgs(argv) {
   if (!options.appIdExplicit) options.appId = productIdentity.appId;
   if (!options.packageIdExplicit) options.packageId = productIdentity.packageId;
   if (options.product === PRODUCT_CONNECT) {
-    // Connect only never includes the full app services, regardless of legacy
-    // environment defaults or flags.
+    // The Plugin service hosts the trusted LAN receiver message port.
     options.includeEngineFsService = false;
-    options.includePluginService = false;
+    options.includePluginService = true;
   }
   if (!options.appId || !options.packageId) {
     throw new Error("Tizen app id and package id are required.");
@@ -1183,7 +1182,7 @@ async function packageTizen() {
       signingProfile: options.signingProfile,
       tizenCli: options.tizenCli,
       requireEngineFsService: storeServices,
-      requirePluginService: storeServices
+      requirePluginService: options.includePluginService
     });
   } else {
     const zip = new JSZip();

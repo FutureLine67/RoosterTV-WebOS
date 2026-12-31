@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createMediaEngine } from '../js/connect/media.js';
 import { createAvPlayAdapter, findAvPlayApi, buildAvPlayTrackList } from '../js/connect/avplay.js';
 
 test("AVPlay adapter opens on webOS, reports tracks, selects tracks, seeks and stops; absent on Tizen", async () => {

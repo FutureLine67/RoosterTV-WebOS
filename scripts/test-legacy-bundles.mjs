@@ -37,8 +37,10 @@ test("dist ships a modern and an ES5 application bundle", async () => {
 
 test("dist index asks the boot guard for the matching bundles", async () => {
   const index = await readFile(path.join(rootDir, "dist", "index.html"), "utf8");
-  assert.match(index, /writeCoreJsScript\(/);
-  assert.match(index, /writeAppBundleScript\(/);
+  const boot = await readFile(path.join(rootDir, "dist", "connect", "full-boot.js"), "utf8");
+  assert.match(index, /connect\/full-boot\.js/);
+  assert.match(boot, /resolveCoreJsBundle/);
+  assert.match(boot, /resolveAppBundle/);
   assert.doesNotMatch(index, /src="app\.bundle\.js/);
   assert.doesNotMatch(index, /src="core-js\.bundle\.js/);
 });

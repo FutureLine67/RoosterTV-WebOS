@@ -93,11 +93,12 @@ function registerLocalConnect(service, product) {
             }
             const next = command ? { id: command.id, body: command.body } : null;
             const identity = account.current();
+            const refreshAccount = !identity || identity.expires < Math.floor(Date.now() / 1000) + 60;
             message.respond({
                 returnValue: true,
                 connected: receiver.connected(),
                 next,
-                accountKey: payload.accountSignedIn === true && !identity ? account.publicKey : null
+                accountKey: payload.accountSignedIn === true && refreshAccount ? account.publicKey : null
             });
         } catch (_) {
             stop();

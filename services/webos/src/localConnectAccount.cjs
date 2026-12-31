@@ -40,9 +40,11 @@ function publicKeyPem(key) {
     ]));
 }
 
-function accountTranscript(role, address, nonce, clientNonce, credential) {
+function accountTranscript(role, address, nonce, clientNonce, credential, ticket) {
     const fingerprint = encode(crypto.createHash("sha256").update(credential).digest());
-    return ["roostertv-reverse-account-v1", role, address, nonce, clientNonce, fingerprint].join(".");
+    const fields = ["roostertv-reverse-account-v1", role, address, nonce, clientNonce, fingerprint];
+    if (ticket) fields.push(encode(crypto.createHash("sha256").update(ticket).digest()));
+    return fields.join(".");
 }
 
 function verifyDeviceCredential(token) {
@@ -102,7 +104,7 @@ function createLocalConnectAccount() {
         current() {
             return identity && identity.expires > Math.floor(Date.now() / 1000) ? identity : null;
         },
-        answer(request, address, nonce) {
+        answer(request, address, nonce, ticket) {
             const local = this.current();
             if (!local || !request || typeof request.proof !== "string" || request.proof.length > 100 ||
                 typeof request.clientNonce !== "string" || request.clientNonce.length !== 43 ||
@@ -110,7 +112,7 @@ function createLocalConnectAccount() {
             const controller = verifyDeviceCredential(request.credential);
             if (!controller || controller.subject !== local.subject) return null;
             const verifier = crypto.createVerify("SHA256");
-            verifier.update(accountTranscript("controller", address, nonce, request.clientNonce, request.credential));
+            verifier.update(accountTranscript("controller", address, nonce, request.clientNonce, request.credential, ticket));
             if (!verifier.verify(publicKeyPem(controller.key), decode(request.proof))) return null;
 
             // SEC1 ECPrivateKey with a P-256 scalar and named-curve parameters.
@@ -122,8 +124,15 @@ function createLocalConnectAccount() {
                 Buffer.from("a00a06082a8648ce3d030107", "hex")
             ]));
             const signer = crypto.createSign("SHA256");
-            signer.update(accountTranscript("receiver", address, nonce, request.clientNonce, local.token));
-            return { credential: local.token, proof: encode(signer.sign(privateKey)) };
+            signer.update(accountTranscript("receiver", address, nonce, request.clientNonce, local.token, ticket));
+            return {
+                proof: { credential: local.token, proof: encode(signer.sign(privateKey)) },
+                stillAuthorized: () => {
+                    const current = this.current();
+                    return current && current.subject === controller.subject &&
+                        controller.expires > Math.floor(Date.now() / 1000);
+                }
+            };
         },
         clear() { identity = null; }
     };

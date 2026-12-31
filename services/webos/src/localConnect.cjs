@@ -70,12 +70,18 @@ function authenticateOffer(request, source, challenge) {
     const mac = (domain) => crypto.createHmac("sha256", challenge.key)
         .update(domain + "." + request.ticket).digest();
     if (!crypto.timingSafeEqual(mac("roostertv-roku-guest-v1"), Buffer.from(request.proof, "hex"))) return null;
-    const offer = JSON.parse(Buffer.from(request.ticket, "base64").toString("utf8"));
+    const offer = readOffer(request.ticket, source);
+    return offer && Object.assign(offer, { secret: base64url(mac("roostertv-roku-poll-v1")) });
+}
+
+function readOffer(ticket, source) {
+    if (typeof ticket !== "string" || ticket.length > 12000) return null;
+    const offer = JSON.parse(Buffer.from(ticket, "base64").toString("utf8"));
     if (offer.v !== 1 || offer.host !== source || offer.port !== 47653 ||
         typeof offer.nonce !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(offer.nonce) ||
         typeof offer.certificate !== "string" || offer.certificate.length > 4096 ||
         !/^-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----\r?\n?$/.test(offer.certificate)) return null;
-    return { host: offer.host, certificate: offer.certificate, secret: base64url(mac("roostertv-roku-poll-v1")) };
+    return offer;
 }
 
 /** Reverse HTTPS receiver for Smart TVs. The guest-code protocol matches the Roku receiver. */
@@ -92,11 +98,20 @@ function createLocalConnectReceiver(address, command, account) {
         session = undefined;
     }
 
+    function startSession(offer, authorization) {
+        session = { offer, authorization, sequence: 0 };
+        const active = session;
+        timer = setTimeout(() => poll(active), 0);
+    }
+
     async function poll(active) {
         if (session !== active || closed) return;
         try {
+            if (active.authorization && !active.authorization.stillAuthorized()) throw new Error("Account authorization expired");
             if (!active.credential) {
-                const credential = await post(active.offer, "pair", { secret: active.offer.secret });
+                const credential = active.authorization
+                    ? await post(active.offer, "pair-account", active.authorization.proof)
+                    : await post(active.offer, "pair", { secret: active.offer.secret });
                 if (!credential || typeof credential.controllerId !== "string" || typeof credential.token !== "string") {
                     throw new Error("Missing controller credential");
                 }
@@ -104,6 +119,7 @@ function createLocalConnectReceiver(address, command, account) {
             } else {
                 const next = await post(active.offer, "poll", active.credential);
                 if (session !== active || closed) return;
+                if (active.authorization && !active.authorization.stillAuthorized()) throw new Error("Account authorization expired");
                 if (next.command) {
                     if (!Number.isSafeInteger(next.seq) || next.seq <= active.sequence) throw new Error("Stale command");
                     active.sequence = next.seq;
@@ -149,8 +165,30 @@ function createLocalConnectReceiver(address, command, account) {
                     const entry = accountChallenges.get(source);
                     if (entry && entry.expires > Date.now() && entry.nonce === payload.nonce) {
                         accountChallenges.delete(source);
-                        reply = account.answer(payload, address, entry.nonce);
-                        if (reply) status = 200;
+                        const authorization = account.answer(payload, address, entry.nonce);
+                        if (authorization) {
+                            reply = authorization.proof;
+                            status = 200;
+                        }
+                    }
+                }
+            } else if (account && privateIPv4(source) &&
+                request.method === "POST" && request.url === "/lan-connect/account-open") {
+                status = 403;
+                const length = Number(request.headers["content-length"]);
+                if (!session && Number.isInteger(length) && length > 0 && length <= maxBody && !request.headers["transfer-encoding"]) {
+                    const payload = await readJson(request);
+                    const entry = accountChallenges.get(source);
+                    const offer = readOffer(payload.ticket, source);
+                    if (!session && !closed && entry && entry.expires > Date.now() &&
+                        entry.nonce === payload.nonce && offer && offer.nonce === payload.clientNonce) {
+                        accountChallenges.delete(source);
+                        const authorization = account.answer(payload, address, entry.nonce, payload.ticket);
+                        if (authorization) {
+                            challenge = undefined;
+                            startSession(offer, authorization);
+                            status = 200;
+                        }
                     }
                 }
             } else if (request.method === "POST" && request.url === "/lan-connect/guest") {
@@ -162,10 +200,8 @@ function createLocalConnectReceiver(address, command, account) {
                     const offer = authenticateOffer(payload, request.socket.remoteAddress, challenge);
                     if (offer && !session && !closed) {
                         challenge = undefined;
-                        session = { offer, sequence: 0 };
-                        const active = session;
+                        startSession(offer);
                         status = 200;
-                        timer = setTimeout(() => poll(active), 0);
                     }
                 }
             }

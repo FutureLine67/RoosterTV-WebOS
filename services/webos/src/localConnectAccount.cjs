@@ -26,6 +26,25 @@ function derInteger(bytes) {
         padded ? Buffer.from([0]) : Buffer.alloc(0), value]);
 }
 
+function pem(label, der) {
+    return "-----BEGIN " + label + "-----\n" +
+        der.toString("base64").match(/.{1,64}/g).join("\n") +
+        "\n-----END " + label + "-----\n";
+}
+
+function publicKeyPem(key) {
+    // SubjectPublicKeyInfo for id-ecPublicKey with the prime256v1 parameters.
+    return pem("PUBLIC KEY", Buffer.concat([
+        Buffer.from("3059301306072a8648ce3d020106082a8648ce3d03010703420004", "hex"),
+        decode(key.x), decode(key.y)
+    ]));
+}
+
+function accountTranscript(role, address, nonce, clientNonce, credential) {
+    const fingerprint = encode(crypto.createHash("sha256").update(credential).digest());
+    return ["roostertv-reverse-account-v1", role, address, nonce, clientNonce, fingerprint].join(".");
+}
+
 function verifyDeviceCredential(token) {
     if (typeof token !== "string" || token.length > 2048) return null;
     try {
@@ -82,6 +101,29 @@ function createLocalConnectAccount() {
         },
         current() {
             return identity && identity.expires > Math.floor(Date.now() / 1000) ? identity : null;
+        },
+        answer(request, address, nonce) {
+            const local = this.current();
+            if (!local || !request || typeof request.proof !== "string" || request.proof.length > 100 ||
+                typeof request.clientNonce !== "string" || request.clientNonce.length !== 43 ||
+                decode(request.clientNonce).length !== 32) return null;
+            const controller = verifyDeviceCredential(request.credential);
+            if (!controller || controller.subject !== local.subject) return null;
+            const verifier = crypto.createVerify("SHA256");
+            verifier.update(accountTranscript("controller", address, nonce, request.clientNonce, request.credential));
+            if (!verifier.verify(publicKeyPem(controller.key), decode(request.proof))) return null;
+
+            // SEC1 ECPrivateKey with a P-256 scalar and named-curve parameters.
+            const scalar = key.getPrivateKey();
+            const padded = Buffer.alloc(32);
+            scalar.copy(padded, padded.length - scalar.length);
+            const privateKey = pem("EC PRIVATE KEY", Buffer.concat([
+                Buffer.from("30310201010420", "hex"), padded,
+                Buffer.from("a00a06082a8648ce3d030107", "hex")
+            ]));
+            const signer = crypto.createSign("SHA256");
+            signer.update(accountTranscript("receiver", address, nonce, request.clientNonce, local.token));
+            return { credential: local.token, proof: encode(signer.sign(privateKey)) };
         },
         clear() { identity = null; }
     };

@@ -79,12 +79,13 @@ function authenticateOffer(request, source, challenge) {
 }
 
 /** Reverse HTTPS receiver for Smart TVs. The guest-code protocol matches the Roku receiver. */
-function createLocalConnectReceiver(address, command) {
+function createLocalConnectReceiver(address, command, account) {
     if (!privateIPv4(address)) throw new Error("A private IPv4 address is required");
     let challenge;
     let session;
     let timer;
     let closed = false;
+    const accountChallenges = new Map();
 
     function disconnect() {
         clearTimeout(timer);
@@ -121,8 +122,38 @@ function createLocalConnectReceiver(address, command) {
 
     const server = http.createServer(async (request, response) => {
         let status = 404;
+        let reply;
         try {
-            if (request.method === "POST" && request.url === "/lan-connect/guest") {
+            const source = request.socket.remoteAddress;
+            if (account && account.current() && privateIPv4(source) &&
+                request.method === "GET" && request.url === "/lan-connect/account-challenge") {
+                const now = Date.now();
+                for (const [peer, entry] of accountChallenges) {
+                    if (entry.expires <= now) accountChallenges.delete(peer);
+                }
+                const entry = accountChallenges.get(source);
+                if (entry || accountChallenges.size < 32) {
+                    const fresh = entry || { nonce: base64url(crypto.randomBytes(32)), expires: now + 15000 };
+                    accountChallenges.set(source, fresh);
+                    status = 200;
+                    reply = { nonce: fresh.nonce };
+                } else {
+                    status = 429;
+                }
+            } else if (account && privateIPv4(source) &&
+                request.method === "POST" && request.url === "/lan-connect/account-probe") {
+                status = 403;
+                const length = Number(request.headers["content-length"]);
+                if (Number.isInteger(length) && length > 0 && length <= maxBody && !request.headers["transfer-encoding"]) {
+                    const payload = await readJson(request);
+                    const entry = accountChallenges.get(source);
+                    if (entry && entry.expires > Date.now() && entry.nonce === payload.nonce) {
+                        accountChallenges.delete(source);
+                        reply = account.answer(payload, address, entry.nonce);
+                        if (reply) status = 200;
+                    }
+                }
+            } else if (request.method === "POST" && request.url === "/lan-connect/guest") {
                 status = 403;
                 const length = Number(request.headers["content-length"]);
                 if (!session && Number.isInteger(length) && length > 0 && length <= maxBody &&
@@ -142,7 +173,7 @@ function createLocalConnectReceiver(address, command) {
             status = 403;
         }
         response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", Connection: "close" });
-        response.end(status === 200 ? '{"ok":true}' : '{"ok":false}');
+        response.end(status === 200 ? JSON.stringify(reply || { ok: true }) : '{"ok":false}');
     });
     server.setTimeout(4000, (socket) => socket.destroy());
 
@@ -168,6 +199,7 @@ function createLocalConnectReceiver(address, command) {
         close() {
             closed = true;
             challenge = undefined;
+            accountChallenges.clear();
             disconnect();
             server.close();
         }

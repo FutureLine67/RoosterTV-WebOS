@@ -62,7 +62,7 @@ function registerLocalConnect(service, product) {
                 resolve(result);
             }
             command = { id, body, finish };
-        }));
+        }), account);
         startup = pending.listen().then(() => {
             receiver = pending;
             boundAddress = address;

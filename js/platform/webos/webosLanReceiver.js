@@ -47,7 +47,7 @@ export function startNativeLanReceiver(apply, send, onAvailable = () => {}) {
                 }
             } catch (_) {
                 onAvailable(false);
-                lastResult = {};
+                // Resend the result if the companion did not receive the acknowledgement.
                 delay = 3000;
             }
         }

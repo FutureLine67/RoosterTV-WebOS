@@ -1,5 +1,6 @@
 "use strict";
 
+const crypto = require("crypto");
 const os = require("os");
 const transport = require("./localConnect.cjs");
 const createLocalConnectReceiver = transport.createLocalConnectReceiver;
@@ -14,7 +15,6 @@ function registerLocalConnect(service, product) {
     let advertisement;
     let lastAdvertisementStart = 0;
     let command;
-    let sequence = 0;
     let lease;
 
     function stop() {
@@ -50,7 +50,7 @@ function registerLocalConnect(service, product) {
         const address = localAddresses[0];
         if (!address) throw new Error("No local network address");
         const pending = createLocalConnectReceiver(address, (body) => new Promise((resolve) => {
-            const id = ++sequence;
+            const id = crypto.randomBytes(16).toString("hex");
             const timeout = setTimeout(() => finish({ status: "unavailable" }), 8000);
             function finish(result) {
                 clearTimeout(timeout);

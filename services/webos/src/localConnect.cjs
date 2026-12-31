@@ -85,7 +85,7 @@ function readOffer(ticket, source) {
 }
 
 /** Reverse HTTPS receiver for Smart TVs. The guest-code protocol matches the Roku receiver. */
-function createLocalConnectReceiver(address, command, account) {
+function createLocalConnectReceiver(address, command, account, product) {
     if (!privateIPv4(address)) throw new Error("A private IPv4 address is required");
     let challenge;
     let session;
@@ -141,7 +141,10 @@ function createLocalConnectReceiver(address, command, account) {
         let reply;
         try {
             const source = request.socket.remoteAddress;
-            if (account && account.current() && privateIPv4(source) &&
+            if (privateIPv4(source) && request.method === "GET" && request.url === "/lan-connect/identity") {
+                status = 200;
+                reply = { v: 1, name: "RoosterTV " + product, transport: "roku-https-poll", account: "reverse-v1" };
+            } else if (account && account.current() && privateIPv4(source) &&
                 request.method === "GET" && request.url === "/lan-connect/account-challenge") {
                 const now = Date.now();
                 for (const [peer, entry] of accountChallenges) {

@@ -1,5 +1,6 @@
 import { TizenPluginService } from "./tizenPluginService.js";
 import { startNativeLanReceiver } from "../webos/webosLanReceiver.js";
+import { createLanIdentifier } from "../../connect/protocol.js";
 
 let available = false;
 let portSetup;
@@ -32,7 +33,7 @@ async function preparePorts() {
 async function request(method, payload = {}) {
     portSetup ||= preparePorts().catch(error => { portSetup = null; throw error; });
     await portSetup;
-    const id = crypto.randomUUID();
+    const id = createLanIdentifier();
     return new Promise((resolve, reject) => {
         function finish(callback, value) {
             clearTimeout(timer);

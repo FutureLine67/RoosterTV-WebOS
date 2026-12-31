@@ -34,6 +34,14 @@ export function secureRandomHex(length, cryptoImpl) {
 
 let fallbackCounter = 0;
 
+export function createLanIdentifier() {
+  const source = globalThis.crypto;
+  if (!source || typeof source.getRandomValues !== "function") {
+    throw new Error("Secure local identifiers are unavailable");
+  }
+  return secureRandomHex(32, source);
+}
+
 export function createId(prefix, length = 16, cryptoImpl) {
   const safePrefix = String(prefix || "id").replace(/[^A-Za-z0-9_.:-]/g, "") || "id";
   fallbackCounter += 1;

@@ -79,6 +79,7 @@ import { installPartyEffects } from "./ui/screens/party/partyEffects.js";
 import { installConnectFullBridge } from "./integrations/connectFullBridge.js";
 import { serveApprovedLanChannel } from "./connect/lanCommands.js";
 import { createLanPlaybackCommands, hasLanPlaybackStarted, setLanPlaybackAutoplay } from "./connect/lanPlayback.js";
+import { createLanIdentifier } from "./connect/protocol.js";
 import {
   buildConnectPlayerRouteParams,
   consumePendingConnectPlayback,
@@ -713,7 +714,7 @@ function lanPlayerCommands(approveReplacement) {
     const handedOff = activeLanPlayback && params.lanConnectItemId === activeLanPlayback.itemId;
     if (handedOff && params.videoId !== activeLanPlayback.videoId) {
       activeLanPlayback.videoId = params.videoId;
-      activeLanPlayback.wireItemId = crypto.randomUUID();
+      activeLanPlayback.wireItemId = createLanIdentifier();
     }
     const identity = handedOff
       ? { sessionId: activeLanPlayback.sessionId, itemId: activeLanPlayback.wireItemId, videoId: params.videoId }
@@ -736,7 +737,7 @@ function lanPlayerCommands(approveReplacement) {
       snapshot,
       approveReplacement: title => Router.currentParams?.connectPlayback ? false : approveReplacement(title),
       async open(params) {
-        const next = { sessionId: "lan-" + crypto.randomUUID(), itemId: crypto.randomUUID() };
+        const next = { sessionId: "lan-" + createLanIdentifier(), itemId: createLanIdentifier() };
         setLanPlaybackAutoplay(activeLanPlayback?.itemId, false);
         activeLanPlayback = { ...next, wireItemId: next.itemId, videoId: params.videoId };
         setLanPlaybackAutoplay(next.itemId, true);

@@ -147,9 +147,9 @@ function createLocalConnectReceiver(address, command, account, product) {
             } else if (account && account.current() && privateIPv4(source) &&
                 request.method === "GET" && request.url === "/lan-connect/account-challenge") {
                 const now = Date.now();
-                for (const [peer, entry] of accountChallenges) {
+                accountChallenges.forEach((entry, peer) => {
                     if (entry.expires <= now) accountChallenges.delete(peer);
-                }
+                });
                 const entry = accountChallenges.get(source);
                 if (entry || accountChallenges.size < 32) {
                     const fresh = entry || { nonce: base64url(crypto.randomBytes(32)), expires: now + 15000 };

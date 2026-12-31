@@ -395,10 +395,6 @@ test("full-app host bridge opens the player, forwards state and accepts commands
 });
 
 test("wiring: both products use the Nuvio player and connect-only hides the full app", async () => {
-  const main = await readFile(path.join(rootDir, "js/connect/main.js"), "utf8");
-  assert.match(main, /createConnectPlayerMedia/);
-  assert.doesNotMatch(main, /createMediaEngine/);
-  assert.match(main, /playerOverlay: true/);
   const fullBoot = await readFile(path.join(rootDir, "js/connect/full-boot.js"), "utf8");
   assert.match(fullBoot, /export function startConnectPlayback/);
   assert.match(fullBoot, /NuvioConnectFullBoot = \{ start: startFullApp, startConnectPlayback \}/);

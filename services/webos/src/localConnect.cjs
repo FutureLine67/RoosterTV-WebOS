@@ -208,8 +208,12 @@ function createLocalConnectReceiver(address, command, account) {
         } catch (_) {
             status = 403;
         }
-        response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", Connection: "close" });
-        response.end(status === 200 ? JSON.stringify(reply || { ok: true }) : '{"ok":false}');
+        const body = status === 200 ? JSON.stringify(reply || { ok: true }) : '{"ok":false}';
+        response.writeHead(status, {
+            "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body),
+            "Cache-Control": "no-store", Connection: "close"
+        });
+        response.end(body);
     });
     server.setTimeout(4000, (socket) => socket.destroy());
 

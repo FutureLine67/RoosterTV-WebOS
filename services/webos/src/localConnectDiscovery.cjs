@@ -28,7 +28,7 @@ function advertisement(address, product) {
     const host = "roostertv-" + product.toLowerCase() + "-" + suffix + ".local";
     const srv = Buffer.alloc(6);
     srv.writeUInt16BE(47654, 4);
-    const txt = Buffer.concat(["v=1", "transport=roku-https-poll", "pairing=guest-code"].map((text) =>
+    const txt = Buffer.concat(["v=1", "transport=roku-https-poll", "pairing=guest-code", "account=reverse-v1"].map((text) =>
         Buffer.concat([Buffer.from([text.length]), Buffer.from(text)])
     ));
     const header = Buffer.alloc(12);

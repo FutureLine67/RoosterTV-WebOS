@@ -8,7 +8,7 @@ import {
   backoffDelayMs, createCommandLedger, createProgressPolicy, validateConnectDescriptor
 } from "../js/connect/protocol.js";
 import { createMemoryStorage, createConnectStorage } from "../js/connect/storage.js";
-import { createConnectTransport, createXhrTransport } from "../js/connect/transport.js";
+import { createConnectTransport } from "../js/connect/transport.js";
 import { createConnectClient, ConnectApiError } from "../js/connect/client.js";
 import { createConnectReceiver } from "../js/connect/receiver.js";
 import { createConnectAuth } from "../js/connect/auth.js";
@@ -302,32 +302,17 @@ test("backoff follows 1,2,4,8,16,30 seconds with jitter and server delay", () =>
   assert.ok(backoffDelayMs(0, { random: () => 1 }) <= 1200);
 });
 
-test("XHR transport fallback sends headers and supports cancellation", async () => {
+test("production Connect transport rejects requests without accessing the network", async () => {
   FakeXhr.instances = [];
-  const win = fakeWin();
+  const win = fakeWin({ fetch: () => { throw new Error("Unexpected fetch"); } });
   const transport = createConnectTransport(win);
-  assert.equal(transport.kind, "xhr");
-  const pending = transport.request({
-    method: "POST", url: "https://api.example.test/api/connect/v1/inbox/wait",
-    headers: { Authorization: "Bearer rcv_tok", "Content-Type": "application/json" }, body: "{\"v\":1}"
-  });
-  const xhr = FakeXhr.instances[0];
-  assert.equal(xhr.method, "POST");
-  assert.equal(xhr.url, "https://api.example.test/api/connect/v1/inbox/wait");
-  assert.equal(xhr.headers.Authorization, "Bearer rcv_tok");
-  assert.equal(xhr.body, "{\"v\":1}");
-  xhr.respond(200, { v: 1, ok: true, result: { commands: [] } });
-  const response = await pending;
-  assert.equal(response.status, 200);
-  assert.match(response.text, /commands/);
-
-  const cancelled = transport.request({ method: "POST", url: "https://api.example.test/x", headers: {} });
-  cancelled.abort();
-  await assert.rejects(cancelled, /aborted/);
-
-  const fetchWin = fakeWin({ fetch: async () => ({ status: 200, text: async () => "{}" }), AbortController: class { constructor() { this.signal = {}; } abort() {} } });
-  assert.equal(createConnectTransport(fetchWin).kind, "fetch");
+  assert.equal(transport.kind, "lan-only");
+  const pending = transport.request({ method: "POST", url: "https://api.example.test/receivers/open" });
+  pending.abort();
+  await assert.rejects(pending, /uses the local network/);
+  assert.equal(FakeXhr.instances.length, 0);
 });
+
 
 test("API client sends bearer tokens, stores session tokens and maps error envelopes", async () => {
   const storage = createConnectStorage({ localStorage: createMemoryStorage() });

@@ -2,7 +2,6 @@ import "./polyfills.js";
 import { createConnectStorage } from "./storage.js";
 import { createConnectTransport } from "./transport.js";
 import { createConnectClient } from "./client.js";
-import { resolveConnectApiBase } from "./constants.js";
 
 // Start the ordinary player and account flow for explicit Full entry or LAN Connect.
 
@@ -66,8 +65,7 @@ async function completeProfileSelection(win, profileId) {
   }
   try {
     const client = createConnectClient({
-      transport: createConnectTransport(win),
-      baseUrl: resolveConnectApiBase(win),
+      transport: createConnectTransport(),
       storage,
       product: "full",
       edition: "full",

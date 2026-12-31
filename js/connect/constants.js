@@ -3,7 +3,6 @@
 // independent from the catalog, router, sync and full player graphs.
 
 export const CONNECT_PROTOCOL_VERSION = 1;
-export const CONNECT_DEFAULT_API_BASE = "https://api.roostertv.app/api/connect/v1";
 export const CONNECT_LONG_POLL_MS = 20000;
 export const CONNECT_MAX_WAIT_SLICE_MS = 15000;
 export const CONNECT_HEARTBEAT_INTERVAL_MS = 15000;
@@ -40,18 +39,6 @@ export const CONNECT_FORBIDDEN_HEADERS = [
   "cookie",
   "set-cookie"
 ];
-
-export function resolveConnectApiBase(win) {
-  const explicit = win && win.__NUVIO_CONNECT_API_BASE__;
-  if (typeof explicit === "string" && /^https:\/\//i.test(explicit.trim())) {
-    return explicit.trim().replace(/\/+$/, "");
-  }
-  const origin = win && win.location && win.location.origin;
-  if (typeof origin === "string" && /^https:\/\//i.test(origin)) {
-    return `${origin.replace(/\/+$/, "")}/api/connect/v1`;
-  }
-  return CONNECT_DEFAULT_API_BASE;
-}
 
 export function resolveConnectProduct(win) {
   const explicit = win && win.__NUVIO_CONNECT_PRODUCT__;

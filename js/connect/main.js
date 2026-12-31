@@ -5,7 +5,6 @@
 import "./polyfills.js";
 import {
   CONNECT_PRODUCT_FULL,
-  resolveConnectApiBase,
   resolveConnectProduct
 } from "./constants.js";
 import { createConnectStorage } from "./storage.js";
@@ -45,7 +44,7 @@ export async function bootConnect(options = {}) {
   win.__NUVIO_CONNECT_BOOTED__ = true;
   const platform = options.platform || detectPlatform(win);
   const product = options.product || resolveConnectProduct(win);
-  const apiBase = options.apiBase || resolveConnectApiBase(win);
+  const apiBase = options.apiBase;
   const tvName = options.tvName || win.__NUVIO_CONNECT_TV_NAME__ || "Rooster TV";
 
   if (win.NuvioBootGuard && typeof win.NuvioBootGuard.ready === "function") {
@@ -71,7 +70,7 @@ export async function bootConnect(options = {}) {
   videoHost.className = "nv-connect-video-host";
 
   const storage = options.storage || createConnectStorage(win);
-  const transport = options.transport || createConnectTransport(win);
+  const transport = options.transport || createConnectTransport();
   const client = options.client || createConnectClient({
     transport,
     baseUrl: apiBase,

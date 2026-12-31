@@ -6,6 +6,7 @@ let available = false;
 let portSetup;
 let remotePort;
 let localPort;
+let localListener;
 const pending = new Map();
 
 function receive(items, remote) {
@@ -26,13 +27,16 @@ async function preparePorts() {
         throw new Error("Tizen companion service is unavailable");
     }
     remotePort = api.requestTrustedRemoteMessagePort(id, "RoosterTVConnect");
-    localPort = api.requestTrustedLocalMessagePort("RoosterTVConnectUI");
-    localPort.addMessagePortListener(receive);
+    if (!localPort) {
+        localPort = api.requestTrustedLocalMessagePort("RoosterTVConnectUI");
+        localListener = localPort.addMessagePortListener(receive);
+    }
 }
 
 async function request(method, payload = {}) {
     portSetup ||= preparePorts().catch(error => { portSetup = null; throw error; });
-    await portSetup;
+    const setup = portSetup;
+    await setup;
     const id = createLanIdentifier();
     return new Promise((resolve, reject) => {
         function finish(callback, value) {
@@ -40,14 +44,18 @@ async function request(method, payload = {}) {
             pending.delete(id);
             callback(value);
         }
-        const timer = setTimeout(() => finish(reject, new Error("Tizen Connect service timed out")), 2000);
+        function disconnect(error) {
+            if (portSetup === setup) portSetup = null;
+            finish(reject, error);
+        }
+        const timer = setTimeout(() => disconnect(new Error("Tizen Connect service timed out")), 2000);
         pending.set(id, result => result?.returnValue
             ? finish(resolve, result)
             : finish(reject, new Error("Tizen Connect service declined the request")));
         try {
             remotePort.sendMessage([{ key: "request", value: JSON.stringify({ id, method, payload }) }], localPort);
         } catch (error) {
-            finish(reject, error);
+            disconnect(error);
         }
     });
 }
@@ -55,6 +63,9 @@ async function request(method, payload = {}) {
 export function startTizenLanReceiver(apply) {
     if (globalThis.tizen?.messageport?.requestTrustedRemoteMessagePort) {
         startNativeLanReceiver(apply, request, ready => { available = ready; });
+        globalThis.addEventListener("pagehide", () => {
+            if (localPort && localListener != null) localPort.removeMessagePortListener(localListener);
+        }, { once: true });
     }
 }
 export const tizenLanConnectAvailable = () => available;

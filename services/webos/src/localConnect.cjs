@@ -235,7 +235,11 @@ function createLocalConnectReceiver(address, command, account) {
             return "RR1-" + key.toString("hex");
         },
         connected() { return Boolean(session && session.credential); },
-        disconnect,
+        disconnect() {
+            challenge = undefined;
+            accountChallenges.clear();
+            disconnect();
+        },
         close() {
             closed = true;
             challenge = undefined;

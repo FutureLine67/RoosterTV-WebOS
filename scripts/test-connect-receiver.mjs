@@ -263,7 +263,7 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
 
   assert.equal(webOsAppIdentity(PRODUCT_CONNECT).appId, "cc.nolanslab.roostertv.connect");
   assert.equal(webOsAppIdentity(PRODUCT_CONNECT).title, "Rooster TV Connect");
-  assert.deepEqual(webOsAppIdentity(PRODUCT_CONNECT).services, []);
+  assert.deepEqual(webOsAppIdentity(PRODUCT_CONNECT).services, ["cc.nolanslab.roostertv.connect.service"]);
   assert.equal(webOsAppIdentity(PRODUCT_FULL).appId, "cc.nolanslab.roostertv.webos");
   assert.deepEqual(tizenAppIdentity(PRODUCT_CONNECT), { appId: "NuvioTVC01.Connect", packageId: "NuvioTVC01" });
   assert.deepEqual(tizenAppIdentity(PRODUCT_FULL), { appId: "NuvioTV001.NuvioTV", packageId: "NuvioTV001" });

@@ -23,6 +23,8 @@ const cacheDir = path.join(rootDir, ".cache");
 const stagingDir = path.join(cacheDir, `webos-package-${product}`);
 const appStageDir = path.join(stagingDir, "app");
 const serviceStageDir = path.join(stagingDir, "cc.nolanslab.roostertv.webos.service");
+const connectServiceId = `${appId}.service`;
+const connectServiceStageDir = path.join(stagingDir, connectServiceId);
 const pluginServiceStageDir = path.join(stagingDir, "cc.nolanslab.roostertv.webos.plugin.service");
 
 const appName = webOsAppIdentity(product).title;
@@ -38,8 +40,6 @@ const webOsRuntimeScriptPath = "assets/libs/webOSTV.js";
 
 async function assertDistExists() {
   try {
-    await access(path.join(distDir, "connect", "receiver.bundle.js"), fsConstants.R_OK);
-    await access(path.join(distDir, "connect", "receiver.bundle.legacy.js"), fsConstants.R_OK);
     await access(path.join(distDir, "connect", "full-boot.js"), fsConstants.R_OK);
     await access(path.join(distDir, "css", "connect.css"), fsConstants.R_OK);
     await access(path.join(distDir, "appinfo.json"), fsConstants.R_OK);
@@ -198,8 +198,7 @@ async function stageApp(resolution) {
   appInfo.resolution = resolution;
   appInfo.icon = "icon.png";
   appInfo.largeIcon = "largeIcon.png";
-  if (product === PRODUCT_CONNECT) delete appInfo.services;
-  else appInfo.services = identity.services.slice();
+  appInfo.services = identity.services.slice();
   validateWebOsAppInfo(appInfo);
   await writeFile(appInfoPath, `${JSON.stringify(appInfo, null, 2)}\n`, "utf8");
 
@@ -305,6 +304,36 @@ async function stageService() {
   });
 }
 
+async function stageConnectService() {
+  const serviceSourceDir = path.join(webOsServiceSourceDir, "src");
+  const manifest = JSON.parse(await readFile(path.join(webOsServiceSourceDir, "services.json"), "utf8"));
+  const commands = manifest.services[0].commands.filter(({ name }) => name.startsWith("localConnect"));
+  await mkdir(connectServiceStageDir, { recursive: true });
+  await Promise.all([
+    writeFile(path.join(connectServiceStageDir, "package.json"), JSON.stringify({
+      name: connectServiceId, private: true, main: "index.js"
+    })),
+    writeFile(path.join(connectServiceStageDir, "services.json"), JSON.stringify({
+      id: connectServiceId,
+      description: "Local RoosterTV Connect receiver",
+      services: [{ name: connectServiceId, description: "LAN discovery and guest pairing", commands }]
+    }))
+  ]);
+  await build({
+    stdin: {
+      contents: `const Service = require("webos-service");
+require("./localConnectService.cjs").registerLocalConnect(new Service(${JSON.stringify(connectServiceId)}));`,
+      resolveDir: serviceSourceDir
+    },
+    outfile: path.join(connectServiceStageDir, "index.js"),
+    bundle: true,
+    platform: "node",
+    format: "cjs",
+    target: [`node${compatibilityPolicy.webOsServiceNodeVersion}`],
+    external: ["webos-service"]
+  });
+}
+
 async function stagePluginService() {
   const packageJsonPath = path.join(webOsPluginServiceSourceDir, "package.json");
   const servicesManifestPath = path.join(webOsPluginServiceSourceDir, "services.json");
@@ -361,7 +390,7 @@ async function packageWebOs(resolution) {
   await rm(stagingDir, { recursive: true, force: true });
   await mkdir(stagingDir, { recursive: true });
   const stageTasks = product === PRODUCT_CONNECT
-    ? [stageApp(resolution)]
+    ? [stageApp(resolution), stageConnectService()]
     : [stageApp(resolution), stageService(), stagePluginService()];
   await Promise.all(stageTasks);
 
@@ -380,7 +409,9 @@ async function packageWebOs(resolution) {
   }
   const packagedIpk = path.join(outputDir, `${appId}_${version}_all.ipk`);
   const packageArgs = [appStageDir];
-  if (product !== PRODUCT_CONNECT) {
+  if (product === PRODUCT_CONNECT) {
+    packageArgs.push(connectServiceStageDir);
+  } else {
     packageArgs.push(serviceStageDir, pluginServiceStageDir);
   }
   packageArgs.push("--outdir", outputDir);

@@ -2,9 +2,13 @@ import {
     isWebOsCompanionServiceAvailable,
     requestWebOsCompanionService
 } from "./webosCompanionService.js";
+import { WebOsLunaService } from "./webosLunaService.js";
 
 async function request(method, parameters = {}) {
-    const { payload } = await requestWebOsCompanionService({ method, parameters, timeoutMs: 3000 });
+    const options = { method, parameters, timeoutMs: 3000 };
+    const payload = globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect"
+        ? await WebOsLunaService.request("luna://cc.nolanslab.roostertv.connect.service", options)
+        : (await requestWebOsCompanionService(options)).payload;
     if (!payload?.returnValue) throw new Error("Local TV service is unavailable");
     return payload;
 }

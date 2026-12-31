@@ -116,7 +116,7 @@ export function webOsAppIdentity(product) {
       appId: "cc.nolanslab.roostertv.connect",
       title: "Rooster TV Connect",
       description: "Play and control Rooster TV on this TV from your phone.",
-      services: []
+      services: ["cc.nolanslab.roostertv.connect.service"]
     };
   }
   return {

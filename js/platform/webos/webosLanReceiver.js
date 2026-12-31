@@ -3,6 +3,26 @@ import {
     requestWebOsCompanionService
 } from "./webosCompanionService.js";
 import { WebOsLunaService } from "./webosLunaService.js";
+import { AuthManager } from "../../core/auth/authManager.js";
+import { SessionStore } from "../../core/storage/sessionStore.js";
+
+const DEVICE_CREDENTIAL_URL = "https://api.roostertv.app/api/account/device-credential";
+
+function accountAccessToken() {
+    return SessionStore.isAnonymousSession ? null : SessionStore.accessToken;
+}
+
+async function issueReceiverCredential(publicKey, accessToken) {
+    const response = await fetch(DEVICE_CREDENTIAL_URL, {
+        method: "POST",
+        redirect: "error",
+        headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ publicKey })
+    });
+    if (!response.ok) return null;
+    const { credential } = await response.json();
+    return typeof credential === "string" && credential.length <= 2048 ? credential : null;
+}
 
 async function request(method, parameters = {}) {
     const options = { method, parameters, timeoutMs: 3000 };
@@ -31,6 +51,9 @@ export function startWebOsLanReceiver(apply) {
 
 export function startNativeLanReceiver(apply, send, onAvailable = () => {}) {
     let lastResult = {};
+    let nextCredentialAttempt = 0;
+    let pendingCredential;
+    let pendingCredentialToken;
     let stopped = false;
     globalThis.addEventListener("pagehide", () => { stopped = true; }, { once: true });
 
@@ -39,7 +62,24 @@ export function startNativeLanReceiver(apply, send, onAvailable = () => {}) {
         let delay = 500;
         if (!document.hidden) {
             try {
-                const { next } = await send("localConnectPoll", lastResult);
+                const accessToken = accountAccessToken();
+                const deviceCredential = accessToken && pendingCredentialToken === accessToken
+                    ? pendingCredential : undefined;
+                const { next, accountKey } = await send("localConnectPoll", {
+                    ...lastResult, accountSignedIn: Boolean(accessToken),
+                    accountGeneration: AuthManager.sessionGeneration, deviceCredential
+                });
+                pendingCredential = undefined;
+                pendingCredentialToken = undefined;
+                if (accountKey && accessToken && Date.now() >= nextCredentialAttempt) {
+                    nextCredentialAttempt = Date.now() + 30_000;
+                    void issueReceiverCredential(accountKey, accessToken).then(credential => {
+                        if (credential && accessToken === accountAccessToken()) {
+                            pendingCredential = credential;
+                            pendingCredentialToken = accessToken;
+                        }
+                    }).catch(() => {});
+                }
                 onAvailable(true);
                 if (next && next.id !== lastResult.id) {
                     let result;

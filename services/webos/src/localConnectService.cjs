@@ -6,9 +6,11 @@ const transport = require("./localConnect.cjs");
 const createLocalConnectReceiver = transport.createLocalConnectReceiver;
 const privateIPv4 = transport.privateIPv4;
 const advertise = require("./localConnectDiscovery.cjs").advertise;
+const createLocalConnectAccount = require("./localConnectAccount.cjs").createLocalConnectAccount;
 
 function registerLocalConnect(service, product) {
     product = product || "LG";
+    const account = createLocalConnectAccount();
     let receiver;
     let boundAddress;
     let startup;
@@ -16,6 +18,7 @@ function registerLocalConnect(service, product) {
     let lastAdvertisementStart = 0;
     let command;
     let lease;
+    let accountGeneration;
 
     function stop() {
         clearTimeout(lease);
@@ -26,6 +29,7 @@ function registerLocalConnect(service, product) {
         receiver = undefined;
         boundAddress = undefined;
         if (command) command.finish({ status: "unavailable" });
+        account.clear();
     }
 
     function refreshLease() {
@@ -78,11 +82,23 @@ function registerLocalConnect(service, product) {
             await start();
             refreshLease();
             const payload = message.payload || {};
+            if (payload.accountGeneration !== accountGeneration) {
+                account.clear();
+                accountGeneration = payload.accountGeneration;
+            }
+            if (payload.accountSignedIn !== true) account.clear();
+            else if (typeof payload.deviceCredential === "string") account.install(payload.deviceCredential);
             if (command && payload.id === command.id && payload.result && typeof payload.result === "object") {
                 command.finish(payload.result);
             }
             const next = command ? { id: command.id, body: command.body } : null;
-            message.respond({ returnValue: true, connected: receiver.connected(), next });
+            const identity = account.current();
+            message.respond({
+                returnValue: true,
+                connected: receiver.connected(),
+                next,
+                accountKey: payload.accountSignedIn === true && !identity ? account.publicKey : null
+            });
         } catch (_) {
             stop();
             message.respond({ returnValue: false, errorText: "Local Connect unavailable" });

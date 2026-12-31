@@ -758,7 +758,7 @@ function lanPlayerCommands(approveReplacement) {
         } else if (type === "stop") {
           setLanPlaybackAutoplay(activeLanPlayback?.itemId, false);
           activeLanPlayback = null;
-          PlayerController.stop();
+          // Player route cleanup saves the current position before stopping playback.
           await Router.navigate("home");
         }
         return { status: "applied" };

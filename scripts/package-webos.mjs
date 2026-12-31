@@ -9,7 +9,7 @@ import { runWebOsToolsBinary } from "./aresCli.mjs";
 import { pruneCssFileForPlatform } from "./pruneCssForPlatform.mjs";
 import {
   PRODUCT_CONNECT, PRODUCT_FULL, assertConnectOnlyPackage, buildWebOsConnectIndexHtml,
-  connectArtifactName, normalizeRelativePath, readConnectProductArgs, shouldCopyDistDir,
+  connectArtifactName, normalizeRelativePath, readConnectProductArgs,
   shouldCopyDistFile, webOsAppIdentity
 } from "./connectProducts.mjs";
 
@@ -181,7 +181,7 @@ async function stageApp(resolution) {
     filter: (sourcePath) => {
       const relative = normalizeRelativePath(path.relative(distDir, sourcePath));
       if (!relative) return true;
-      return shouldCopyDistDir(relative, product) || shouldCopyDistFile(relative, product);
+      return shouldCopyDistFile(relative, product);
     }
   });
   await pruneCssFileForPlatform(path.join(appStageDir, "css", "bundle.css"), "webos");

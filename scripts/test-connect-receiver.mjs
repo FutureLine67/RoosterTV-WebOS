@@ -1042,10 +1042,11 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
   assert.equal(shouldCopyDistFile("assets/brand/app_icon_original.png", PRODUCT_CONNECT), true);
 
   const playerFiles = [
-    "connect/receiver.bundle.js", "connect/receiver.bundle.legacy.js", "connect/full-boot.js",
+    "connect/full-boot.js",
     "css/connect.css", "css/bundle.css", "app.bundle.js", "app.bundle.legacy.js", "core-js.bundle.js", "index.html"
   ];
   assert.doesNotThrow(() => assertConnectOnlyPackage(playerFiles));
+  assert.throws(() => assertConnectOnlyPackage([...playerFiles, "connect/receiver.bundle.js"]), /hosted receiver/);
   assert.throws(() => assertConnectOnlyPackage(playerFiles.filter((file) => file !== "connect/full-boot.js")), /full-boot/);
   assert.throws(() => assertConnectOnlyPackage(playerFiles.filter((file) => file !== "app.bundle.js")), /app\.bundle\.js/);
   assert.throws(() => assertConnectOnlyPackage([...playerFiles, "app.bundle.js.map"]), /source map/);

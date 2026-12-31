@@ -67,8 +67,13 @@ export function connectOnlyDistFileAllowed(relative) {
 
 export function shouldCopyDistFile(relative, product) {
   const rel = normalizeRelativePath(relative);
+  if (isHostedReceiverBundle(rel)) return false;
   if (product !== PRODUCT_CONNECT) return true;
   return connectOnlyDistFileAllowed(rel);
+}
+
+function isHostedReceiverBundle(relative) {
+  return /^connect\/receiver\.bundle(?:\.legacy)?\.js(?:\.map)?$/.test(relative);
 }
 
 export function shouldCopyDistDir(relative, product) {
@@ -81,8 +86,6 @@ export function shouldCopyDistDir(relative, product) {
 export function assertConnectOnlyPackage(files) {
   const list = files.map(normalizeRelativePath);
   const required = [
-    "connect/receiver.bundle.js",
-    "connect/receiver.bundle.legacy.js",
     "connect/full-boot.js",
     "css/connect.css",
     "css/bundle.css",
@@ -97,6 +100,9 @@ export function assertConnectOnlyPackage(files) {
     }
   }
   for (const file of list) {
+    if (isHostedReceiverBundle(file)) {
+      throw new Error(`Connect package must not include a hosted receiver bundle: ${file}`);
+    }
     if (file.endsWith(".map")) {
       throw new Error(`Connect only package must not include source map: ${file}`);
     }

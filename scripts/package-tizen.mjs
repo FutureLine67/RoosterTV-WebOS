@@ -14,7 +14,7 @@ import { pruneCssFileForPlatform } from "./pruneCssForPlatform.mjs";
 import {
   PRODUCT_CONNECT, PRODUCT_FULL, assertConnectOnlyPackage, buildTizenConnectIndexHtml,
   buildTizenConnectMainJs, connectArtifactName, normalizeConnectProduct, normalizeRelativePath,
-  readConnectProductArgs, shouldCopyDistDir, shouldCopyDistFile, tizenAppIdentity
+  readConnectProductArgs, shouldCopyDistFile, tizenAppIdentity
 } from "./connectProducts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -459,9 +459,8 @@ async function stagePackage({
     filter: (sourcePath) => {
       const relative = normalizeRelativePath(path.relative(distDir, sourcePath));
       if (!relative) return true;
-      if (product === PRODUCT_CONNECT) {
-        return shouldCopyDistDir(relative, product) || shouldCopyDistFile(relative, product);
-      }
+      if (!shouldCopyDistFile(relative, product)) return false;
+      if (product === PRODUCT_CONNECT) return true;
       return !["index.html", "appinfo.json", "nuvio.env.js"].includes(relative);
     }
   });

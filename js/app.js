@@ -82,7 +82,6 @@ import { createLanPlaybackCommands, hasLanPlaybackStarted, setLanPlaybackAutopla
 import {
   buildConnectPlayerRouteParams,
   consumePendingConnectPlayback,
-  hasConnectPlaybackWork,
   installConnectPlayerHost
 } from "./integrations/connectPlayerHost.js";
 import {
@@ -780,17 +779,6 @@ async function openPendingConnectPlaybackRoute() {
   return false;
 }
 
-// The legacy Connect-only receiver opens the full player only for a handoff.
-function isLegacyConnectOnlyProduct() {
-  return globalThis.__NUVIO_CONNECT_PRODUCT__ === "connect" && globalThis.__NUVIO_CONNECT_LAN_ONLY__ !== true;
-}
-
-function returnToConnectEntry() {
-  try {
-    globalThis.location.replace("index.html");
-  } catch (_) {}
-}
-
 async function routeAfterAuthentication() {
   if (connectPlaybackRouteActive) return;
   loginTrace("authenticated route begin", { currentRoute: Router.getCurrent() || "" });
@@ -1102,11 +1090,6 @@ async function bootstrapApp() {
     requestNativeGuestCode: () => Platform.isTizen() ? requestTizenGuestCode() : requestWebOsGuestCode(),
     disconnectNativeController: () => Platform.isTizen() ? disconnectTizenController() : disconnectWebOsController()
   };
-  if (isLegacyConnectOnlyProduct() && !hasConnectPlaybackWork(globalThis)) {
-    // No Connect playback request: never show the full app in Connect-only.
-    returnToConnectEntry();
-    return;
-  }
   markBootStage("Rendering application shell");
   renderAppShell();
   appShellRendered = true;
@@ -1194,10 +1177,6 @@ async function bootstrapApp() {
   markBootStage("Restoring session");
   if (await openPendingConnectPlaybackRoute()) {
     markBootStage("Opening Connect playback");
-  } else if (isLegacyConnectOnlyProduct()) {
-    // Connect playback failed to open. Never leave the viewer in the full app.
-    returnToConnectEntry();
-    return;
   }
   DeviceSessionRegistration.start();
   AuthManager.subscribe((state) => {

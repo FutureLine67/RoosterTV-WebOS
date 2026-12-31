@@ -402,13 +402,11 @@ test("wiring: both products use the Nuvio player and connect-only hides the full
   const fullBoot = await readFile(path.join(rootDir, "js/connect/full-boot.js"), "utf8");
   assert.match(fullBoot, /export function startConnectPlayback/);
   assert.match(fullBoot, /NuvioConnectFullBoot = \{ start: startFullApp, startConnectPlayback \}/);
-  assert.match(fullBoot, /options\.connectPlayback !== true/);
   const app = await readFile(path.join(rootDir, "js/app.js"), "utf8");
   assert.match(app, /installConnectPlayerHost\(globalThis/);
   assert.match(app, /openPendingConnectPlaybackRoute/);
   assert.match(app, /if \(connectPlaybackRouteActive\) return;/);
-  assert.match(app, /isLegacyConnectOnlyProduct\(\) && !hasConnectPlaybackWork\(globalThis\)/);
-  assert.match(app, /returnToConnectEntry\(\)/);
+  assert.doesNotMatch(app, /isLegacyConnectOnlyProduct|returnToConnectEntry/);
   const mount = await readFile(path.join(rootDir, "js/ui/screens/player/playerScreenMethods-01-mount.js"), "utf8");
   assert.match(mount, /registerConnectPlayerScreen\(this\)/);
   assert.match(mount, /connectPlaybackControl\(action/);
@@ -416,7 +414,7 @@ test("wiring: both products use the Nuvio player and connect-only hides the full
   assert.match(cleanup, /unregisterConnectPlayerScreen\(this\)/);
 });
 
-test("startConnectPlayback opens the player for both products and startFullApp stays gated", async () => {
+test("startConnectPlayback and startFullApp support both local products", async () => {
   const fullBoot = await import("../js/connect/full-boot.js");
   assert.equal(typeof fullBoot.startConnectPlayback, "function");
   const source = await readFile(path.join(rootDir, "js/connect/full-boot.js"), "utf8");
@@ -427,8 +425,6 @@ test("startConnectPlayback opens the player for both products and startFullApp s
   const body = { appendChild(node) { appended.push(node); } };
   const doc = { body, head: body, createElement: tag => ({ tag }), getElementById: () => null };
   const win = { document: doc, __NUVIO_CONNECT_PRODUCT__: "connect" };
-  assert.equal(fullBoot.startFullApp({ win, doc }), false);
-  win.__NUVIO_CONNECT_LAN_ONLY__ = true;
   assert.equal(fullBoot.startFullApp({ win, doc }), true);
   appended.find(node => node.src === "core-js.bundle.js").onload();
   appended.find(node => node.src === "nuvio.env.js").onload();

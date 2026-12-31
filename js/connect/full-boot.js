@@ -41,31 +41,7 @@ export function startFullApp(options = {}) {
   const win = options.win || (typeof window !== "undefined" ? window : null);
   const doc = options.doc || (win && win.document);
   if (!win || !doc) return false;
-  const product = win.__NUVIO_CONNECT_PRODUCT__ === "connect" ? "connect" : "full";
-  const lanOnly = win.__NUVIO_CONNECT_LAN_ONLY__ === true;
-  // Legacy Connect-only editions open the player only for a handoff.
-  if (product !== "full" && !lanOnly && options.connectPlayback !== true) return false;
-  // Fixed in-package return destination; never derived from media data.
-  const returnPath = "index.html";
   ensureStylesheet(doc, "css/bundle.css", "nv-full-bundle-css");
-  const existing = doc.getElementById("nv-return-connect");
-  if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-  // Connect playback opens the Nuvio player directly and returns to Connect
-  // through its own exit path, so the manual button is not added there.
-  if (!lanOnly && options.connectPlayback !== true) {
-    const back = doc.createElement("button");
-    back.id = "nv-return-connect";
-    back.type = "button";
-    back.textContent = "Return to Connect";
-    back.setAttribute("aria-label", "Return to Connect");
-    back.setAttribute("data-return-connect", "1");
-    back.style.cssText = "position:fixed;top:16px;right:16px;z-index:2147483600;padding:10px 18px;background:#111820;color:#fff;border:2px solid #ffb15c;border-radius:8px;font-size:16px;cursor:pointer;";
-    back.onclick = function onReturnClick() {
-      win.location.assign(returnPath);
-    };
-    (doc.body || doc.documentElement).appendChild(back);
-  }
-
   // Profile selection is still a local action on the TV.
   if (typeof win.NuvioConnectCompleteProfileSelection !== "function") {
     win.NuvioConnectCompleteProfileSelection = (profileId) => completeProfileSelection(profileId);
@@ -74,8 +50,7 @@ export function startFullApp(options = {}) {
     ? win.NuvioConnectFullBridge : {};
   win.NuvioConnectFullBridge = {
     ...existingBridge,
-    completeProfileSelection: (profileId) => completeProfileSelection(profileId),
-    returnToConnect: () => { win.location.assign(returnPath); }
+    completeProfileSelection: (profileId) => completeProfileSelection(profileId)
   };
 
   const guard = win.NuvioBootGuard;
@@ -116,7 +91,7 @@ export function startConnectPlayback(request) {
   hideConnectRoot(doc);
   if (!win.__NUVIO_CONNECT_FULL_STARTING__) {
     win.__NUVIO_CONNECT_FULL_STARTING__ = true;
-    startFullApp({ win, doc, connectPlayback: true });
+    startFullApp({ win, doc });
   }
   return true;
 }

@@ -241,7 +241,6 @@ async function stageApp(resolution) {
     buildWebOsConnectIndexHtml({
       product,
       appTitle: identity.title,
-      lanOnly: true,
       webOsScriptPath,
       pluginServiceId: product === PRODUCT_CONNECT ? "" : webOsPluginServiceId
     }),

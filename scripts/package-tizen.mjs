@@ -495,8 +495,7 @@ async function stagePackage({
     writeFile(
       path.join(stagingDir, "main.js"),
       buildTizenConnectMainJs({
-        product, packageId, includeEngineFsService, includePluginService,
-        lanOnly: true
+        product, packageId, includeEngineFsService, includePluginService
       }),
       "utf8"
     ),

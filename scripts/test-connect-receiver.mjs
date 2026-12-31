@@ -1064,21 +1064,21 @@ test("product rules define two distinct TV builds and isolate Connect-only conte
   assert.equal([...names].some((name) => name === "app.bundle.js"), false);
 });
 
-test("generated entry pages cold-launch Connect and defer full app code", () => {
+test("generated entry pages start LAN Connect through the full loader", () => {
   const connectWebOs = buildWebOsConnectIndexHtml({ product: PRODUCT_CONNECT, appTitle: "Rooster TV Connect" });
   assert.match(connectWebOs, /__NUVIO_CONNECT_PRODUCT__ = "connect"/);
-  assert.match(connectWebOs, /resolveConnectBundle\(\)/);
+  assert.doesNotMatch(connectWebOs, /resolveConnectBundle\(\)/);
   assert.match(connectWebOs, /css\/connect\.css/);
   assert.match(connectWebOs, /id="app-opening"/);
   assert.match(connectWebOs, /assets\/brand\/rooster-tv-opening\.mp4/);
   assert.match(connectWebOs, /window\.NuvioOpening = \{/);
-  assert.doesNotMatch(connectWebOs, /full-boot|app\.bundle|bundle\.css|resolveAppBundle|writeAppBundleScript|webOSTV/);
+  assert.doesNotMatch(connectWebOs, /app\.bundle|bundle\.css|resolveAppBundle|writeAppBundleScript|webOSTV/);
 
   const fullWebOs = buildWebOsConnectIndexHtml({ product: PRODUCT_FULL, appTitle: "Rooster TV", webOsScriptPath: "assets/libs/webOSTV.js", pluginServiceId: "cc.nolanslab.roostertv.webos.plugin.service" });
   assert.match(fullWebOs, /__NUVIO_CONNECT_PRODUCT__ = "full"/);
-  assert.match(fullWebOs, /resolveConnectBundle\(\)/);
+  assert.doesNotMatch(fullWebOs, /resolveConnectBundle\(\)/);
   assert.match(fullWebOs, /connect\/full-boot\.js/);
-  assert.match(fullWebOs, /mode=full/);
+  assert.doesNotMatch(fullWebOs, /mode=full/);
   assert.doesNotMatch(fullWebOs, /id="app-opening"/);
   assert.doesNotMatch(fullWebOs, /<link rel="stylesheet" href="css\/bundle\.css"/);
   assert.doesNotMatch(fullWebOs, /<script src="app\.bundle/);
@@ -1091,8 +1091,8 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   assert.match(connectIndex, /window\.NuvioOpening = \{/);
   const connectMain = buildTizenConnectMainJs({ product: PRODUCT_CONNECT, packageId: "NuvioTVC01" });
   assert.match(connectMain, /__NUVIO_CONNECT_PRODUCT__ = "connect"/);
-  assert.match(connectMain, /resolveConnectBundle\(\)/);
-  assert.doesNotMatch(connectMain, /full-boot|app\.bundle|startFullNuvioApp|__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true/);
+  assert.doesNotMatch(connectMain, /resolveConnectBundle\(\)/);
+  assert.doesNotMatch(connectMain, /app\.bundle|__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true/);
 
   const fullIndex = buildTizenConnectIndexHtml({ product: PRODUCT_FULL, appTitle: "Rooster TV", includeEngineFsService: true, includePluginService: true, selfUpdate: true });
   assert.match(fullIndex, /wrt:service/);
@@ -1102,14 +1102,14 @@ test("generated entry pages cold-launch Connect and defer full app code", () => 
   const fullMain = buildTizenConnectMainJs({ product: PRODUCT_FULL, packageId: "NuvioTV001", includeEngineFsService: true, includePluginService: true });
   assert.match(fullMain, /__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = true/);
   assert.match(fullMain, /connect\/full-boot\.js/);
-  assert.match(fullMain, /mode=full/);
-  assert.match(fullMain, /resolveConnectBundle\(\)/);
+  assert.doesNotMatch(fullMain, /mode=full/);
+  assert.doesNotMatch(fullMain, /resolveConnectBundle\(\)/);
 });
 
 test("LAN-only Connect editions boot the local player without the cloud receiver or full services", () => {
-  const webOS = buildWebOsConnectIndexHtml({ product: PRODUCT_CONNECT, lanOnly: true, pluginServiceId: "fixture.plugin" });
+  const webOS = buildWebOsConnectIndexHtml({ product: PRODUCT_CONNECT, pluginServiceId: "fixture.plugin" });
   const tizen = buildTizenConnectMainJs({
-    product: PRODUCT_CONNECT, lanOnly: true, packageId: "NuvioTVC01",
+    product: PRODUCT_CONNECT, packageId: "NuvioTVC01",
     includeEngineFsService: true, includePluginService: true
   });
   for (const entry of [webOS, tizen]) {

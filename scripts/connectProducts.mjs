@@ -211,8 +211,7 @@ export function buildWebOsConnectIndexHtml({
   product = PRODUCT_FULL,
   appTitle = "Rooster TV",
   webOsScriptPath = "",
-  pluginServiceId = "",
-  lanOnly = false
+  pluginServiceId = ""
 } = {}) {
   const connectOnly = product === PRODUCT_CONNECT;
   const compatibilityOptions = JSON.stringify({
@@ -226,19 +225,6 @@ export function buildWebOsConnectIndexHtml({
   const pluginFlags = !connectOnly && pluginServiceId
     ? `  <script>window.__NUVIO_WEBOS_PLUGIN_SERVICE_ENABLED__ = true; window.__NUVIO_WEBOS_PLUGIN_SERVICE_ID__ = "${pluginServiceId}";</script>\n`
     : "";
-  const fullBranch = connectOnly && !lanOnly ? "" : `
-        function startFull() {
-          loadScript("connect/full-boot.js", function () {
-            if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
-          });
-        }
-        function legacyFullScripts() {
-          window.NuvioBootGuard.writeCoreJsScript(false);
-          window.NuvioBootGuard.writeAppBundleScript(false);
-        }`;
-  const selection = lanOnly ? "startFull();" : connectOnly
-    ? "startConnect();"
-    : "(/[?&]mode=full(?:&|$)/.test(String(window.location.search || \"\")) ? startFull() : startConnect());";
   const opening = connectOnly ? buildConnectOpeningHtml() : "";
   return `<!DOCTYPE html>
 <html lang="en" class="no-flex-gap no-css-grid no-css-math no-backdrop-filter no-aspect-ratio">
@@ -254,7 +240,7 @@ export function buildWebOsConnectIndexHtml({
 <body>
 ${opening}  <div id="nv-connect-boot" role="status" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;background:#0b0d10;color:#f5f5f5;display:flex;align-items:center;justify-content:center;font:600 28px Arial,sans-serif">${appTitle}</div>
 ${webOsScriptTag}  <script src="boot-guard.js"></script>
-  <script>window.__NUVIO_PLATFORM__ = "webos"; window.__NUVIO_CONNECT_PRODUCT__ = "${product}"; window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly};</script>
+  <script>window.__NUVIO_PLATFORM__ = "webos"; window.__NUVIO_CONNECT_PRODUCT__ = "${product}"; window.__NUVIO_CONNECT_LAN_ONLY__ = true;</script>
 ${pluginFlags}  <script src="nuvio.env.js"></script>
   <script>
     (function bootRoosterConnect() {
@@ -269,17 +255,16 @@ ${pluginFlags}  <script src="nuvio.env.js"></script>
         };
         (root.document.body || root.document.documentElement).appendChild(script);
       }
-      ${lanOnly ? "" : `
-      function startConnect() {
-        var boot = root.document.getElementById("nv-connect-boot");
-        if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
-        loadScript(root.NuvioBootGuard.resolveConnectBundle());
-      }`}${fullBranch}
+      function startFull() {
+        loadScript("connect/full-boot.js", function () {
+          if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
+        });
+      }
       var options = ${compatibilityOptions};
       if (root.NuvioBootGuard && typeof root.NuvioBootGuard.runCompatibilityGate === "function") {
-        root.NuvioBootGuard.runCompatibilityGate(options, function () { ${selection} });
+        root.NuvioBootGuard.runCompatibilityGate(options, startFull);
       } else {
-        ${selection}
+        startFull();
       }
     })();
   </script>
@@ -335,8 +320,7 @@ export function buildTizenConnectMainJs({
   product = PRODUCT_FULL,
   packageId = "NuvioTV001",
   includeEngineFsService = false,
-  includePluginService = false,
-  lanOnly = false
+  includePluginService = false
 } = {}) {
   const connectOnly = product === PRODUCT_CONNECT;
   const engineFsEnabled = !connectOnly && includeEngineFsService;
@@ -349,18 +333,9 @@ export function buildTizenConnectMainJs({
     minChrome: compatibilityPolicy.legacyChromiumVersion,
     requiredLabel: `Samsung Tizen ${compatibilityPolicy.tizenRequiredVersion}+ · Chromium ${compatibilityPolicy.legacyChromiumVersion}+ (${compatibilityPolicy.tizenSupportYear}+)`
   });
-  const fullBranch = connectOnly && !lanOnly ? "" : `
-function startFullNuvioApp() {
-  loadScript("connect/full-boot.js", function () {
-    if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
-  });
-}`;
-  const selectStart = lanOnly ? "startFullNuvioApp();" : connectOnly
-    ? "startConnectReceiver();"
-    : "(/[?&]mode=full(?:&|$)/.test(String(window.location.search || \"\")) ? startFullNuvioApp() : startConnectReceiver());";
   return `window.__NUVIO_PLATFORM__ = "tizen";
 window.__NUVIO_CONNECT_PRODUCT__ = "${product}";
-window.__NUVIO_CONNECT_LAN_ONLY__ = ${lanOnly};
+window.__NUVIO_CONNECT_LAN_ONLY__ = true;
 window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ENABLED__ = ${engineFsEnabled};
 window.__NUVIO_TIZEN_ENGINEFS_SERVICE_ID__ = ${JSON.stringify(engineFsServiceId)};
 window.__NUVIO_TIZEN_PLUGIN_SERVICE_ENABLED__ = ${pluginEnabled};
@@ -392,14 +367,14 @@ function loadScript(src, callback) {
   (document.body || document.documentElement).appendChild(script);
 }
 
-${lanOnly ? "" : `
-function startConnectReceiver() {
-  loadScript("nuvio.env.js");
-  loadScript(window.NuvioBootGuard.resolveConnectBundle());
-}`}${fullBranch}
+function startFullNuvioApp() {
+  loadScript("connect/full-boot.js", function () {
+    if (window.NuvioConnectFullBoot) window.NuvioConnectFullBoot.start();
+  });
+}
 
 function startNuvio() {
-  ${selectStart}
+  startFullNuvioApp();
 }
 
 if (window.NuvioBootGuard && typeof window.NuvioBootGuard.runCompatibilityGate === "function") {

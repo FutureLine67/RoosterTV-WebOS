@@ -1,7 +1,4 @@
 import "./polyfills.js";
-import { createConnectStorage } from "./storage.js";
-import { createConnectTransport } from "./transport.js";
-import { createConnectClient } from "./client.js";
 
 // Start the ordinary player and account flow for explicit Full entry or LAN Connect.
 
@@ -26,62 +23,11 @@ function ensureStylesheet(doc, href, id) {
   (doc.head || doc.documentElement).appendChild(link);
 }
 
-// The full app can run without the Connect receiver bundle in the same page.
-// This bridge uses only the stored Connect receiver session to clear the guest
-// gate after a deliberate local profile choice. It never handles media or
-// exposes receiver tokens.
-async function completeProfileSelection(win, profileId) {
+// Profile selection belongs to the ordinary app even during a local handoff.
+async function completeProfileSelection(profileId) {
   const numeric = Number(profileId);
   const safeProfileId = Number.isFinite(numeric) && numeric > 0 ? Math.trunc(numeric) : null;
-  if (win.__NUVIO_CONNECT_LAN_ONLY__ === true) {
-    return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
-  }
-  const existing = win.NuvioConnect && win.NuvioConnect.receiver;
-  if (existing && typeof existing.completeLocalProfileSelection === "function") {
-    return existing.completeLocalProfileSelection(safeProfileId);
-  }
-  let storage = null;
-  try {
-    storage = createConnectStorage(win);
-  } catch (_) {
-    return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
-  }
-  if (safeProfileId !== null && typeof storage.saveActiveProfile === "function") {
-    try {
-      const cached = (storage.getAccountProfiles ? storage.getAccountProfiles() : [])
-        .find((entry) => entry.profileId === safeProfileId);
-      const previous = storage.getActiveProfile ? storage.getActiveProfile() : null;
-      storage.saveActiveProfile({
-        profileId: safeProfileId,
-        name: cached ? cached.name : `Profile ${safeProfileId}`,
-        userId: previous ? previous.userId : ""
-      });
-    } catch (_) {}
-  }
-  const session = storage.getSession();
-  if (!session) {
-    try { storage.setGuestGate(false); } catch (_) {}
-    return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
-  }
-  try {
-    const client = createConnectClient({
-      transport: createConnectTransport(),
-      storage,
-      product: "full",
-      edition: "full",
-      platform: win.__NUVIO_PLATFORM__ === "tizen" ? "tizen" : "webos"
-    });
-    const result = await client.endSession({ reason: "profileSelected" });
-    try { storage.setGuestGate(false); } catch (_) {}
-    return { status: "applied", result: { ...(result || {}), profileSelected: true, guestGate: false, profileId: safeProfileId } };
-  } catch (error) {
-    const code = error && error.code ? error.code : "UNAVAILABLE";
-    if (code === "AUTH_REQUIRED" || code === "STALE_STATE" || code === "EXPIRED") {
-      try { storage.setGuestGate(false); } catch (_) {}
-      return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
-    }
-    return { status: "failed", error: { code, message: "Could not save the profile choice." } };
-  }
+  return { status: "applied", result: { profileSelected: true, guestGate: false, profileId: safeProfileId, localOnly: true } };
 }
 
 function hideConnectRoot(doc) {
@@ -122,13 +68,13 @@ export function startFullApp(options = {}) {
 
   // Profile selection is still a local action on the TV.
   if (typeof win.NuvioConnectCompleteProfileSelection !== "function") {
-    win.NuvioConnectCompleteProfileSelection = (profileId) => completeProfileSelection(win, profileId);
+    win.NuvioConnectCompleteProfileSelection = (profileId) => completeProfileSelection(profileId);
   }
   const existingBridge = win.NuvioConnectFullBridge && typeof win.NuvioConnectFullBridge === "object"
     ? win.NuvioConnectFullBridge : {};
   win.NuvioConnectFullBridge = {
     ...existingBridge,
-    completeProfileSelection: (profileId) => completeProfileSelection(win, profileId),
+    completeProfileSelection: (profileId) => completeProfileSelection(profileId),
     returnToConnect: () => { win.location.assign(returnPath); }
   };
 

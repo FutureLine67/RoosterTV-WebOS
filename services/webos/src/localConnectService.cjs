@@ -11,15 +11,17 @@ function registerLocalConnect(service, product) {
     let receiver;
     let boundAddress;
     let startup;
-    let stopAdvert;
+    let advertisement;
+    let lastAdvertisementStart = 0;
     let command;
     let sequence = 0;
     let lease;
 
     function stop() {
         clearTimeout(lease);
-        stopAdvert && stopAdvert();
-        stopAdvert = undefined;
+        if (advertisement) advertisement.stop();
+        advertisement = undefined;
+        lastAdvertisementStart = 0;
         if (receiver) receiver.close();
         receiver = undefined;
         boundAddress = undefined;
@@ -37,7 +39,13 @@ function registerLocalConnect(service, product) {
         const localAddresses = Object.keys(interfaces).reduce((all, key) => all.concat(interfaces[key]), [])
             .filter((entry) => !entry.internal && privateIPv4(entry.address))
             .map((entry) => entry.address);
-        if (receiver && localAddresses.indexOf(boundAddress) !== -1) return;
+        if (receiver && localAddresses.indexOf(boundAddress) !== -1) {
+            if (advertisement.isClosed() && Date.now() - lastAdvertisementStart >= 5000) {
+                lastAdvertisementStart = Date.now();
+                advertisement = advertise(boundAddress, product);
+            }
+            return;
+        }
         if (receiver) stop();
         const address = localAddresses[0];
         if (!address) throw new Error("No local network address");
@@ -54,7 +62,8 @@ function registerLocalConnect(service, product) {
         startup = pending.listen().then(() => {
             receiver = pending;
             boundAddress = address;
-            stopAdvert = advertise(address, product);
+            lastAdvertisementStart = Date.now();
+            advertisement = advertise(address, product);
             refreshLease();
         }).catch((error) => {
             pending.close();

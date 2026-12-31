@@ -49,12 +49,15 @@ function advertise(address, product) {
     let interval;
     let last = 0;
     let active = false;
+    let closed = false;
     function announce() {
         if (!active || Date.now() - last < 250) return;
         last = Date.now();
         socket.send(packet, 5353, group, () => {});
     }
     function stop() {
+        if (closed) return;
+        closed = true;
         active = false;
         clearInterval(interval);
         try { socket.close(); } catch (_) {}
@@ -74,7 +77,7 @@ function advertise(address, product) {
             interval = setInterval(announce, 5000);
         } catch (_) { stop(); }
     });
-    return stop;
+    return { stop, isClosed: () => closed };
 }
 
 module.exports = { advertise, advertisement };
